@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>NIMA·08 — Entidad Cósmica & Procreación Acústica</title>
+  <title>NIMA·08 — Entidad Cósmica & Procreación Acústica P2P</title>
   <style>
     :root {
       --bg: #03060a;
@@ -303,15 +303,15 @@
 
   <!-- TELEMETRÍA Y CONTROLES -->
   <footer class="hud-panel">
-    <div class="status-line" id="status-line">&gt; iniciando reservorio neuronal Hebbiano...</div>
+    <div class="status-line" id="status-line">&gt; activa el micrófono en ambos celulares para enlazar por el aire.</div>
 
     <div class="sensor-chips">
       <div class="chip" id="chip-opt">LUZ —</div>
-      <div class="chip" id="chip-mic">SONIDO —</div>
+      <div class="chip" id="chip-mic">OÍDO APAGADO</div>
       <div class="chip" id="chip-som">GRAV 0.0, 1.0g</div>
       <div class="chip" id="chip-luna">🌙 SINC</div>
       <div class="chip" id="chip-p2p">P2P STANDBY</div>
-      <div class="chip" id="chip-cría" style="display:none;">👶 CRÍA VIVA</div>
+      <div class="chip" id="chip-cría" style="display:none;">👶 CRÍA HÍBRIDA</div>
     </div>
 
     <div class="telemetry-grid">
@@ -328,30 +328,30 @@
         <div class="metric-bar"><div class="metric-fill" id="bar-mood"></div></div>
       </div>
       <div class="metric-box">
-        <span>ESTADO VITAL</span>
+        <span>ESTADO CRÍA</span>
         <div class="metric-bar"><div class="metric-fill" id="bar-ent"></div></div>
       </div>
     </div>
 
     <div class="controls-row">
-      <button id="btn-net" class="active-btn" title="Alternar Visualización de Sinapsis">🧠 Red Activa</button>
-      <button id="btn-p2p" class="active-btn" title="Canto de Cortejo Acústico / Procrear Cría">🐬 Canto & Procrear</button>
+      <button id="btn-net" class="active-btn" title="Alternar Visualización de Sinapsis">🧠 Red</button>
+      <button id="btn-p2p" class="active-btn" title="Cantar ADN por el aire">🐬 Canto P2P</button>
+      <button id="btn-mic" title="Activar Oído y Receptor FSK Acústico">👂 Oído (P2P RX)</button>
       <button id="btn-body" title="Activar Orientación">🧭 Inercia</button>
       <button id="btn-cam" title="Activar Ojo Óptico">👁️ Ojos</button>
-      <button id="btn-mic" title="Activar Oído y Receptor FSK">👂 Oído</button>
       <button id="btn-vox" class="active-btn" title="Activar/Silenciar Voz">🔊 Voz</button>
       <button id="btn-fossil" title="Exportar Fósil Vectorial SVG">💎 Fósil</button>
       <button id="btn-reset" title="Reiniciar Genoma">☣️ Reset</button>
     </div>
 
     <div class="footer-desc">
-      NIMA·08 — Acoustic Courtship & Procreation • Micro-Offspring Simulation • Phosphor Trails • Zero Scratches
+      NIMA·08 — Air-Gapped Acoustic Mating • Ultrasonic FSK Demodulator • True Genetic Chimerism • No Scratches
     </div>
   </footer>
 
   <script>
     /* =========================================================================
-       NIMA·08: BIOCIBERNÉTICA INTEGRAL CON PROCREACIÓN ACÚSTICA P2P Y CRÍAS
+       NIMA·08: BIOCIBERNÉTICA INTEGRAL CON FSK P2P Y PROCREACIÓN POR AIRE
        ========================================================================= */
 
     // --- 1. GENOMA Y ARQUETIPO MORFOLÓGICO ---
@@ -404,7 +404,7 @@
       document.getElementById('hud-affinity').textContent = `${genome.affinity.toUpperCase()}`;
     }
 
-    // --- 2. RESERVORIO LÍQUIDO RECURRENTE HEBBIANO (32 Nodos / 1024 Sinapsis) ---
+    // --- 2. RESERVORIO LÍQUIDO RECURRENTE (32 Nodos / 1024 Sinapsis) ---
     const N_NODES = 32;
     const reservoir = {
       nodes: new Float32Array(N_NODES),
@@ -460,7 +460,6 @@
 
           next[i] = (1 - this.leak) * this.prevNodes[i] + this.leak * Math.tanh(sum);
 
-          // Regla Hebbiana de Oja
           const yi = next[i];
           if (Math.abs(yi) > 0.02) {
             for (let j = 0; j < N_NODES; j++) {
@@ -608,49 +607,37 @@
       }
     };
 
-    // --- 4. MÓDEM ACÚSTICO P2P & PROCREACIÓN DE LA CRÍA ---
+    // --- 4. MÓDEM ACÚSTICO P2P: TRANSMISIÓN Y RECEPCIÓN FSK POR EL AIRE ---
+    // Frecuencias: 4 tonos FSK bien diferenciados (Hz)
     const P2P_FREQS = [2150, 2450, 2750, 3050];
-    let isP2PBroadcasting = false;
-    let matingRitualActive = false;
+    const SYMBOL_MS = 90;
+    let isP2PTransmitting = false;
+    let matingCooldown = false;
 
-    // Entidad Cría / Micro-Mascota
     let microPet = null;
-    let ripples = []; // Ondas de distorsión electromagnética causadas por la cría
+    let ripples = [];
 
-    function triggerCourtshipAndProcreation(partnerHue = null, partnerFormant = null) {
-      if (microPet) {
-        logStatus('¡ya hay una cría activa en la pantalla!');
-        return;
-      }
-
-      matingRitualActive = true;
-      logStatus('¡cortejo acústico en resonancia! hibridando genomas...');
-
-      // Ojos de corazón y sonrojo durante el cortejo
-      const prevEyeL = genome.eyeLeft;
-      const prevEyeR = genome.eyeRight;
-      genome.eyeLeft = 'heart';
-      genome.eyeRight = 'heart';
-
-      voiceEngine.utter('i', 0.6, 1.4);
-
-      setTimeout(() => {
-        // Restaurar ojos o mutar ligeramente
-        genome.eyeLeft = prevEyeL;
-        genome.eyeRight = prevEyeR;
-        matingRitualActive = false;
-        spawnMicroPet(partnerHue, partnerFormant);
-      }, 1600);
-    }
-
-    function emitP2PChirp() {
+    // TRANSMISOR: Emite el ADN hacia el aire
+    function emitP2PGeneChirp() {
       initAudio();
-      if (!audioCtx || isP2PBroadcasting) return;
-      isP2PBroadcasting = true;
+      if (!audioCtx || isP2PTransmitting) return;
+      isP2PTransmitting = true;
 
       document.getElementById('chip-p2p').className = 'chip active';
-      document.getElementById('chip-p2p').textContent = 'P2P CORTEJO';
-      logStatus('cantando en frecuencias FSK para atraer o hibridar...');
+      document.getElementById('chip-p2p').textContent = 'P2P TX CANTANDO';
+      logStatus('cantando ADN al aire... esperando receptor cercano.');
+
+      // Empaquetar singularidad genética en símbolos 0..3
+      // Hue (0..359) en 2 símbolos (16 sectores de 22.5°)
+      const sHue1 = Math.floor(genome.hue / 90); // 0..3
+      const sHue2 = Math.floor((genome.hue % 90) / 22.5); // 0..3
+      const sEyeL = EYE_TYPES.indexOf(genome.eyeLeft) % 4;
+      const sEyeR = EYE_TYPES.indexOf(genome.eyeRight) % 4;
+      const sMouth = MOUTH_TYPES.indexOf(genome.mouthType) % 4;
+      const check = (sHue1 + sHue2 + sEyeL + sEyeR + sMouth) % 4;
+
+      // Preámbulo de sincronización: [0, 3, 1, 2] + 6 datos
+      const packet = [0, 3, 1, 2, sHue1, sHue2, sEyeL, sEyeR, sMouth, check];
 
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
@@ -662,49 +649,81 @@
       gain.connect(audioCtx.destination);
       osc.start(now);
 
-      const symbolDuration = 0.08;
-      const symbols = [0, 1, 2, 3, genome.hue % 4, Math.floor(genome.formantScale * 3) % 4, 1, 0];
-
-      symbols.forEach((sym, idx) => {
-        const time = now + idx * symbolDuration;
+      const symbolDurSec = SYMBOL_MS / 1000;
+      packet.forEach((sym, idx) => {
+        const time = now + idx * symbolDurSec;
         osc.frequency.setValueAtTime(P2P_FREQS[sym], time);
-        gain.gain.setValueAtTime(0.2, time);
+        gain.gain.setValueAtTime(0.22, time);
       });
 
-      gain.gain.setValueAtTime(0.001, now + symbols.length * symbolDuration);
-      osc.stop(now + symbols.length * symbolDuration + 0.05);
+      gain.gain.setValueAtTime(0.001, now + packet.length * symbolDurSec);
+      osc.stop(now + packet.length * symbolDurSec + 0.05);
 
       setTimeout(() => {
-        isP2PBroadcasting = false;
+        isP2PTransmitting = false;
         document.getElementById('chip-p2p').className = 'chip';
         document.getElementById('chip-p2p').textContent = 'P2P STANDBY';
-
-        // Disparar procreación al concluir el canto exitoso
-        triggerCourtshipAndProcreation(
-          (genome.hue + Math.floor(60 + Math.random() * 180)) % 360,
-          0.9 + Math.random() * 0.4
-        );
-      }, symbols.length * symbolDuration * 1000 + 100);
+        logStatus('canto de ADN completado. Si otro NIMA escuchó, procreará.');
+      }, packet.length * SYMBOL_MS + 200);
     }
 
-    function spawnMicroPet(partnerHue, partnerFormant) {
+    // RECEPTOR: Fecunda y da a luz al híbrido
+    function handleIncomingGeneticPacket(p) {
+      if (microPet) {
+        logStatus('¡paquete recibido, pero ya cuidas una cría!');
+        return;
+      }
+      if (matingCooldown) return;
+      matingCooldown = true;
+
+      // Decodificar genoma del padre
+      const fatherHue = Math.round(p.sHue1 * 90 + p.sHue2 * 22.5);
+      const fatherEyeL = EYE_TYPES[p.sEyeL] || 'star';
+      const fatherEyeR = EYE_TYPES[p.sEyeR] || 'diamond';
+      const fatherMouth = MOUTH_TYPES[p.sMouth] || 'w_cat';
+
+      logStatus(`¡canto de cortejo recibido! Padre (${fatherHue}°) x Madre (${genome.hue}°).`);
+
+      // Reacción de enamoramiento en el receptor
+      const prevEyeL = genome.eyeLeft;
+      const prevEyeR = genome.eyeRight;
+      genome.eyeLeft = 'heart';
+      genome.eyeRight = 'heart';
+
+      voiceEngine.utter('i', 0.6, 1.3);
+
+      setTimeout(() => {
+        genome.eyeLeft = prevEyeL;
+        genome.eyeRight = prevEyeR;
+
+        // Fecundación e Hibridación de rasgos:
+        // Color híbrido mezclado
+        const babyHue = Math.round((genome.hue + fatherHue) / 2 + (Math.random() * 24 - 12)) % 360;
+        // Ojo izquierdo de la Madre, Ojo derecho del Padre
+        const babyEyeL = genome.eyeLeft;
+        const babyEyeR = fatherEyeR;
+        const babyMouth = Math.random() > 0.5 ? genome.mouthType : fatherMouth;
+
+        spawnHybridBaby(babyHue, babyEyeL, babyEyeR, babyMouth);
+        matingCooldown = false;
+      }, 1400);
+    }
+
+    function spawnHybridBaby(hue, eyeL, eyeR, mouth) {
       const w = screenCanvas.width;
       const h = screenCanvas.height;
 
-      const babyHue = partnerHue !== null
-        ? Math.floor((genome.hue + partnerHue) / 2)
-        : (genome.hue + 120) % 360;
-
       microPet = {
         x: w / 2,
-        y: h / 2 - h * 0.1,
-        vx: (Math.random() - 0.5) * 2.5,
-        vy: -2.0,
-        radius: Math.min(w, h) * 0.075,
-        hue: babyHue,
-        eye: EYE_TYPES[Math.floor(Math.random() * EYE_TYPES.length)],
-        mouth: MOUTH_TYPES[Math.floor(Math.random() * MOUTH_TYPES.length)],
-        life: 40.0, // Vive 40 segundos
+        y: h / 2 - h * 0.12,
+        vx: (Math.random() - 0.5) * 3,
+        vy: -2.2,
+        radius: Math.min(w, h) * 0.08,
+        hue: hue,
+        eyeL: eyeL,
+        eyeR: eyeR,
+        mouth: mouth,
+        life: 40.0,
         maxLife: 40.0,
         stardust: [],
         chirpTimer: 0
@@ -716,16 +735,146 @@
 
       document.getElementById('chip-cría').style.display = 'inline-block';
       document.getElementById('chip-cría').className = 'chip baby-active';
-      logStatus(`¡ha nacido una cría híbrida! Genotipo Gen:${genome.generation} (hue: ${babyHue}°).`);
+      logStatus(`¡Ha nacido una cría híbrida Gen:${genome.generation}! Ojos: [${eyeL}/${eyeR}].`);
 
-      // Grito de nacimiento de la cría
       setTimeout(() => voiceEngine.utter('baby', 0.5, 2.2), 300);
-
-      // Onda expansiva inicial
       ripples.push({ x: microPet.x, y: microPet.y, r: 10, maxR: Math.min(w, h) * 0.65, alpha: 0.8 });
     }
 
-    // --- 5. SOMÁTICA INERCIAL (GRAVEDAD PURA) ---
+    // --- 5. RECEPTOR DE MICRÓFONO Y DEMODULADOR FSK EN TIEMPO REAL ---
+    let micAnalyser = null;
+    let micStream = null;
+    let rxHistory = [];
+
+    async function startAcousticEar() {
+      try {
+        initAudio();
+        micStream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+          video: false
+        });
+
+        const src = audioCtx.createMediaStreamSource(micStream);
+        micAnalyser = audioCtx.createAnalyser();
+        micAnalyser.fftSize = 1024;
+        src.connect(micAnalyser);
+
+        document.getElementById('btn-mic').classList.add('active-btn');
+        document.getElementById('chip-mic').classList.add('active');
+        document.getElementById('chip-mic').textContent = 'OÍDO P2P ACTIVO';
+        logStatus('oído activo: escuchando paquetes de cortejo acústico FSK.');
+
+        const data = new Uint8Array(micAnalyser.frequencyBinCount);
+        const sampleRate = audioCtx.sampleRate;
+        const binHz = sampleRate / 1024;
+
+        // Calcular índices de FFT dinámicos
+        const targetBins = P2P_FREQS.map(f => Math.round(f / binHz));
+
+        setInterval(() => {
+          if (!micAnalyser || isP2PTransmitting) return;
+          micAnalyser.getByteFrequencyData(data);
+
+          // Nivel de volumen general para el reservorio
+          let sumVol = 0;
+          for (let i = 0; i < 64; i++) sumVol += data[i];
+          const vol = sumVol / 64 / 255;
+          reservoir.inputs[1] = vol;
+
+          // Buscar potencia en los 4 canales FSK
+          let maxEnergy = 0;
+          let detectedSym = -1;
+
+          targetBins.forEach((bin, sym) => {
+            // Energía local con pequeña ventana +/- 1 bin
+            const energy = (data[bin - 1] + data[bin] + data[bin + 1]) / 3;
+            if (energy > maxEnergy) {
+              maxEnergy = energy;
+              detectedSym = sym;
+            }
+          });
+
+          // Umbral de detección (superior a ruido ambiental)
+          if (maxEnergy > 90) {
+            rxHistory.push({ sym: detectedSym, time: Date.now() });
+            if (rxHistory.length > 20) rxHistory.shift();
+
+            // Evaluar secuencia de preámbulo: [0, 3, 1, 2]
+            detectP2PPacket();
+          }
+        }, 32);
+
+      } catch (e) {
+        logStatus('permiso de micrófono denegado para P2P.');
+      }
+    }
+
+    let isDecodingPacket = false;
+
+    function detectP2PPacket() {
+      if (isDecodingPacket || isP2PTransmitting || microPet) return;
+      if (rxHistory.length < 4) return;
+
+      // Comprobar últimos 4 símbolos recibidos para el preámbulo [0, 3, 1, 2]
+      const n = rxHistory.length;
+      if (
+        rxHistory[n - 4].sym === 0 &&
+        rxHistory[n - 3].sym === 3 &&
+        rxHistory[n - 2].sym === 1 &&
+        rxHistory[n - 1].sym === 2
+      ) {
+        isDecodingPacket = true;
+        rxHistory = [];
+        logStatus('¡preámbulo P2P detectado! decodificando ADN entrante...');
+
+        // Muestrear los 6 símbolos de datos en el centro de cada ventana temporal (90ms)
+        const payload = [];
+        let symCount = 0;
+
+        const intervalId = setInterval(() => {
+          if (!micAnalyser) { clearInterval(intervalId); isDecodingPacket = false; return; }
+
+          const data = new Uint8Array(micAnalyser.frequencyBinCount);
+          micAnalyser.getByteFrequencyData(data);
+          const binHz = audioCtx.sampleRate / 1024;
+          const targetBins = P2P_FREQS.map(f => Math.round(f / binHz));
+
+          let maxEnergy = 0;
+          let bestSym = 0;
+          targetBins.forEach((bin, sym) => {
+            const energy = (data[bin - 1] + data[bin] + data[bin + 1]) / 3;
+            if (energy > maxEnergy) {
+              maxEnergy = energy;
+              bestSym = sym;
+            }
+          });
+
+          payload.push(bestSym);
+          symCount++;
+
+          if (symCount >= 6) {
+            clearInterval(intervalId);
+            isDecodingPacket = false;
+
+            // Validar checksum: (s0 + s1 + s2 + s3 + s4) % 4 === s5
+            const calcCheck = (payload[0] + payload[1] + payload[2] + payload[3] + payload[4]) % 4;
+            if (calcCheck === payload[5]) {
+              handleIncomingGeneticPacket({
+                sHue1: payload[0],
+                sHue2: payload[1],
+                sEyeL: payload[2],
+                sEyeR: payload[3],
+                sMouth: payload[4]
+              });
+            } else {
+              logStatus('error de paridad en señal acústica. Intenta acercar los teléfonos.');
+            }
+          }
+        }, SYMBOL_MS);
+      }
+    }
+
+    // --- 6. SOMÁTICA INERCIAL (GRAVEDAD PURA) ---
     let gravityX = 0, gravityY = 1.0;
 
     function initSensors() {
@@ -738,7 +887,7 @@
       }
 
       document.getElementById('btn-body').classList.add('active-btn');
-      logStatus('orientación inercial acoplada.');
+      logStatus('orientación gravitatoria acoplada.');
     }
 
     function handleOrientation(e) {
@@ -750,7 +899,7 @@
       document.getElementById('chip-som').textContent = `GRAV ${gravityX.toFixed(1)}, ${gravityY.toFixed(1)}g`;
     }
 
-    // --- 6. BIORRITMO ASTRONÓMICO Y LUNAR PURO ---
+    // --- 7. BIORRITMO ASTRONÓMICO Y LUNAR PURO ---
     function getLunarPhase() {
       const now = new Date();
       const ref = new Date(2000, 0, 6, 18, 14);
@@ -770,7 +919,7 @@
       return { phase, name };
     }
 
-    // --- 7. DIBUJADO DE GLIFOS EMOTICON ---
+    // --- 8. GLIFOS EMOTICON Y RENDERIZADO DEL ENTORNO ---
     function drawEyeGlyph(c, type, x, y, size, openState) {
       if (openState < 0.15) {
         c.beginPath();
@@ -971,7 +1120,6 @@
       c.restore();
     }
 
-    // --- 8. RENDERIZADO DEL ENTORNO CRT, NIMA Y CRÍA PROCREADA ---
     const screenCanvas = document.getElementById('screen-canvas');
     const ctx = screenCanvas.getContext('2d');
     const phosphorCanvas = document.getElementById('phosphor-canvas');
@@ -1009,7 +1157,7 @@
       const cy = h / 2 + (gravityY - 0.5) * (h * 0.06) + breathe;
       const energy = reservoir.getEnergy();
 
-      // RENDERIZADO DE ONDAS ELECTROMAGNÉTICAS DE LA CRÍA
+      // Ondas electromagnéticas de fecundación y cría
       for (let rIdx = ripples.length - 1; rIdx >= 0; rIdx--) {
         const rip = ripples[rIdx];
         rip.r += 3.5;
@@ -1129,7 +1277,7 @@
 
       drawEyeGlyph(ctx, genome.eyeLeft, cx - eyeDist, eyeY, eyeSize, eyeOpen);
       drawEyeGlyph(ctx, genome.eyeRight, cx + eyeDist, eyeY, eyeSize, eyeOpen);
-      drawBlush(ctx, genome.blushType, cx, eyeY, eyeDist, w, matingRitualActive ? 1.0 : genome.bond);
+      drawBlush(ctx, genome.blushType, cx, eyeY, eyeDist, w, matingCooldown ? 1.0 : genome.bond);
 
       const mouthY = cy + h * 0.10;
       const mouthW = w * 0.10 + energy * 8;
@@ -1137,13 +1285,10 @@
 
       ctx.restore();
 
-      // ==========================================
-      // SIMULACIÓN Y RENDERIZADO DE LA CRÍA (MICRO-PET)
-      // ==========================================
+      // CRÍA HÍBRIDA EN PANTALLA
       if (microPet) {
         microPet.life -= 0.016;
 
-        // Órbita elástica hacia NIMA o al dedo
         const targetX = cx + Math.cos(now * 0.0018) * (w * 0.22);
         const targetY = cy + Math.sin(now * 0.0022) * (h * 0.22);
         const dx = targetX - microPet.x;
@@ -1156,7 +1301,6 @@
         microPet.x += microPet.vx;
         microPet.y += microPet.vy;
 
-        // Estela de polvo de fósforo
         if (Math.random() < 0.4) {
           microPet.stardust.push({
             x: microPet.x + (Math.random() - 0.5) * 10,
@@ -1166,7 +1310,6 @@
           });
         }
 
-        // Gorjeos autónomos de la cría
         microPet.chirpTimer += 0.016;
         if (microPet.chirpTimer > 4.5 && Math.random() < 0.04) {
           microPet.chirpTimer = 0;
@@ -1174,7 +1317,6 @@
           ripples.push({ x: microPet.x, y: microPet.y, r: 5, maxR: Math.min(w, h) * 0.4, alpha: 0.7 });
         }
 
-        // Dibujar estela de chispas
         for (let sIdx = microPet.stardust.length - 1; sIdx >= 0; sIdx--) {
           const sp = microPet.stardust[sIdx];
           sp.alpha *= 0.92;
@@ -1185,7 +1327,6 @@
           if (sp.alpha < 0.03) microPet.stardust.splice(sIdx, 1);
         }
 
-        // Dibujar cuerpo de la cría
         ctx.save();
         ctx.strokeStyle = `hsl(${microPet.hue}, 100%, 70%)`;
         ctx.fillStyle = `hsl(${microPet.hue}, 100%, 70%)`;
@@ -1198,10 +1339,10 @@
         ctx.arc(microPet.x, microPet.y, microPet.radius, 0, Math.PI * 2);
         ctx.stroke();
 
-        // Ojos y boquita mini
+        // Ojos y boquita quiméricos
         const bEyeDist = microPet.radius * 0.45;
-        drawEyeGlyph(ctx, microPet.eye, microPet.x - bEyeDist, microPet.y - 2, microPet.radius * 0.28, 1.0);
-        drawEyeGlyph(ctx, microPet.eye, microPet.x + bEyeDist, microPet.y - 2, microPet.radius * 0.28, 1.0);
+        drawEyeGlyph(ctx, microPet.eyeL, microPet.x - bEyeDist, microPet.y - 2, microPet.radius * 0.28, 1.0);
+        drawEyeGlyph(ctx, microPet.eyeR, microPet.x + bEyeDist, microPet.y - 2, microPet.radius * 0.28, 1.0);
 
         ctx.beginPath();
         ctx.arc(microPet.x, microPet.y + microPet.radius * 0.35, microPet.radius * 0.22, 0.1, Math.PI * 0.9);
@@ -1209,10 +1350,8 @@
 
         ctx.restore();
 
-        // Fin de vida de la cría: Ascensión y sublimación en estrellas
         if (microPet.life <= 0) {
-          logStatus('la cría ha ascendido y transferido su experiencia a NIMA.');
-          // Supernova de estrellas
+          logStatus('la cría híbrida ha ascendido y nutrido el vínculo de NIMA.');
           for (let i = 0; i < 24; i++) {
             ripples.push({
               x: microPet.x + (Math.random() - 0.5) * 40,
@@ -1229,10 +1368,8 @@
         }
       }
 
-      // Clonar a fósforo
       pCtx.drawImage(screenCanvas, 0, 0);
 
-      // HUD
       document.getElementById('bar-bond').style.width = `${Math.min(100, genome.bond * 100)}%`;
       document.getElementById('bar-net').style.width = `${Math.min(100, energy * 220)}%`;
       document.getElementById('bar-mood').style.width = `${Math.min(100, reservoir.plasticityFlux * 400)}%`;
@@ -1248,7 +1385,6 @@
       const canvasX = x * screenCanvas.width;
       const canvasY = y * screenCanvas.height;
 
-      // Si tocamos a la cría, juega y da un salto
       if (microPet) {
         const dBaby = Math.hypot(canvasX - microPet.x, canvasY - microPet.y);
         if (dBaby < microPet.radius * 2.2) {
@@ -1256,12 +1392,11 @@
           microPet.vy = -5.0;
           voiceEngine.utter('baby', 0.3, 2.5);
           ripples.push({ x: microPet.x, y: microPet.y, r: 8, maxR: 120, alpha: 0.8 });
-          logStatus('¡acariciaste a la cría! emite un gorjeo armónico.');
+          logStatus('¡acariciaste a la cría híbrida! emite un gorjeo armónico.');
           return;
         }
       }
 
-      // Interacción con NIMA
       reservoir.inputs[4] = 1.0;
       genome.bond = Math.min(1.0, genome.bond + 0.04);
 
@@ -1347,7 +1482,8 @@
       logStatus(showNetwork ? 'visualización sináptica activa.' : 'red neuronal oculta.');
     });
 
-    document.getElementById('btn-p2p').addEventListener('click', emitP2PChirp);
+    document.getElementById('btn-p2p').addEventListener('click', emitP2PGeneChirp);
+    document.getElementById('btn-mic').addEventListener('click', startAcousticEar);
     document.getElementById('btn-body').addEventListener('click', initSensors);
     document.getElementById('btn-fossil').addEventListener('click', exportFossilSVG);
 
@@ -1361,47 +1497,6 @@
       if (confirm('¿Reiniciar genoma, memoria y linaje?')) {
         localStorage.removeItem(STORAGE_KEY);
         location.reload();
-      }
-    });
-
-    // Oído Acústico y Receptor FSK en tiempo real
-    document.getElementById('btn-mic').addEventListener('click', async () => {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-        initAudio();
-        const src = audioCtx.createMediaStreamSource(stream);
-        const analyser = audioCtx.createAnalyser();
-        analyser.fftSize = 512;
-        src.connect(analyser);
-
-        const data = new Uint8Array(analyser.frequencyBinCount);
-        setInterval(() => {
-          analyser.getByteFrequencyData(data);
-          let sum = 0;
-          for (let i = 0; i < data.length; i++) sum += data[i];
-          const vol = sum / data.length / 255;
-          reservoir.inputs[1] = vol;
-          document.getElementById('chip-mic').textContent = `SONIDO ${(vol * 100).toFixed(0)}%`;
-
-          // Detección de Frecuencia P2P de otro dispositivo en la sala (~2150-3050 Hz)
-          // Bin index aproximado = Freq / (sampleRate / fftSize)
-          const binStart = Math.floor(2100 / (audioCtx.sampleRate / 512));
-          const binEnd = Math.floor(3100 / (audioCtx.sampleRate / 512));
-          let fskEnergy = 0;
-          for (let b = binStart; b <= binEnd; b++) fskEnergy += data[b];
-          fskEnergy = fskEnergy / (binEnd - binStart + 1) / 255;
-
-          if (fskEnergy > 0.45 && !isP2PBroadcasting && !microPet) {
-            logStatus('¡canto FSK detectado en el ambiente! Iniciando apareamiento...');
-            triggerCourtshipAndProcreation((genome.hue + 140) % 360, 1.1);
-          }
-        }, 100);
-
-        document.getElementById('btn-mic').classList.add('active-btn');
-        document.getElementById('chip-mic').classList.add('active');
-        logStatus('oído acústico escuchando espectro FSK.');
-      } catch (e) {
-        logStatus('permiso de micrófono denegado.');
       }
     });
 
@@ -1436,7 +1531,6 @@
       }
     });
 
-    // Inicio del sistema
     window.addEventListener('resize', resizeCanvases);
     window.addEventListener('DOMContentLoaded', () => {
       loadGenome();
