@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Nima — ser en formación</title>
+  <link rel="icon" href="data:,">
 
   <style>
     :root {
@@ -61,9 +62,11 @@
       gap: 9px;
       color: var(--muted);
       font-size: 12px;
+      text-align: right;
     }
 
     .dot {
+      flex: 0 0 auto;
       width: 8px;
       height: 8px;
       border-radius: 50%;
@@ -181,7 +184,7 @@
     .mouth {
       width: 13px;
       height: 5px;
-      margin-top: 12px;
+      margin: 12px auto 0;
       border-bottom: 1px solid rgba(9, 15, 35, .7);
       border-radius: 50%;
     }
@@ -356,6 +359,34 @@
       line-height: 1.5;
     }
 
+    .warning-note {
+      display: none;
+      margin: 12px 18px 0;
+      padding: 10px 12px;
+      border: 1px solid rgba(255, 136, 151, .35);
+      border-radius: 12px;
+      color: #ffc2ca;
+      background: rgba(255, 136, 151, .08);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .warning-note.visible { display: block; }
+
+    .progress-wrap {
+      display: none;
+      margin: 12px 18px 0;
+    }
+
+    .progress-wrap.visible { display: block; }
+
+    .progress-wrap .track { height: 6px; }
+
+    .progress-wrap .fill {
+      width: 0%;
+      transition: width .25s ease;
+    }
+
     .messages {
       display: flex;
       flex: 1;
@@ -460,6 +491,8 @@
       .being-stage { min-height: 180px; }
       .chat-header { align-items: flex-start; }
       .load-button { max-width: 145px; }
+      header { align-items: flex-start; flex-direction: column; }
+      .status { text-align: left; }
     }
   </style>
 </head>
@@ -542,8 +575,14 @@
 
         <p class="privacy-note">
           La conversación se guarda en este navegador y no está cifrada.
-          La primera vez se descarga el modelo desde internet.
+          La primera vez se descarga el modelo desde internet (cientos de MB).
         </p>
+
+        <div class="warning-note" id="warning-note"></div>
+
+        <div class="progress-wrap" id="progress-wrap">
+          <div class="track"><div class="fill" id="progress-fill"></div></div>
+        </div>
 
         <div class="messages" id="messages" role="log" aria-live="polite"></div>
 
@@ -567,8 +606,12 @@
   </div>
 
   <script type="module">
-    import { pipeline } from
+    import { pipeline, env } from
       "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2";
+
+    // Siempre descargar desde Hugging Face (no buscar modelos locales en el servidor).
+    env.allowLocalModels = false;
+    env.useBrowserCache = true;
 
     const MODEL_ID = "onnx-community/Qwen2.5-0.5B-Instruct";
     const STORAGE_KEY = "nmft-nima-prototype-v1";
@@ -624,10 +667,23 @@
     const messagesElement = document.getElementById("messages");
     const memoryPanel = document.getElementById("memory-panel");
     const memoryList = document.getElementById("memory-list");
+    const warningNote = document.getElementById("warning-note");
+    const progressWrap = document.getElementById("progress-wrap");
+    const progressFill = document.getElementById("progress-fill");
 
     function setStatus(text, kind = "") {
       statusText.textContent = text;
       statusDot.className = "dot" + (kind ? " " + kind : "");
+    }
+
+    function showWarning(text) {
+      warningNote.textContent = text;
+      warningNote.classList.add("visible");
+    }
+
+    function hideWarning() {
+      warningNote.textContent = "";
+      warningNote.classList.remove("visible");
     }
 
     function saveState() {
@@ -771,6 +827,11 @@
           make: value => `La persona se llama ${value}.`
         },
         {
+          key: "family",
+          regex: /\bmi\s+(hij[oa]|pareja|esposa|esposo|madre|padre|mamá|papá|hermano|hermana|mascota|perro|gato)\s+(?:se llama\s+)?([A-ZÁÉÍÓÚÑ][^.!?\n,]{1,30})/,
+          make: (value, extra) => `Mencionó a su ${extra}: ${value}.`
+        },
+        {
           key: "dislike",
           regex: /\bno me gusta(?:n)?\s+([^.!?\n]{2,80})/i,
           make: value => `No le gusta ${value}.`
@@ -802,7 +863,7 @@
         },
         {
           key: "remember",
-          regex: /\brecuerda que\s+([^.!?\n]{3,100})/i,
+          regex: /\brecuerda(?:me)? que\s+([^.!?\n]{3,100})/i,
           make: value => `Pidió recordar que ${value}.`
         }
       ];
@@ -813,12 +874,20 @@
         const match = text.match(rule.regex);
         if (!match || !match[1]) continue;
 
-        const value = match[1]
+        const clean = s => s
           .trim()
           .replace(/\s+/g, " ")
           .replace(/[.,;:!?]+$/, "")
           .slice(0, 90);
 
+        if (rule.key === "family") {
+          const relation = clean(match[1]).toLocaleLowerCase();
+          const personName = clean(match[2]);
+          if (personName.length >= 2) remember(rule.make(personName, relation));
+          continue;
+        }
+
+        const value = clean(match[1]);
         if (value.length >= 2) remember(rule.make(value));
       }
     }
@@ -838,7 +907,7 @@
         traits.warmth = clamp(traits.warmth + 2);
       }
 
-      if (/(crear|creativ|imaginar|arte|música|musica|dibujar)/i.test(lower)) {
+      if (/(crear|creativ|imaginar|arte|música|musica|dibujar|jugar)/i.test(lower)) {
         traits.play = clamp(traits.play + 2);
       }
 
@@ -869,43 +938,99 @@ ${memory}
 Usá esos recuerdos solo cuando sean relevantes. Si no sabés algo, preguntá en vez de inventarlo.`;
     }
 
+    // ---------- Carga del modelo con progreso ----------
+
+    const fileProgress = new Map();
+
+    function updateProgress(info) {
+      if (!info) return;
+
+      if (info.status === "progress" && info.file && info.total > 0) {
+        fileProgress.set(info.file, { loaded: info.loaded, total: info.total });
+
+        let loaded = 0;
+        let total = 0;
+        for (const item of fileProgress.values()) {
+          loaded += item.loaded;
+          total += item.total;
+        }
+
+        const percent = total > 0 ? Math.min(100, Math.round((loaded / total) * 100)) : 0;
+        const loadedMB = (loaded / 1e6).toFixed(0);
+        const totalMB = (total / 1e6).toFixed(0);
+
+        progressWrap.classList.add("visible");
+        progressFill.style.width = `${percent}%`;
+        loadButton.textContent = `Descargando ${percent}%`;
+        setStatus(`Descargando modelo… ${percent}% (${loadedMB} de ${totalMB} MB)`, "loading");
+        return;
+      }
+
+      if (info.status === "initiate" || info.status === "download") {
+        const name = (info.file || "").split("/").pop() || "archivos";
+        setStatus(`Preparando ${name}…`, "loading");
+        return;
+      }
+
+      if (info.status === "ready") {
+        setStatus("Iniciando el modelo…", "loading");
+      }
+    }
+
+    async function createGenerator(device) {
+      fileProgress.clear();
+
+      const options = {
+        dtype: "q4",
+        progress_callback: updateProgress
+      };
+
+      if (device) options.device = device;
+
+      return pipeline("text-generation", MODEL_ID, options);
+    }
+
     async function loadModel() {
       if (generator) return generator;
       if (loadingPromise) return loadingPromise;
 
       loadingPromise = (async () => {
+        hideWarning();
         loadButton.disabled = true;
         loadButton.textContent = "Cargando modelo…";
         setStatus("Preparando el modelo local…", "loading");
 
         try {
-          const options = { dtype: "q4" };
-
           if (navigator.gpu) {
             try {
-              generator = await pipeline("text-generation", MODEL_ID, {
-                ...options,
-                device: "webgpu"
-              });
+              generator = await createGenerator("webgpu");
               activeEngine = "WebGPU";
             } catch (webgpuError) {
               console.warn("WebGPU no funcionó; intentando con WASM/CPU.", webgpuError);
-              generator = await pipeline("text-generation", MODEL_ID, options);
+              setStatus("WebGPU falló; probando con WASM/CPU…", "loading");
+              generator = await createGenerator("wasm");
               activeEngine = "WASM/CPU";
             }
           } else {
-            generator = await pipeline("text-generation", MODEL_ID, options);
+            generator = await createGenerator("wasm");
             activeEngine = "WASM/CPU";
           }
 
+          progressWrap.classList.remove("visible");
           loadButton.textContent = "IA local lista";
           setStatus(`IA local activa · ${activeEngine}`, "ready");
           return generator;
         } catch (error) {
-          console.error(error);
+          console.error("Error cargando el modelo:", error);
           generator = null;
+          progressWrap.classList.remove("visible");
           loadButton.textContent = "Reintentar carga";
           setStatus("No se pudo cargar el modelo.", "error");
+          showWarning(
+            "No se pudo cargar el modelo: " +
+            (error?.message || String(error)) +
+            ". Revisá la consola (F12) y la pestaña Network."
+          );
           throw error;
         } finally {
           loadButton.disabled = false;
@@ -966,7 +1091,12 @@ Usá esos recuerdos solo cuando sean relevantes. Si no sabés algo, preguntá en
       userInput.value = "";
 
       const typing = addBubble(
-        { role: "assistant", content: "Estoy formando una respuesta…" },
+        {
+          role: "assistant",
+          content: generator
+            ? "Estoy formando una respuesta…"
+            : "Cargando el modelo (la primera vez puede tardar)…"
+        },
         "typing"
       );
       messagesElement.scrollTop = messagesElement.scrollHeight;
@@ -987,8 +1117,11 @@ Usá esos recuerdos solo cuando sean relevantes. Si no sabés algo, preguntá en
         console.error(error);
         state.messages.push({
           role: "assistant",
-          content: "No pude generar una respuesta. Revisá la conexión para cargar el modelo y volvé a intentar."
+          content:
+            "No pude generar una respuesta.\nDetalle técnico: " +
+            (error?.message || String(error))
         });
+        setStatus("Error al generar respuesta.", "error");
       } finally {
         typing.remove();
         saveState();
@@ -1003,7 +1136,9 @@ Usá esos recuerdos solo cuando sean relevantes. Si no sabés algo, preguntá en
       }
     }
 
-    document.getElementById("load-button").addEventListener("click", () => {
+    // ---------- Eventos ----------
+
+    loadButton.addEventListener("click", () => {
       loadModel().catch(() => {});
     });
 
@@ -1040,6 +1175,15 @@ Usá esos recuerdos solo cuando sean relevantes. Si no sabés algo, preguntá en
         setStatus("IA local sin cargar");
       }
     });
+
+    // ---------- Inicio ----------
+
+    if (location.protocol === "file:") {
+      showWarning(
+        "Estás abriendo el archivo con file://. Los navegadores pueden bloquear la carga del modelo. " +
+        "Servilo con http://localhost o publicalo con HTTPS (por ejemplo en GitHub Pages)."
+      );
+    }
 
     renderChat();
     renderMemory();
