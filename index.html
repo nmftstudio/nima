@@ -12,8 +12,6 @@
       --glass-base: rgba(18, 24, 38, 0.45);
       --glass-border: rgba(140, 180, 255, 0.22);
       --neon-cyan: #00f3ff;
-      --neon-pink: #ff2a85;
-      --neon-amber: #ffb834;
       --neon-green: #05ffa1;
       --phosphor: var(--neon-cyan);
     }
@@ -27,9 +25,9 @@
 
     body {
       margin: 0;
-      padding: 0;
       width: 100vw;
       height: 100vh;
+      height: 100dvh;
       overflow: hidden;
       background: radial-gradient(circle at center, #0b111e 0%, var(--bg) 100%);
       font-family: ui-monospace, "SF Mono", "Fira Code", monospace;
@@ -40,7 +38,6 @@
       justify-content: center;
     }
 
-    /* Fondo ambiental con rejilla cibernética sutil */
     .bg-grid {
       position: absolute;
       inset: 0;
@@ -51,7 +48,6 @@
       pointer-events: none;
     }
 
-    /* Chasis exterior Glassmorphism */
     .chassis {
       position: relative;
       width: min(90vw, 380px);
@@ -68,19 +64,13 @@
       backdrop-filter: blur(24px);
       -webkit-backdrop-filter: blur(24px);
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      transition: transform 0.15s ease-out, box-shadow 0.4s ease;
-      cursor: grab;
+      transition: transform 0.15s ease-out;
     }
 
-    .chassis:active {
-      cursor: grabbing;
-      transform: scale(0.985);
-    }
+    .chassis:active { transform: scale(0.985); }
 
-    /* Pantalla CRT encapsulada */
     .crt-screen {
       position: relative;
       width: 100%;
@@ -95,13 +85,8 @@
       border: 2px solid rgba(255, 255, 255, 0.05);
     }
 
-    canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
+    canvas { width: 100%; height: 100%; display: block; }
 
-    /* Efectos analógicos CRT: Scanlines y destello convexo */
     .crt-overlay {
       position: absolute;
       inset: 0;
@@ -114,12 +99,9 @@
       mix-blend-mode: overlay;
     }
 
-    /* Reflejo curvado de vidrio analógico */
     .glass-specular {
       position: absolute;
-      top: 6px;
-      left: 12px;
-      right: 12px;
+      top: 6px; left: 12px; right: 12px;
       height: 45%;
       border-radius: 26px 26px 120px 120px;
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.01) 100%);
@@ -127,42 +109,78 @@
       z-index: 6;
     }
 
-    /* Luz de encendido / LED */
     .power-led {
       position: absolute;
-      bottom: 8px;
-      width: 5px;
-      height: 5px;
+      bottom: 6px;
+      width: 5px; height: 5px;
       border-radius: 50%;
       background: var(--phosphor);
       box-shadow: 0 0 8px var(--phosphor);
-      transition: background 0.5s, box-shadow 0.5s;
     }
 
-    /* Interfaz de telemetría mínima */
     .hud {
-      margin-top: 22px;
+      margin-top: 18px;
       width: min(90vw, 380px);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      display: grid;
+      gap: 6px;
       font-size: 11px;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.08em;
       color: #64748b;
       padding: 0 10px;
     }
 
-    .hud-val {
+    .hud-row { display: flex; justify-content: space-between; align-items: center; }
+    .hud-val { color: #cbd5e1; font-weight: bold; }
+
+    .controls {
+      margin-top: 14px;
+      display: flex;
+      gap: 10px;
+      z-index: 10;
+    }
+
+    .sense-btn {
+      font: inherit;
+      font-size: 12px;
+      letter-spacing: 0.05em;
+      padding: 10px 14px;
       color: #cbd5e1;
-      font-weight: bold;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: all 0.2s ease;
+    }
+
+    .sense-btn:hover { border-color: rgba(0, 243, 255, 0.5); }
+
+    .sense-btn.active {
+      color: #05ffa1;
+      border-color: rgba(5, 255, 161, 0.6);
+      background: rgba(5, 255, 161, 0.08);
+      box-shadow: 0 0 14px rgba(5, 255, 161, 0.25);
+    }
+
+    .toast {
+      min-height: 30px;
+      margin-top: 10px;
+      width: min(90vw, 380px);
+      padding: 0 10px;
+      font-size: 11px;
+      line-height: 1.5;
+      color: #ffb834;
+      text-align: center;
     }
 
     .help-hint {
-      margin-top: 14px;
-      font-size: 11px;
+      font-size: 10px;
       color: #475569;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       text-align: center;
+      width: min(90vw, 380px);
+      line-height: 1.5;
     }
   </style>
 </head>
@@ -170,7 +188,6 @@
 
   <div class="bg-grid"></div>
 
-  <!-- Carcasa de cristal esmerilado -->
   <div class="chassis" id="chassis">
     <div class="crt-screen">
       <canvas id="crt"></canvas>
@@ -181,25 +198,44 @@
   </div>
 
   <div class="hud">
-    <div>NIMA·03 // <span id="mood-label" class="hud-val">TRANQUILO</span></div>
-    <div>AFINIDAD: <span id="affinity-val" class="hud-val">0%</span></div>
-    <div>SYNC: <span id="bpm-val" class="hud-val">--</span></div>
+    <div class="hud-row">
+      <div>NIMA·04 // <span id="mood-label" class="hud-val">TRANQUILO</span></div>
+      <div>AFINIDAD: <span id="affinity-val" class="hud-val">0%</span></div>
+    </div>
+    <div class="hud-row">
+      <div>LUZ: <span id="light-val" class="hud-val">--</span></div>
+      <div>MOV: <span id="motion-val" class="hud-val">--</span></div>
+      <div>SONIDO: <span id="sound-val" class="hud-val">--</span></div>
+      <div>SYNC: <span id="bpm-val" class="hud-val">--</span></div>
+    </div>
   </div>
 
+  <div class="controls">
+    <button class="sense-btn" id="btn-cam" type="button">👁 Activar cámara</button>
+    <button class="sense-btn" id="btn-mic" type="button">🎤 Activar micrófono</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
   <div class="help-hint">
-    Acariciá suave para calmar · Tocá con ritmo · Clic/Tap rápido para llamar su atención
+    Todo se procesa en tu dispositivo: no se graba ni se envía nada.<br>
+    Podés apagar cámara y micrófono cuando quieras con los mismos botones.
   </div>
 
   <script>
     const canvas = document.getElementById('crt');
     const ctx = canvas.getContext('2d');
-    const chassis = document.getElementById('chassis');
     const moodLabel = document.getElementById('mood-label');
     const affinityVal = document.getElementById('affinity-val');
     const bpmVal = document.getElementById('bpm-val');
+    const lightVal = document.getElementById('light-val');
+    const motionVal = document.getElementById('motion-val');
+    const soundVal = document.getElementById('sound-val');
     const led = document.getElementById('led');
+    const btnCam = document.getElementById('btn-cam');
+    const btnMic = document.getElementById('btn-mic');
+    const toastEl = document.getElementById('toast');
 
-    // Ajuste de resolución de la pantalla CRT virtual
     let cw, ch;
     function resize() {
       const rect = canvas.getBoundingClientRect();
@@ -209,20 +245,27 @@
     window.addEventListener('resize', resize);
     resize();
 
-    // --- SINTETIZADOR DE AUDIO ANALÓGICO (Web Audio API) ---
+    let toastTimer = null;
+    function toast(text, ms = 6000) {
+      toastEl.textContent = text;
+      clearTimeout(toastTimer);
+      if (text) toastTimer = setTimeout(() => { toastEl.textContent = ''; }, ms);
+    }
+
+    // =====================================================
+    //  AUDIO DE SALIDA (sintetizador)
+    // =====================================================
     let audioCtx = null;
+    let ownSoundUntil = 0; // para que el micrófono ignore los sonidos de Nima
 
     function initAudio() {
       if (!audioCtx) {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
     }
 
-    // Beep / Chiptune procedural al interactuar
-    function playChirp(freq1, freq2, duration = 0.08, type = 'sine') {
+    function playChirp(freq1, freq2, duration = 0.08, type = 'sine', vol = 0.08) {
       if (!audioCtx) return;
       const t = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
@@ -231,18 +274,17 @@
       osc.type = type;
       osc.frequency.setValueAtTime(freq1, t);
       osc.frequency.exponentialRampToValueAtTime(freq2, t + duration);
-
-      gain.gain.setValueAtTime(0.08, t);
+      gain.gain.setValueAtTime(vol, t);
       gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
 
       osc.connect(gain);
       gain.connect(audioCtx.destination);
-
       osc.start(t);
       osc.stop(t + duration);
+
+      ownSoundUntil = Math.max(ownSoundUntil, performance.now() + duration * 1000 + 300);
     }
 
-    // Ronroneo analógico grave al acariciar
     let purrGain = null;
     let purrOsc = null;
 
@@ -254,15 +296,11 @@
         purrOsc = audioCtx.createOscillator();
         const filter = audioCtx.createBiquadFilter();
         purrGain = audioCtx.createGain();
-
         purrOsc.type = 'triangle';
-        purrOsc.frequency.setValueAtTime(55, t); // Sub-bass
-
+        purrOsc.frequency.setValueAtTime(55, t);
         filter.type = 'lowpass';
         filter.frequency.setValueAtTime(140, t);
-
         purrGain.gain.setValueAtTime(0, t);
-
         purrOsc.connect(filter);
         filter.connect(purrGain);
         purrGain.connect(audioCtx.destination);
@@ -273,93 +311,407 @@
       purrGain.gain.setTargetAtTime(targetVol, t, 0.1);
     }
 
-    // --- ESTADO Y PERSONALIDAD DE NIMA ---
+    // =====================================================
+    //  ESTADO Y PERSONALIDAD
+    // =====================================================
     const STORAGE_KEY = 'nima_tamagotchi_state';
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch {}
 
     const entity = {
-      affinity: saved.affinity || 10,  // 0 a 100
+      affinity: saved.affinity || 10,
       trust: (saved.affinity || 10) / 100,
-      mood: 'calm',                    // calm, happy, alert, dizzy, sleeping
-      targetGazeX: 0,
-      targetGazeY: 0,
-      gazeX: 0,
-      gazeY: 0,
-      blinkProgress: 0,                // 0 abierto, 1 cerrado
+      mood: 'calm',
+      targetGazeX: 0, targetGazeY: 0,
+      gazeX: 0, gazeY: 0,
+      blinkProgress: 0,
       blinkTimer: 0,
-      mouthForm: 'flat',               // smile, flat, open, cat, pout
-      blush: 0,                        // Sonrojo neón (0 a 1)
+      blush: 0,
       bounceY: 0,
       energy: 0.2,
+      startle: 0,
       tapHistory: [],
       tempoBpm: 0,
       color: '#00f3ff'
     };
 
     function save() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ affinity: entity.affinity }));
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ affinity: entity.affinity })); } catch {}
+    }
+    window.addEventListener('pagehide', save);
+
+    // Ritmo compartido: sirve tanto para toques como para palmas detectadas por el micrófono
+    let lastBeatTime = 0;
+    function registerBeat(nowSec) {
+      const interval = nowSec - lastBeatTime;
+      lastBeatTime = nowSec;
+
+      if (interval > 0.2 && interval < 1.6) {
+        entity.tapHistory.push(interval);
+        if (entity.tapHistory.length > 4) entity.tapHistory.shift();
+        const avg = entity.tapHistory.reduce((a, b) => a + b) / entity.tapHistory.length;
+        entity.tempoBpm = Math.round(60 / avg);
+        bpmVal.textContent = entity.tempoBpm + ' bpm';
+        entity.trust = Math.min(1, entity.trust + 0.04);
+        entity.bounceY = -12;
+        playChirp(320, 640, 0.06, 'triangle');
+        return true;
+      }
+      return false;
     }
 
-    // --- GESTIÓN DE ENTRADA Y TACTO ---
+    // =====================================================
+    //  SENTIDOS: CÁMARA
+    // =====================================================
+    const CAM_W = 32, CAM_H = 24;
+    const cam = {
+      on: false, stream: null,
+      video: document.createElement('video'),
+      off: document.createElement('canvas'),
+      octx: null,
+      prev: new Float32Array(CAM_W * CAM_H),
+      cur: new Float32Array(CAM_W * CAM_H),
+      hasPrev: false,
+      brightness: 0.5, rawBrightness: 0.5,
+      motion: 0,
+      mx: 0, my: 0, hasCentroid: false,
+      rgb: [20, 40, 60],
+      lastSample: 0,
+      face: false, faceX: 0, faceY: 0, faceLost: 0, faceBusy: false, lastFaceCheck: 0
+    };
+
+    cam.off.width = CAM_W;
+    cam.off.height = CAM_H;
+    cam.octx = cam.off.getContext('2d', { willReadFrequently: true });
+    cam.video.muted = true;
+    cam.video.playsInline = true;
+    cam.video.setAttribute('playsinline', '');
+    cam.video.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;';
+    document.body.appendChild(cam.video);
+
+    // La detección de caras es experimental y solo existe en algunos navegadores.
+    let faceDetector = null;
+    if ('FaceDetector' in window) {
+      try { faceDetector = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 1 }); } catch {}
+    }
+
+    function explainError(e, what) {
+      if (e && e.name === 'NotAllowedError') return `Permiso de ${what} denegado. Podés habilitarlo desde el candado de la barra de direcciones.`;
+      if (e && e.name === 'NotFoundError') return `No encontré ${what} en este dispositivo.`;
+      if (e && e.name === 'NotReadableError') return `La ${what} está siendo usada por otra aplicación.`;
+      return `No se pudo activar la ${what}: ${e && e.message ? e.message : e}`;
+    }
+
+    async function startCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        toast('Este navegador o esta dirección no permite usar la cámara (hace falta HTTPS o localhost).');
+        return;
+      }
+      try {
+        cam.stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 320 }, height: { ideal: 240 } },
+          audio: false
+        });
+        cam.video.srcObject = cam.stream;
+        await cam.video.play();
+        cam.on = true;
+        cam.hasPrev = false;
+        btnCam.classList.add('active');
+        btnCam.textContent = '👁 Cámara activa';
+        toast(faceDetector
+          ? 'Nima ahora ve luz, color, movimiento y caras.'
+          : 'Nima ahora ve luz, color y movimiento. (Este navegador no detecta caras.)');
+      } catch (e) {
+        toast(explainError(e, 'cámara'));
+      }
+    }
+
+    function stopCamera() {
+      if (cam.stream) cam.stream.getTracks().forEach(t => t.stop());
+      cam.stream = null;
+      cam.video.srcObject = null;
+      cam.on = false;
+      cam.face = false;
+      cam.motion = 0;
+      cam.hasCentroid = false;
+      btnCam.classList.remove('active');
+      btnCam.textContent = '👁 Activar cámara';
+      lightVal.textContent = '--';
+      motionVal.textContent = '--';
+    }
+
+    function rgbToHsl(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      const l = (max + min) / 2;
+      let h = 0, s = 0;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        if (max === r) h = ((g - b) / d + (g < b ? 6 : 0));
+        else if (max === g) h = (b - r) / d + 2;
+        else h = (r - g) / d + 4;
+        h *= 60;
+      }
+      return { h, s, l };
+    }
+
+    function sampleCamera() {
+      if (cam.video.readyState < 2) return;
+
+      // Imagen espejada (como un espejo) y reducida a 32x24 píxeles
+      cam.octx.save();
+      cam.octx.scale(-1, 1);
+      cam.octx.drawImage(cam.video, -CAM_W, 0, CAM_W, CAM_H);
+      cam.octx.restore();
+
+      const d = cam.octx.getImageData(0, 0, CAM_W, CAM_H).data;
+      const n = CAM_W * CAM_H;
+      let sumL = 0, sumR = 0, sumG = 0, sumB = 0;
+      let motionSum = 0, wx = 0, wy = 0, wsum = 0;
+
+      for (let i = 0; i < n; i++) {
+        const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2];
+        const l = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+        cam.cur[i] = l;
+        sumL += l; sumR += r; sumG += g; sumB += b;
+
+        if (cam.hasPrev) {
+          const diff = Math.abs(l - cam.prev[i]);
+          motionSum += diff;
+          if (diff > 0.08) {
+            wx += (i % CAM_W) * diff;
+            wy += Math.floor(i / CAM_W) * diff;
+            wsum += diff;
+          }
+        }
+      }
+
+      // Luz y destello repentino
+      const bright = sumL / n;
+      if (cam.hasPrev && bright - cam.rawBrightness > 0.25) {
+        entity.startle = 0.6;
+        playChirp(900, 300, 0.1, 'square', 0.04);
+      }
+      cam.rawBrightness = bright;
+      cam.brightness += (bright - cam.brightness) * 0.25;
+
+      // Color dominante suavizado
+      cam.rgb[0] += (sumR / n - cam.rgb[0]) * 0.1;
+      cam.rgb[1] += (sumG / n - cam.rgb[1]) * 0.1;
+      cam.rgb[2] += (sumB / n - cam.rgb[2]) * 0.1;
+
+      // Movimiento y su centroide (hacia dónde pasa algo)
+      if (cam.hasPrev) {
+        const raw = Math.max(0, motionSum / n - 0.012) * 14;
+        cam.motion = Math.min(1, cam.motion * 0.6 + raw * 0.4);
+
+        if (wsum > 0.4) {
+          const px = wx / wsum / (CAM_W - 1);
+          const py = wy / wsum / (CAM_H - 1);
+          cam.mx = (px - 0.5) * 2;
+          cam.my = (py - 0.5) * 2;
+          cam.hasCentroid = true;
+        } else {
+          cam.hasCentroid = false;
+        }
+      }
+
+      // Intercambiar buffers sin crear basura
+      const tmp = cam.prev; cam.prev = cam.cur; cam.cur = tmp;
+      cam.hasPrev = true;
+
+      lightVal.textContent = Math.round(cam.brightness * 100) + '%';
+      motionVal.textContent = Math.round(cam.motion * 100) + '%';
+    }
+
+    async function detectFace(nowMs) {
+      if (!faceDetector || cam.faceBusy || cam.video.readyState < 2) return;
+      if (nowMs - cam.lastFaceCheck < 300) return;
+      cam.lastFaceCheck = nowMs;
+      cam.faceBusy = true;
+      try {
+        const faces = await faceDetector.detect(cam.video);
+        if (faces.length) {
+          const b = faces[0].boundingBox;
+          const vw = cam.video.videoWidth || 320;
+          const vh = cam.video.videoHeight || 240;
+          const wasAbsent = !cam.face && performance.now() - cam.faceLost > 5000;
+          cam.face = true;
+          cam.faceX = (1 - (b.x + b.width / 2) / vw - 0.5) * 2; // espejado
+          cam.faceY = ((b.y + b.height / 2) / vh - 0.5) * 2;
+          if (wasAbsent) { // saludo cuando aparece alguien
+            entity.bounceY = -14;
+            entity.blush = Math.min(1, entity.blush + 0.3);
+            playChirp(520, 780, 0.07, 'triangle');
+            setTimeout(() => playChirp(780, 1040, 0.09, 'triangle'), 110);
+          }
+        } else if (cam.face) {
+          cam.face = false;
+          cam.faceLost = performance.now();
+        }
+      } catch {
+        faceDetector = null; // no funcionó: seguimos solo con movimiento
+      }
+      cam.faceBusy = false;
+    }
+
+    // =====================================================
+    //  SENTIDOS: MICRÓFONO
+    // =====================================================
+    const mic = {
+      on: false, stream: null, source: null, analyser: null,
+      td: null, fd: null,
+      level: 0, rms: 0, floor: 0.01,
+      voice: 0, speechTime: 0,
+      lastOnset: 0, lastAck: 0, mouthOpen: 0
+    };
+
+    async function startMic() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        toast('Este navegador o esta dirección no permite usar el micrófono (hace falta HTTPS o localhost).');
+        return;
+      }
+      try {
+        initAudio();
+        mic.stream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false },
+          video: false
+        });
+        mic.source = audioCtx.createMediaStreamSource(mic.stream);
+        mic.analyser = audioCtx.createAnalyser();
+        mic.analyser.fftSize = 1024;
+        mic.analyser.smoothingTimeConstant = 0.3;
+        mic.td = new Uint8Array(mic.analyser.fftSize);
+        mic.fd = new Uint8Array(mic.analyser.frequencyBinCount);
+        mic.source.connect(mic.analyser); // sin conectar a los parlantes: no hay eco
+        mic.on = true;
+        btnMic.classList.add('active');
+        btnMic.textContent = '🎤 Micrófono activo';
+        toast('Nima ahora oye: probá hablarle bajito, aplaudir con ritmo o dar un golpe seco.');
+      } catch (e) {
+        toast(explainError(e, 'micrófono'));
+      }
+    }
+
+    function stopMic() {
+      if (mic.stream) mic.stream.getTracks().forEach(t => t.stop());
+      if (mic.source) mic.source.disconnect();
+      mic.stream = null; mic.source = null; mic.analyser = null;
+      mic.on = false; mic.level = 0; mic.voice = 0; mic.mouthOpen = 0;
+      btnMic.classList.remove('active');
+      btnMic.textContent = '🎤 Activar micrófono';
+      soundVal.textContent = '--';
+    }
+
+    function sampleMic(nowMs, dt) {
+      mic.analyser.getByteTimeDomainData(mic.td);
+      let sum = 0;
+      for (let i = 0; i < mic.td.length; i++) {
+        const v = (mic.td[i] - 128) / 128;
+        sum += v * v;
+      }
+      const rms = Math.sqrt(sum / mic.td.length);
+      const prevLevel = mic.level;
+
+      mic.level += (rms - mic.level) * (rms > mic.level ? 0.6 : 0.15);
+
+      // Piso de ruido adaptativo: aprende cómo suena el ambiente
+      mic.floor += (rms - mic.floor) * (rms < mic.floor ? 0.05 : 0.0006);
+      mic.floor = Math.max(0.002, mic.floor);
+
+      const rel = Math.max(0, mic.level - mic.floor);
+
+      // Ratio de energía en la banda de la voz (85 Hz – 3 kHz)
+      mic.analyser.getByteFrequencyData(mic.fd);
+      const binHz = audioCtx.sampleRate / mic.analyser.fftSize;
+      const lo = Math.max(1, Math.floor(85 / binHz));
+      const hi = Math.min(mic.fd.length - 1, Math.floor(3000 / binHz));
+      let band = 0, total = 0;
+      for (let i = 1; i < mic.fd.length; i++) {
+        total += mic.fd[i];
+        if (i >= lo && i <= hi) band += mic.fd[i];
+      }
+      const voiceRatio = total > 0 ? band / total : 0;
+
+      const own = nowMs < ownSoundUntil; // ignorar los sonidos de Nima
+
+      // Voz sostenida
+      if (!own && voiceRatio > 0.6 && rel > 0.015 && rel < 0.35) {
+        mic.voice = Math.min(2, mic.voice + dt);
+        mic.speechTime += dt;
+        entity.trust = Math.min(1, entity.trust + dt * 0.003); // hablar con calma suma afinidad
+      } else {
+        mic.voice = Math.max(0, mic.voice - dt * 1.5);
+        if (mic.voice === 0 && mic.speechTime > 1.2 && nowMs - mic.lastAck > 4000) {
+          // terminó de hablar: Nima asiente con un "mm-hm"
+          mic.lastAck = nowMs;
+          playChirp(300, 360, 0.09, 'sine', 0.06);
+          setTimeout(() => playChirp(360, 300, 0.12, 'sine', 0.06), 130);
+          entity.blush = Math.min(1, entity.blush + 0.25);
+        }
+        if (mic.voice === 0) mic.speechTime = 0;
+      }
+
+      // Apertura de la boca según el volumen
+      const targetOpen = mic.voice > 0.25 ? Math.min(1, rel * 9) : 0;
+      mic.mouthOpen += (targetOpen - mic.mouthOpen) * 0.35;
+
+      // Golpes / palmas
+      const threshold = mic.floor * 4 + 0.05;
+      if (!own && rms > threshold && rms > prevLevel * 1.8 && nowMs - mic.lastOnset > 180) {
+        mic.lastOnset = nowMs;
+        const rhythmic = registerBeat(nowMs / 1000);
+        if (!rhythmic && rms > mic.floor * 6 + 0.15) {
+          // golpe fuerte y aislado: se asusta un poco
+          entity.startle = 0.7;
+          entity.bounceY = -10;
+          entity.trust = Math.max(0, entity.trust - 0.01);
+          playChirp(700, 200, 0.1, 'sawtooth', 0.05);
+        }
+      }
+
+      const bars = Math.min(5, Math.round(rel * 40));
+      soundVal.textContent = '▮'.repeat(bars) + '▯'.repeat(5 - bars);
+    }
+
+    // =====================================================
+    //  ENTRADA TÁCTIL / MOUSE
+    // =====================================================
     let isTouching = false;
     let lastX = 0, lastY = 0;
-    let lastTapTime = 0;
+    let lastPointerTime = 0;
 
     function handleStart(x, y) {
       initAudio();
       isTouching = true;
-      lastX = x;
-      lastY = y;
+      lastX = x; lastY = y;
+      lastPointerTime = performance.now();
 
-      const now = performance.now() / 1000;
-      const interval = now - lastTapTime;
-
-      // Detección de ritmo (Tapping / Metrónomo)
-      if (interval > 0.2 && interval < 1.6) {
-        entity.tapHistory.push(interval);
-        if (entity.tapHistory.length > 4) entity.tapHistory.shift();
-
-        const avg = entity.tapHistory.reduce((a, b) => a + b) / entity.tapHistory.length;
-        entity.tempoBpm = Math.round(60 / avg);
-        bpmVal.textContent = entity.tempoBpm + ' bpm';
-
-        // Recompensa de afinidad por ritmo compartido
-        entity.trust = Math.min(1, entity.trust + 0.04);
-        entity.bounceY = -12;
-        playChirp(320, 640, 0.06, 'triangle');
-      } else {
-        // Tap individual: llamar la atención
+      const rhythmic = registerBeat(performance.now() / 1000);
+      if (!rhythmic) {
         entity.bounceY = -6;
         playChirp(440, 880, 0.05, 'sine');
       }
-      lastTapTime = now;
     }
 
     function handleMove(x, y) {
       const rect = canvas.getBoundingClientRect();
-      const localX = x - rect.left;
-      const localY = y - rect.top;
-
-      // La mirada sigue al dedo/cursor (normalizado entre -1 y 1)
-      entity.targetGazeX = ((localX / cw) - 0.5) * 2;
-      entity.targetGazeY = ((localY / ch) - 0.5) * 2;
+      entity.targetGazeX = (((x - rect.left) / cw) - 0.5) * 2;
+      entity.targetGazeY = (((y - rect.top) / ch) - 0.5) * 2;
+      lastPointerTime = performance.now();
 
       if (!isTouching) return;
 
-      const dx = x - lastX;
-      const dy = y - lastY;
-      const speed = Math.hypot(dx, dy);
-      lastX = x;
-      lastY = y;
+      const speed = Math.hypot(x - lastX, y - lastY);
+      lastX = x; lastY = y;
 
       if (speed > 0.5 && speed < 14) {
-        // Caricia suave (mimos) -> Se pone feliz, ronronea
         entity.trust = Math.min(1, entity.trust + 0.002);
         entity.energy = Math.max(0.1, entity.energy - 0.005);
         entity.blush = Math.min(1, entity.blush + 0.02);
         setPurr(true, 1 - entity.energy);
       } else if (speed >= 30) {
-        // Sacudón / Movimiento brusco -> Se marea / asusta
         entity.energy = Math.min(1, entity.energy + 0.05);
         entity.trust = Math.max(0, entity.trust - 0.01);
         entity.mood = 'dizzy';
@@ -370,31 +722,31 @@
     function handleEnd() {
       isTouching = false;
       setPurr(false);
-      entity.targetGazeX = 0;
-      entity.targetGazeY = 0;
     }
 
-    // Listeners mouse y touch
-    window.addEventListener('mousedown', e => handleStart(e.clientX, e.clientY));
+    const onControls = e => e.target.closest && e.target.closest('.controls');
+
+    window.addEventListener('mousedown', e => { if (!onControls(e)) handleStart(e.clientX, e.clientY); });
     window.addEventListener('mousemove', e => handleMove(e.clientX, e.clientY));
     window.addEventListener('mouseup', handleEnd);
-
     window.addEventListener('touchstart', e => {
+      if (onControls(e)) return;
       const t = e.touches[0];
       handleStart(t.clientX, t.clientY);
-    }, { passive: false });
-
+    }, { passive: true });
     window.addEventListener('touchmove', e => {
       const t = e.touches[0];
       handleMove(t.clientX, t.clientY);
-    }, { passive: false });
-
+    }, { passive: true });
     window.addEventListener('touchend', handleEnd);
 
-    // --- RENDER CRT CON GLOW NEÓN & ABERRACIÓN CROMÁTICA ---
+    btnCam.addEventListener('click', () => { cam.on ? stopCamera() : startCamera(); });
+    btnMic.addEventListener('click', () => { mic.on ? stopMic() : startMic(); });
 
+    // =====================================================
+    //  RENDER CRT
+    // =====================================================
     function drawPhosphorLine(drawFn, color, glowRadius = 14) {
-      // Aberración cromática sutil (típica de tubo CRT: separación rojo/azul en los bordes)
       ctx.save();
       ctx.translate(-1.5, 0);
       ctx.strokeStyle = 'rgba(255, 0, 80, 0.45)';
@@ -409,7 +761,6 @@
       drawFn();
       ctx.restore();
 
-      // Trazo principal brillante con halo neón
       ctx.save();
       ctx.strokeStyle = '#ffffff';
       ctx.shadowColor = color;
@@ -421,67 +772,64 @@
       ctx.restore();
     }
 
-    // Dibujado de ojos emotivos tipo emoticón
     function drawEye(x, y, type, size = 18) {
-      const lookX = entity.gazeX * 9;
-      const lookY = entity.gazeY * 6;
-      const currentX = x + lookX;
-      const currentY = y + lookY;
+      const currentX = x + entity.gazeX * 9;
+      const currentY = y + entity.gazeY * 6;
 
       drawPhosphorLine(() => {
         ctx.beginPath();
-
-        if (entity.blinkProgress > 0.6) {
-          // Pestañeo: línea plana horizontal
+        if (entity.blinkProgress > 0.6 && type !== 'open-wide') {
           ctx.moveTo(currentX - size, currentY);
           ctx.lineTo(currentX + size, currentY);
         } else if (type === 'happy') {
-          // ^  ^  (Ojos felices de arco)
           ctx.arc(currentX, currentY + 4, size, Math.PI * 1.15, Math.PI * 1.85);
         } else if (type === 'dizzy') {
-          // X  X  (Mareado / glitches)
           ctx.moveTo(currentX - size * 0.7, currentY - size * 0.7);
           ctx.lineTo(currentX + size * 0.7, currentY + size * 0.7);
           ctx.moveTo(currentX + size * 0.7, currentY - size * 0.7);
           ctx.lineTo(currentX - size * 0.7, currentY + size * 0.7);
         } else if (type === 'sleepy') {
-          // -  -  (Relajado / meditando)
           ctx.moveTo(currentX - size * 0.8, currentY);
           ctx.lineTo(currentX + size * 0.8, currentY);
         } else {
-          // •  •  (Ojo redondo abierto con brillo)
           ctx.arc(currentX, currentY, size * 0.75, 0, Math.PI * 2);
         }
         ctx.stroke();
       }, entity.color, 16);
+
+      // Pupila que marca hacia dónde mira
+      if (type === 'open' || type === 'open-wide') {
+        ctx.save();
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = entity.color;
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(currentX + entity.gazeX * 4, currentY + entity.gazeY * 3, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
     }
 
-    // Dibujado de la boca neón
     function drawMouth(cx, cy, type) {
-      const lookX = entity.gazeX * 4;
-      const lookY = entity.gazeY * 3;
-      const x = cx + lookX;
-      const y = cy + lookY;
+      const x = cx + entity.gazeX * 4;
+      const y = cy + entity.gazeY * 3;
 
       drawPhosphorLine(() => {
         ctx.beginPath();
-
         if (type === 'smile') {
-          // Sonrisa suave curva ( u )
           ctx.arc(x, y - 6, 16, Math.PI * 0.2, Math.PI * 0.8);
         } else if (type === 'cat') {
-          // Boquita tipo animé / gato ( :3 o w )
           ctx.arc(x - 7, y - 4, 7, Math.PI * 0.1, Math.PI * 0.9);
           ctx.moveTo(x, y);
           ctx.arc(x + 7, y - 4, 7, Math.PI * 0.1, Math.PI * 0.9);
         } else if (type === 'open') {
-          // Sorpresa ( o )
           ctx.ellipse(x, y, 7, 10, 0, 0, Math.PI * 2);
+        } else if (type === 'listen') {
+          const o = mic.mouthOpen;
+          ctx.ellipse(x, y, 6 + o * 5, 2 + o * 11, 0, 0, Math.PI * 2);
         } else if (type === 'pout') {
-          // Puchero / Enfadado invertido ( n )
           ctx.arc(x, y + 10, 12, Math.PI * 1.25, Math.PI * 1.75);
         } else {
-          // Neutro / línea plana ( _ )
           ctx.moveTo(x - 10, y);
           ctx.lineTo(x + 10, y);
         }
@@ -489,124 +837,194 @@
       }, entity.color, 12);
     }
 
-    // Mejillas sonrojadas neón
     function drawBlush(cx, cy, alpha) {
       if (alpha <= 0.05) return;
       ctx.save();
       ctx.fillStyle = `rgba(255, 42, 133, ${alpha * 0.65})`;
       ctx.shadowColor = '#ff2a85';
       ctx.shadowBlur = 18;
-
-      // Tres pequeñas barritas neón a cada lado /// ///
       [-1, 1].forEach(side => {
         const bx = cx + side * 62;
         const by = cy + 12;
-        for (let i = -1; i <= 1; i++) {
-          ctx.fillRect(bx + i * 5, by, 2, 7);
-        }
+        for (let i = -1; i <= 1; i++) ctx.fillRect(bx + i * 5, by, 2, 7);
       });
       ctx.restore();
     }
 
-    // --- BUCLE PRINCIPAL DE ANIMACIÓN Y FÍSICA ---
+    // "Retina": muestra en un rincón exactamente lo que Nima está viendo
+    function drawRetina() {
+      const pw = 64, ph = 48, px = 12, py = ch - ph - 12;
+      ctx.save();
+      ctx.globalAlpha = 0.55;
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(cam.off, px, py, pw, ph);
+      ctx.globalAlpha = 0.9;
+      ctx.strokeStyle = entity.color;
+      ctx.lineWidth = 1;
+      ctx.shadowColor = entity.color;
+      ctx.shadowBlur = 6;
+      ctx.strokeRect(px, py, pw, ph);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = entity.color;
+      ctx.font = '8px ui-monospace, monospace';
+      ctx.fillText('RETINA', px + 2, py - 3);
+      ctx.restore();
+    }
+
+    function drawSoundBars() {
+      const rel = Math.max(0, mic.level - mic.floor);
+      const n = 5, bw = 4, gap = 3;
+      const x0 = cw - 12 - n * (bw + gap);
+      ctx.save();
+      ctx.fillStyle = entity.color;
+      ctx.shadowColor = entity.color;
+      ctx.shadowBlur = 6;
+      for (let i = 0; i < n; i++) {
+        const wave = 0.55 + 0.45 * Math.sin(performance.now() * 0.01 + i * 1.3);
+        const h = 3 + Math.min(1, rel * 7) * 26 * wave;
+        ctx.fillRect(x0 + i * (bw + gap), ch - 14 - h, bw, h);
+      }
+      ctx.restore();
+    }
+
+    // =====================================================
+    //  BUCLE PRINCIPAL
+    // =====================================================
     let lastTime = performance.now();
 
     function loop(now) {
-      const dt = (now - lastTime) / 1000;
+      const dt = Math.min(0.1, (now - lastTime) / 1000);
       lastTime = now;
 
-      // 1. Suavizado de la mirada
+      // --- Sentidos ---
+      if (cam.on && now - cam.lastSample > 100) {
+        cam.lastSample = now;
+        sampleCamera();
+        detectFace(now);
+        if (cam.motion > 0.5) entity.energy = Math.min(1, entity.energy + dt * 0.5);
+      }
+      if (mic.on) sampleMic(now, dt);
+
+      // --- Mirada: el puntero manda; si está quieto, manda la cámara ---
+      const pointerIdle = now - lastPointerTime > 1500 && !isTouching;
+      if (pointerIdle) {
+        if (cam.on && cam.face) {
+          entity.targetGazeX = cam.faceX;
+          entity.targetGazeY = cam.faceY;
+        } else if (cam.on && cam.motion > 0.12 && cam.hasCentroid) {
+          entity.targetGazeX = cam.mx;
+          entity.targetGazeY = cam.my;
+        } else {
+          entity.targetGazeX = 0;
+          entity.targetGazeY = 0;
+        }
+      }
       entity.gazeX += (entity.targetGazeX - entity.gazeX) * 0.1;
       entity.gazeY += (entity.targetGazeY - entity.gazeY) * 0.1;
 
-      // 2. Física del rebote
       entity.bounceY *= 0.88;
+      entity.startle = Math.max(0, entity.startle - dt);
 
-      // 3. Sistema de pestañeo procedural orgánico
+      // Pestañeo
       entity.blinkTimer += dt;
       if (entity.blinkTimer > 3.8) {
         entity.blinkProgress += dt * 8;
         if (entity.blinkProgress >= 1.2) {
-          entity.blinkTimer = Math.random() * -1.5; // Intervalo aleatorio
+          entity.blinkTimer = Math.random() * -1.5;
           entity.blinkProgress = 0;
         }
       }
 
-      // 4. Decaimiento del sonrojo y la energía
-      if (!isTouching) {
-        entity.blush = Math.max(0, entity.blush - dt * 0.12);
-      }
+      if (!isTouching) entity.blush = Math.max(0, entity.blush - dt * 0.12);
       entity.energy = Math.max(0.1, entity.energy - dt * 0.03);
 
-      // 5. Máquina de estados / Estado de ánimo
       entity.affinity = Math.round(entity.trust * 100);
       affinityVal.textContent = entity.affinity + '%';
 
-      let eyeType = 'open';
-      let mouthType = 'flat';
+      // --- Estado de ánimo ---
+      let eyeType = 'open', mouthType = 'flat', eyeSize = 18;
+      const dark = cam.on && cam.brightness < 0.12;
+      const listening = mic.on && mic.voice > 0.25;
+      const following = cam.on && (cam.face || cam.motion > 0.18);
 
-      if (entity.mood === 'dizzy' && entity.energy > 0.4) {
-        eyeType = 'dizzy';
-        mouthType = 'pout';
-        moodLabel.textContent = "MAREADO";
-        entity.color = '#ff2a85'; // Neón fucsia alerta
+      if (entity.startle > 0) {
+        eyeType = 'open-wide'; eyeSize = 25; mouthType = 'open';
+        moodLabel.textContent = 'SOBRESALTADO';
+        entity.color = '#ffb834';
+      } else if (entity.mood === 'dizzy' && entity.energy > 0.4) {
+        eyeType = 'dizzy'; mouthType = 'pout';
+        moodLabel.textContent = 'MAREADO';
+        entity.color = '#ff2a85';
+      } else if (dark) {
+        eyeType = 'sleepy'; mouthType = 'flat';
+        moodLabel.textContent = 'A OSCURAS';
+        entity.color = '#7289da';
+      } else if (listening) {
+        eyeType = entity.trust > 0.65 ? 'happy' : 'open';
+        mouthType = 'listen';
+        moodLabel.textContent = 'ESCUCHANDO';
+        entity.color = entity.trust > 0.65 ? '#05ffa1' : '#00f3ff';
       } else if (entity.blush > 0.35 || entity.trust > 0.65) {
         eyeType = 'happy';
         mouthType = entity.affinity > 75 ? 'cat' : 'smile';
-        moodLabel.textContent = "ENCARIÑADO";
-        entity.color = '#05ffa1'; // Neón verde esmeralda cálido
+        moodLabel.textContent = 'ENCARIÑADO';
+        entity.color = '#05ffa1';
       } else if (isTouching) {
-        eyeType = 'happy';
-        mouthType = 'smile';
-        moodLabel.textContent = "RONRONEANDO";
+        eyeType = 'happy'; mouthType = 'smile';
+        moodLabel.textContent = 'RONRONEANDO';
+        entity.color = '#00f3ff';
+      } else if (following) {
+        eyeType = 'open';
+        mouthType = cam.face ? 'smile' : 'flat';
+        moodLabel.textContent = cam.face ? 'TE VE' : 'OBSERVANDO';
         entity.color = '#00f3ff';
       } else if (entity.energy < 0.15) {
-        eyeType = 'sleepy';
-        mouthType = 'flat';
-        moodLabel.textContent = "REPOSO";
+        eyeType = 'sleepy'; mouthType = 'flat';
+        moodLabel.textContent = 'REPOSO';
         entity.color = '#7289da';
       } else {
-        eyeType = 'open';
-        mouthType = 'flat';
-        moodLabel.textContent = "CURIOSO";
+        moodLabel.textContent = 'CURIOSO';
         entity.color = '#00f3ff';
       }
 
-      // Actualizar LED del chasis
       led.style.setProperty('--phosphor', entity.color);
+      led.style.background = entity.color;
+      led.style.boxShadow = `0 0 8px ${entity.color}`;
 
-      // Guardar periódicamente
       if (Math.random() < 0.01) save();
 
-      // --- DIBUJADO EN PANTALLA ---
+      // --- Dibujo ---
       ctx.clearRect(0, 0, cw, ch);
 
-      // Resplandor de fondo de tubo CRT encendido
       const centerGrad = ctx.createRadialGradient(cw / 2, ch / 2, 10, cw / 2, ch / 2, cw * 0.6);
       centerGrad.addColorStop(0, 'rgba(10, 25, 45, 0.4)');
       centerGrad.addColorStop(1, 'rgba(2, 4, 8, 0.95)');
       ctx.fillStyle = centerGrad;
       ctx.fillRect(0, 0, cw, ch);
 
-      // Parpadeo casi imperceptible del fósforo analógico (50/60Hz feeling)
+      // La pantalla se tiñe con el color de tu entorno
+      if (cam.on) {
+        const hsl = rgbToHsl(cam.rgb[0], cam.rgb[1], cam.rgb[2]);
+        const sat = Math.min(1, hsl.s * 1.6);
+        ctx.fillStyle = `hsla(${hsl.h}, ${Math.round(40 + sat * 50)}%, 50%, ${0.04 + sat * 0.1 * Math.min(1, cam.brightness * 2)})`;
+        ctx.fillRect(0, 0, cw, ch);
+      }
+
       const flicker = (Math.sin(now * 0.05) + Math.cos(now * 0.02)) * 0.015;
       ctx.fillStyle = `rgba(0, 243, 255, ${0.02 + flicker})`;
       ctx.fillRect(0, 0, cw, ch);
 
-      // Posición de la cara en el centro del CRT
-      const faceCenterX = cw / 2;
-      const faceCenterY = (ch / 2) + entity.bounceY;
+      const fx = cw / 2;
+      const fy = ch / 2 + entity.bounceY;
       const eyeSpacing = 42;
 
-      // Ojo izquierdo y derecho
-      drawEye(faceCenterX - eyeSpacing, faceCenterY - 14, eyeType);
-      drawEye(faceCenterX + eyeSpacing, faceCenterY - 14, eyeType);
+      drawEye(fx - eyeSpacing, fy - 14, eyeType, eyeSize);
+      drawEye(fx + eyeSpacing, fy - 14, eyeType, eyeSize);
+      drawBlush(fx, fy, entity.blush);
+      drawMouth(fx, fy + 28, mouthType);
 
-      // Sonrojo
-      drawBlush(faceCenterX, faceCenterY, entity.blush);
-
-      // Boca
-      drawMouth(faceCenterX, faceCenterY + 28, mouthType);
+      if (cam.on) drawRetina();
+      if (mic.on) drawSoundBars();
 
       requestAnimationFrame(loop);
     }
