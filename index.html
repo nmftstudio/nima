@@ -44,6 +44,7 @@
       color: #38bdf8;
       font-weight: bold;
       text-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+      transition: color 0.3s ease;
     }
     .top-state {
       color: #64748b;
@@ -122,6 +123,7 @@
       background: #38bdf8;
       box-shadow: 0 0 8px #38bdf8;
       opacity: 0.85;
+      transition: background 0.3s ease, box-shadow 0.3s ease;
     }
 
     /* =======================================================================
@@ -275,7 +277,7 @@
         <canvas id="view"></canvas>
         <div class="crt-scanlines"></div>
       </div>
-      <div class="housing-led"></div>
+      <div class="housing-led" id="housing-led"></div>
     </div>
   </div>
 
@@ -341,21 +343,48 @@
   'use strict';
 
   /* =========================================================================
-     1. CONSTANTES, ESTADO, GENOMA Y FASE LUNAR
+     1. SISTEMA GENÉTICO DINÁMICO, MUTACIONES Y MORFOLOGÍAS
      ========================================================================= */
   const STORAGE_KEY = 'nima_v8_center_pod';
   const P2P_FREQS = [2150, 2450, 2750, 3050];
   const SYMBOL_MS = 90;
   const PREAMBLE = [0, 3, 1, 2];
 
-  let genetics = {
-    id: 'Q-852',
-    hue: 198,
-    mouth: 'cat',
-    antenna: 'sprout',
-    showNet: true
-  };
+  const EYE_GENES = ['capsule', 'star', 'glossy', 'crescent', 'ring', 'heart'];
+  const MOUTH_GENES = ['smile', 'cat', 'tiny_o', 'curve'];
+  const ANTENNA_GENES = ['sprout', 'horns', 'satellites', 'star', 'halo', 'none'];
 
+  // Generador procedimental de genotipos
+  function generateRandomGenotype(forcedId = null) {
+    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const id = forcedId || `${letters[Math.floor(Math.random() * letters.length)]}-${Math.floor(100 + Math.random() * 900)}`;
+    const hues = [198, 168, 215, 275, 335, 42, 142];
+    const hue = (hues[Math.floor(Math.random() * hues.length)] + Math.floor(Math.random() * 24 - 12) + 360) % 360;
+
+    // Asimetría genética en ojos (como en tu screenshot: capsule + star)
+    let eyeL, eyeR;
+    if (id === 'Q-852') {
+      eyeL = 'capsule';
+      eyeR = 'star';
+    } else {
+      eyeL = EYE_GENES[Math.floor(Math.random() * EYE_GENES.length)];
+      eyeR = (Math.random() < 0.45) ? EYE_GENES[Math.floor(Math.random() * EYE_GENES.length)] : eyeL;
+    }
+
+    return {
+      id,
+      hue,
+      eyeL,
+      eyeR,
+      mouth: (id === 'Q-852') ? 'smile' : MOUTH_GENES[Math.floor(Math.random() * MOUTH_GENES.length)],
+      antenna: (id === 'Q-852') ? 'sprout' : ANTENNA_GENES[Math.floor(Math.random() * ANTENNA_GENES.length)],
+      basePitch: 180 + Math.floor(Math.random() * 100),
+      showNet: true,
+      generation: 1
+    };
+  }
+
+  let genetics = generateRandomGenotype('Q-852');
   let bond = 0.55;
   let energy = 0.82;
   let mood = 'calm';
@@ -374,7 +403,32 @@
     document.getElementById('term-log').innerText = `> ${text}`;
   }
 
-  // Cálculo astronómico exacto de la fase lunar sinódica (29.530588 días)
+  function applyGenotypeVisuals() {
+    document.getElementById('sys-id').innerText = `NIMA·${genetics.id}`;
+    document.getElementById('sys-id').style.color = `hsl(${genetics.hue}, 95%, 65%)`;
+    const led = document.getElementById('housing-led');
+    led.style.background = `hsl(${genetics.hue}, 95%, 60%)`;
+    led.style.boxShadow = `0 0 8px hsl(${genetics.hue}, 95%, 60%)`;
+  }
+
+  // Carga local
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const data = JSON.parse(saved);
+      if (data.genetics) genetics = Object.assign(genetics, data.genetics);
+      if (typeof data.bond === 'number') bond = data.bond;
+    }
+  } catch (e) {}
+  applyGenotypeVisuals();
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ genetics, bond }));
+    } catch (e) {}
+  }
+
+  // Cálculo astronómico de fase lunar
   function getMoonPhase() {
     const knownNewMoon = new Date('2000-01-06T18:14:00Z').getTime();
     const cycle = 29.53058770576 * 86400000;
@@ -394,32 +448,20 @@
     return { phase: Math.round(phase * 100), glyph, name };
   }
 
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      const data = JSON.parse(saved);
-      if (data.genetics) genetics = Object.assign(genetics, data.genetics);
-      if (typeof data.bond === 'number') bond = data.bond;
-    }
-  } catch (e) {}
-
-  function saveState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ genetics, bond }));
-    } catch (e) {}
-  }
-
   /* =========================================================================
-     2. RESERVORIO HEBBIANO LÍQUIDO (32 Nodos, 1024 Sinapsis, Oja y Poda REM)
+     2. RESERVORIO HEBBIANO LÍQUIDO (32 Nodos, 1024 Sinapsis, Oja)
      ========================================================================= */
   const NUM_NODES = 32;
   const nodes = new Float32Array(NUM_NODES);
   const weights = new Float32Array(NUM_NODES * NUM_NODES);
   const pulses = [];
 
-  for (let i = 0; i < weights.length; i++) {
-    weights[i] = (Math.random() * 2 - 1) * 0.38;
+  function initReservoirWeights() {
+    for (let i = 0; i < weights.length; i++) {
+      weights[i] = (Math.random() * 2 - 1) * 0.38;
+    }
   }
+  initReservoirWeights();
 
   function updateReservoir(dt, inputs) {
     const leak = 0.32;
@@ -472,7 +514,7 @@
   }
 
   /* =========================================================================
-     3. TRACTO VOCAL BIOMECÁNICO (Web Audio API)
+     3. TRACTO VOCAL BIOMECÁNICO
      ========================================================================= */
   let audioCtx = null;
   let masterGain = null;
@@ -505,7 +547,7 @@
 
     glottalOsc = audioCtx.createOscillator();
     glottalOsc.type = 'sawtooth';
-    glottalOsc.frequency.setValueAtTime(220, audioCtx.currentTime);
+    glottalOsc.frequency.setValueAtTime(genetics.basePitch, audioCtx.currentTime);
 
     const lfo = audioCtx.createOscillator();
     lfo.frequency.setValueAtTime(5.2, audioCtx.currentTime);
@@ -537,15 +579,16 @@
     setLog('canal fonador acoplado (Web Audio sintetizado)');
   }
 
-  function vocalize(vowel = 'a', baseFreq = 220, duration = 0.35, volume = 0.28) {
+  function vocalize(vowel = 'a', baseFreq = null, duration = 0.35, volume = 0.28) {
     if (!audioCtx || isSingingP2P) return;
     const now = audioCtx.currentTime;
     const [f1, f2, f3] = FORMANT_TABLE[vowel] || FORMANT_TABLE.a;
+    const f0 = baseFreq || genetics.basePitch;
 
     glottalOsc.frequency.cancelScheduledValues(now);
-    glottalOsc.frequency.setValueAtTime(baseFreq * (0.95 + Math.random() * 0.1), now);
-    glottalOsc.frequency.exponentialRampToValueAtTime(baseFreq * 1.15, now + duration * 0.5);
-    glottalOsc.frequency.exponentialRampToValueAtTime(baseFreq * 0.9, now + duration);
+    glottalOsc.frequency.setValueAtTime(f0 * (0.95 + Math.random() * 0.1), now);
+    glottalOsc.frequency.exponentialRampToValueAtTime(f0 * 1.15, now + duration * 0.5);
+    glottalOsc.frequency.exponentialRampToValueAtTime(f0 * 0.9, now + duration);
 
     f1Filter.frequency.setValueAtTime(f1, now);
     f2Filter.frequency.setValueAtTime(f2, now);
@@ -567,16 +610,16 @@
 
     document.getElementById('pill-p2p').innerText = 'P2P TX CANTANDO';
     document.getElementById('pill-p2p').classList.add('active');
-    setLog('modulando genotipo 4-FSK por aire (emisión acústica)...');
+    setLog(`modulando genotipo NIMA·${genetics.id} por aire (4-FSK)...`);
 
     const sHue1 = Math.floor((genetics.hue / 360) * 4) % 4;
     const sHue2 = Math.floor(((genetics.hue % 90) / 90) * 4) % 4;
-    const sEye = 1;
-    const sMouth = genetics.mouth === 'cat' ? 0 : 1;
-    const sAntenna = genetics.antenna === 'sprout' ? 0 : 2;
-    const checksum = (sHue1 + sHue2 + sEye + sMouth + sAntenna) % 4;
+    const sEyeL = EYE_GENES.indexOf(genetics.eyeL) % 4;
+    const sEyeR = EYE_GENES.indexOf(genetics.eyeR) % 4;
+    const sMouth = MOUTH_GENES.indexOf(genetics.mouth) % 4;
+    const checksum = (sHue1 + sHue2 + sEyeL + sEyeR + sMouth) % 4;
 
-    const packet = [...PREAMBLE, sHue1, sHue2, sEye, sMouth, sAntenna, checksum];
+    const packet = [...PREAMBLE, sHue1, sHue2, sEyeL, sEyeR, sMouth, checksum];
     const startTime = audioCtx.currentTime + 0.05;
 
     packet.forEach((sym, idx) => {
@@ -679,11 +722,12 @@
       if (incoming.length >= 6) {
         clearInterval(interval);
         isReadingGenome = false;
-        const [sHue1, sHue2, sEye, sMouth, sAntenna, checksum] = incoming;
-        const calculated = (sHue1 + sHue2 + sEye + sMouth + sAntenna) % 4;
+        const [sHue1, sHue2, sEyeL, sEyeR, sMouth, checksum] = incoming;
+        const calculated = (sHue1 + sHue2 + sEyeL + sEyeR + sMouth) % 4;
         if (calculated === checksum) {
           const fatherHue = (sHue1 * 90) + (sHue2 * 22.5);
-          spawnBabyGhost(fatherHue);
+          const fatherEyeR = EYE_GENES[sEyeR] || 'star';
+          spawnBabyGhost(fatherHue, fatherEyeR);
         } else {
           setLog('error de checksum en paquete acústico');
         }
@@ -692,11 +736,11 @@
   }
 
   /* =========================================================================
-     5. BEBÉ HÍBRIDO P2P
+     5. BEBÉ HÍBRIDO CON HERENCIA MENDELIANA
      ========================================================================= */
   let babyGhost = null;
 
-  function spawnBabyGhost(fatherHue) {
+  function spawnBabyGhost(fatherHue, fatherEyeR) {
     mood = 'love';
     vocalize('i', 340, 0.6, 0.35);
     const babyHue = Math.round((genetics.hue + fatherHue) / 2 + (Math.random() * 20 - 10)) % 360;
@@ -706,6 +750,8 @@
       y: canvas.height / 2 - 40,
       angle: 0,
       hue: babyHue,
+      eyeL: genetics.eyeL, // Ojo izquierdo hereda de madre
+      eyeR: fatherEyeR,    // Ojo derecho hereda de padre
       lifespan: 40,
       age: 0,
       particles: [],
@@ -713,7 +759,7 @@
     };
 
     bond = Math.min(1.0, bond + 0.35);
-    setLog(`¡fecundación exitosa! nace cría híbrida (matiz: ${babyHue}°)`);
+    setLog(`¡fecundación exitosa! cría híbrida concebida (matiz: ${babyHue}°, ojos: ${genetics.eyeL}+${fatherEyeR})`);
   }
 
   function updateAndDrawBabyGhost(ctx, dt, time) {
@@ -796,17 +842,9 @@
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = '#060a12';
-    ctx.beginPath();
-    ctx.ellipse(-5, -1.5, 2, 2.8, 0, 0, Math.PI * 2);
-    ctx.ellipse(5, -1.5, 2, 2.8, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(-5.8, -2.5, 0.9, 0, Math.PI * 2);
-    ctx.arc(4.2, -2.5, 0.9, 0, Math.PI * 2);
-    ctx.fill();
+    // Ojitos del bebé híbrido
+    drawEyeGlyph(ctx, babyGhost.eyeL, -5, -2, 4, 0, 0, 0.45);
+    drawEyeGlyph(ctx, babyGhost.eyeR, 5, -2, 4, 0, 0, 0.45);
 
     ctx.restore();
   }
@@ -832,7 +870,7 @@
         camActive = true;
         pillLux.classList.add('active');
         pillLux.innerText = 'LUZ: ON';
-        setLog('sensor óptico acoplado (buffer volátil 32x24 sin guardado)');
+        setLog('sensor óptico acoplado (buffer volátil 32x24 sin telemetría)');
       } catch (e) {
         setLog('acceso óptico no disponible');
       }
@@ -904,10 +942,10 @@
     if (remSleep) {
       remSleep = false;
       mood = 'curious';
-      vocalize('e', 240, 0.25, 0.2);
+      vocalize('e', genetics.basePitch * 1.1, 0.25, 0.2);
       setLog('despertar somático por contacto táctil directo');
     } else {
-      vocalize('i', 260 + Math.random() * 40, 0.22, 0.22);
+      vocalize('i', genetics.basePitch + Math.random() * 40, 0.22, 0.22);
       setLog('interacción directa: tacto en cápsula (+vínculo)');
       bond = Math.min(1.0, bond + 0.02);
     }
@@ -930,7 +968,7 @@
       strokeDist = 0;
       bond = Math.min(1.0, bond + 0.015);
       mood = 'happy';
-      vocalize('purr', 180 + Math.random() * 40, 0.26, 0.22);
+      vocalize('purr', (genetics.basePitch * 0.8) + Math.random() * 40, 0.26, 0.22);
       setLog('caricia detectada: modulación ronroneo');
     }
   }
@@ -960,11 +998,248 @@
   });
 
   /* =========================================================================
-     8. DIBUJO DEL FANTASMITA KAWAII & GLIFOS EN LA PANTALLA
+     8. MORFOLOGÍAS GENÉTICAS: OJOS, BOCAS Y ANTENAS
      ========================================================================= */
   let blinkTimer = 0;
   let isBlinking = false;
 
+  // DIBUJO DE GLIFOS OCULARES POLIMÓRFICOS
+  function drawEyeGlyph(ctx, gene, x, y, size, gx, gy, scale) {
+    ctx.save();
+    ctx.translate(x, y);
+
+    if (gene === 'capsule') {
+      // OJO CÁPSULA (Como el ojo izquierdo en tu captura: anillo oval con hendidura luminosa)
+      const w = 12 * scale;
+      const h = 22 * scale;
+      ctx.strokeStyle = `hsl(${genetics.hue}, 95%, 75%)`;
+      ctx.lineWidth = 2.4 * scale;
+      ctx.shadowColor = `hsl(${genetics.hue}, 95%, 65%)`;
+      ctx.shadowBlur = 8 * scale;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, w, h, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Pupila / hendidura interna
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.ellipse(gx * (2 * scale), gy * (2 * scale), 2.5 * scale, 8 * scale, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+    } else if (gene === 'star') {
+      // OJO ESTRELLA CENTELLEANTE ✦ (Como el ojo derecho en tu captura)
+      const r = 16 * scale;
+      ctx.fillStyle = `hsl(${genetics.hue}, 95%, 85%)`;
+      ctx.shadowColor = `hsl(${genetics.hue}, 95%, 65%)`;
+      ctx.shadowBlur = 12 * scale;
+
+      ctx.beginPath();
+      ctx.moveTo(0, -r);
+      ctx.quadraticCurveTo(0, 0, r, 0);
+      ctx.quadraticCurveTo(0, 0, 0, r);
+      ctx.quadraticCurveTo(0, 0, -r, 0);
+      ctx.quadraticCurveTo(0, 0, 0, -r);
+      ctx.closePath();
+      ctx.fill();
+
+      // Núcleo blanco de alto brillo
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(gx * (1.5 * scale), gy * (1.5 * scale), 3 * scale, 0, Math.PI * 2);
+      ctx.fill();
+
+    } else if (gene === 'glossy') {
+      // OJO KAWAII CLÁSICO CON DOBLE DESTELLO ANIME
+      const w = 14 * scale;
+      const h = 20 * scale;
+      ctx.fillStyle = '#060a12';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, w, h, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = `hsla(${genetics.hue}, 80%, 55%, 0.35)`;
+      ctx.beginPath();
+      ctx.ellipse(0, h * 0.22, w * 0.8, h * 0.22, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const glintX = -w * 0.25 + gx * (2.2 * scale);
+      const glintY = -h * 0.25 + gy * (2.2 * scale);
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(glintX, glintY, 4.2 * scale, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(w * 0.28 + gx * (1.5 * scale), h * 0.2 + gy * (1.5 * scale), 2 * scale, 0, Math.PI * 2);
+      ctx.fill();
+
+    } else if (gene === 'crescent') {
+      // OJO LUNA CRECIENTE ☽
+      ctx.strokeStyle = `hsl(${genetics.hue}, 95%, 80%)`;
+      ctx.lineWidth = 2.8 * scale;
+      ctx.beginPath();
+      ctx.arc(0, 0, 11 * scale, 0.3 * Math.PI, 1.7 * Math.PI);
+      ctx.stroke();
+
+    } else if (gene === 'ring') {
+      // OJO ANILLO CONCÉNTRICO ◯
+      ctx.strokeStyle = `hsl(${genetics.hue}, 95%, 80%)`;
+      ctx.lineWidth = 2.5 * scale;
+      ctx.beginPath();
+      ctx.arc(0, 0, 11 * scale, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(gx * (2 * scale), gy * (2 * scale), 3 * scale, 0, Math.PI * 2);
+      ctx.fill();
+
+    } else if (gene === 'heart') {
+      // OJO CORAZÓN ♡
+      drawHeartEye(ctx, 0, 0, 11 * scale);
+    }
+
+    ctx.restore();
+  }
+
+  function drawHappyEye(ctx, x, y, scale) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.strokeStyle = `hsl(${genetics.hue}, 95%, 80%)`;
+    ctx.lineWidth = 2.8 * scale;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(0, 2 * scale, 8 * scale, 1.15 * Math.PI, 1.85 * Math.PI);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawSleepyEye(ctx, x, y, scale) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.strokeStyle = `hsl(${genetics.hue}, 95%, 75%)`;
+    ctx.lineWidth = 2.2 * scale;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(0, -2 * scale, 7.5 * scale, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawHeartEye(ctx, x, y, size) {
+    ctx.save();
+    ctx.translate(x, y - size / 4);
+    ctx.fillStyle = '#ff4d79';
+    ctx.shadowColor = '#ff2b60';
+    ctx.shadowBlur = 8;
+    ctx.beginPath();
+    ctx.moveTo(0, size * 0.35);
+    ctx.bezierCurveTo(-size, -size * 0.4, -size * 0.5, -size, 0, -size * 0.45);
+    ctx.bezierCurveTo(size * 0.5, -size, size, -size * 0.4, 0, size * 0.35);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // DIBUJO DE BOCAS POLIMÓRFICAS
+  function drawMouth(ctx, type, cx, cy, vocalLevel, scale) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.strokeStyle = `hsl(${genetics.hue}, 95%, 85%)`;
+    ctx.shadowColor = `hsl(${genetics.hue}, 95%, 65%)`;
+    ctx.shadowBlur = 6 * scale;
+    ctx.lineWidth = 2.6 * scale;
+    ctx.lineCap = 'round';
+
+    const mouthOpen = vocalLevel * (12 * scale);
+
+    if (mouthOpen > 2) {
+      ctx.fillStyle = '#ff6b8b';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 6 * scale, (4 * scale) + mouthOpen, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else if (type === 'smile') {
+      // Sonrisa curva limpia (como en tu captura)
+      ctx.beginPath();
+      ctx.arc(0, -3 * scale, 14 * scale, 0.2 * Math.PI, 0.8 * Math.PI);
+      ctx.stroke();
+    } else if (type === 'cat') {
+      // Boquita de gatito 'ω'
+      ctx.beginPath();
+      ctx.arc(-4 * scale, -2 * scale, 4.2 * scale, 0.1 * Math.PI, 0.9 * Math.PI);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(4 * scale, -2 * scale, 4.2 * scale, 0.1 * Math.PI, 0.9 * Math.PI);
+      ctx.stroke();
+    } else if (type === 'tiny_o') {
+      ctx.beginPath();
+      ctx.arc(0, 0, 4.5 * scale, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (type === 'curve') {
+      ctx.beginPath();
+      ctx.moveTo(-10 * scale, 0);
+      ctx.quadraticCurveTo(-4 * scale, -4 * scale, 0, 0);
+      ctx.quadraticCurveTo(4 * scale, 4 * scale, 10 * scale, 0);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  // DIBUJO DE ANTENAS POLIMÓRFICAS
+  function drawAntenna(ctx, type, topY, scale) {
+    if (type === 'none') return;
+    ctx.save();
+    ctx.strokeStyle = `hsla(${genetics.hue}, 95%, 75%, 0.9)`;
+    ctx.lineWidth = 2.2 * scale;
+
+    if (type === 'sprout') {
+      ctx.beginPath();
+      ctx.moveTo(0, topY + (4 * scale));
+      ctx.quadraticCurveTo(0, topY - (14 * scale), 7 * scale, topY - (18 * scale));
+      ctx.stroke();
+      ctx.fillStyle = `hsla(${genetics.hue}, 95%, 80%, 0.95)`;
+      ctx.beginPath();
+      ctx.ellipse(8 * scale, topY - (19 * scale), 5.5 * scale, 3.5 * scale, 0.5, 0, Math.PI * 2);
+      ctx.fill();
+
+    } else if (type === 'horns') {
+      ctx.beginPath();
+      ctx.moveTo(-12 * scale, topY + (6 * scale));
+      ctx.quadraticCurveTo(-18 * scale, topY - (12 * scale), -24 * scale, topY - (14 * scale));
+      ctx.moveTo(12 * scale, topY + (6 * scale));
+      ctx.quadraticCurveTo(18 * scale, topY - (12 * scale), 24 * scale, topY - (14 * scale));
+      ctx.stroke();
+
+    } else if (type === 'satellites') {
+      ctx.beginPath();
+      ctx.moveTo(0, topY);
+      ctx.lineTo(0, topY - (16 * scale));
+      ctx.stroke();
+      ctx.fillStyle = `hsl(${genetics.hue}, 95%, 85%)`;
+      ctx.beginPath();
+      ctx.arc(0, topY - (18 * scale), 3.5 * scale, 0, Math.PI * 2);
+      ctx.fill();
+
+    } else if (type === 'star') {
+      ctx.fillStyle = `hsl(${genetics.hue}, 95%, 85%)`;
+      const sy = topY - (16 * scale);
+      ctx.beginPath();
+      ctx.arc(0, sy, 5 * scale, 0, Math.PI * 2);
+      ctx.fill();
+
+    } else if (type === 'halo') {
+      ctx.strokeStyle = `hsla(${genetics.hue}, 95%, 85%, 0.8)`;
+      ctx.lineWidth = 2 * scale;
+      ctx.beginPath();
+      ctx.ellipse(0, topY - (14 * scale), 22 * scale, 6 * scale, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  // DIBUJO DEL FANTASMA DENTRO DEL POD
   function drawKawaiiGhostInPod(ctx, cx, cy, time, vocalLevel) {
     const scale = Math.min(canvas.width, canvas.height) / 320;
     const levitateY = Math.sin(time * 2.2) * (8 * scale);
@@ -987,7 +1262,7 @@
     ctx.arc(0, 0, 110 * scale, 0, Math.PI * 2);
     ctx.fill();
 
-    // Silueta Bézier cerrada continua
+    // Silueta Bézier cerrada
     ctx.beginPath();
     ctx.moveTo(-width / 2, 18 * scale);
     ctx.bezierCurveTo(-width / 2, -height / 2 - (12 * scale), width / 2, -height / 2 - (12 * scale), width / 2, 18 * scale);
@@ -1030,7 +1305,7 @@
     ctx.fill();
     ctx.stroke();
 
-    // Rubor
+    // Rubor en mejillas
     const blushAlpha = 0.35 + Math.sin(time * 2.5) * 0.15 + (mood === 'happy' || mood === 'love' ? 0.35 : 0);
     ctx.fillStyle = `rgba(255, 110, 160, ${blushAlpha})`;
     ctx.beginPath();
@@ -1038,11 +1313,9 @@
     ctx.ellipse(30 * scale, 10 * scale, 10 * scale, 6 * scale, 0.08, 0, Math.PI * 2);
     ctx.fill();
 
-    // Ojos Kawaii clásicos con doble destello anime
+    // OJOS (Polimórficos y asimétricos según el genoma)
     const eyeSpacing = 28 * scale;
     const eyeY = -6 * scale;
-    const eyeW = 13 * scale;
-    const eyeH = 18 * scale;
 
     gazeX += (targetGazeX - gazeX) * 0.12;
     gazeY += (targetGazeY - gazeY) * 0.12;
@@ -1066,113 +1339,17 @@
       drawHappyEye(ctx, -eyeSpacing, eyeY, scale);
       drawHappyEye(ctx, eyeSpacing, eyeY, scale);
     } else {
-      drawGlossyEye(ctx, -eyeSpacing, eyeY, eyeW, eyeH, gazeX, gazeY, scale);
-      drawGlossyEye(ctx, eyeSpacing, eyeY, eyeW, eyeH, gazeX, gazeY, scale);
+      // Dibuja el gen específico del ojo izquierdo y el derecho
+      drawEyeGlyph(ctx, genetics.eyeL, -eyeSpacing, eyeY, 12, gazeX, gazeY, scale);
+      drawEyeGlyph(ctx, genetics.eyeR, eyeSpacing, eyeY, 12, gazeX, gazeY, scale);
     }
 
-    // Boquita 'ω'
-    ctx.strokeStyle = '#060a12';
-    ctx.lineWidth = 2.4 * scale;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
+    // Boca polimórfica modulada
+    drawMouth(ctx, genetics.mouth, 0, 18 * scale, vocalLevel, scale);
 
-    const mouthY = 18 * scale;
-    const mouthOpen = vocalLevel * (12 * scale);
+    // Antena polimórfica
+    drawAntenna(ctx, genetics.antenna, -height / 2, scale);
 
-    if (mouthOpen > 2) {
-      ctx.fillStyle = '#ff6b8b';
-      ctx.beginPath();
-      ctx.ellipse(0, mouthY, 6 * scale, (4 * scale) + mouthOpen, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    } else {
-      ctx.beginPath();
-      ctx.arc(-3.5 * scale, mouthY - (1.5 * scale), 3.5 * scale, 0.1 * Math.PI, 0.9 * Math.PI);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(3.5 * scale, mouthY - (1.5 * scale), 3.5 * scale, 0.1 * Math.PI, 0.9 * Math.PI);
-      ctx.stroke();
-    }
-
-    // Broto superior
-    ctx.strokeStyle = `hsla(${genetics.hue}, 95%, 70%, 0.9)`;
-    ctx.lineWidth = 2 * scale;
-    ctx.beginPath();
-    ctx.moveTo(0, -height / 2 + (4 * scale));
-    ctx.quadraticCurveTo(0, -height / 2 - (12 * scale), 6 * scale, -height / 2 - (15 * scale));
-    ctx.stroke();
-
-    ctx.fillStyle = `hsla(${genetics.hue}, 95%, 75%, 0.95)`;
-    ctx.beginPath();
-    ctx.ellipse(7 * scale, -height / 2 - (16 * scale), 5 * scale, 3 * scale, 0.5, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.restore();
-  }
-
-  function drawGlossyEye(ctx, x, y, w, h, gx, gy, scale) {
-    ctx.save();
-    ctx.translate(x, y);
-
-    ctx.fillStyle = '#060a12';
-    ctx.beginPath();
-    ctx.ellipse(0, 0, w / 2, h / 2, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = `hsla(${genetics.hue}, 80%, 55%, 0.35)`;
-    ctx.beginPath();
-    ctx.ellipse(0, h * 0.22, w * 0.38, h * 0.22, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    const glintX = -w * 0.15 + gx * (2.2 * scale);
-    const glintY = -h * 0.2 + gy * (2.2 * scale);
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(glintX, glintY, 3.8 * scale, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.beginPath();
-    ctx.arc(w * 0.2 + gx * (1.5 * scale), h * 0.18 + gy * (1.5 * scale), 1.8 * scale, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.restore();
-  }
-
-  function drawHappyEye(ctx, x, y, scale) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.strokeStyle = '#060a12';
-    ctx.lineWidth = 2.8 * scale;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.arc(0, 2 * scale, 7 * scale, 1.15 * Math.PI, 1.85 * Math.PI);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function drawSleepyEye(ctx, x, y, scale) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.strokeStyle = '#060a12';
-    ctx.lineWidth = 2.2 * scale;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.arc(0, -2 * scale, 6.5 * scale, 0.15 * Math.PI, 0.85 * Math.PI);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function drawHeartEye(ctx, x, y, size) {
-    ctx.save();
-    ctx.translate(x, y - size / 4);
-    ctx.fillStyle = '#ff4d79';
-    ctx.shadowColor = '#ff2b60';
-    ctx.shadowBlur = 8;
-    ctx.beginPath();
-    ctx.moveTo(0, size * 0.35);
-    ctx.bezierCurveTo(-size, -size * 0.4, -size * 0.5, -size, 0, -size * 0.45);
-    ctx.bezierCurveTo(size * 0.5, -size, size, -size * 0.4, 0, size * 0.35);
-    ctx.fill();
     ctx.restore();
   }
 
@@ -1270,7 +1447,7 @@
   requestAnimationFrame(loop);
 
   /* =========================================================================
-     10. ENLACES DEL DASHBOARD
+     10. ENLACES DEL DASHBOARD Y MUTACIONES GENÉTICAS
      ========================================================================= */
   document.getElementById('btn-net').addEventListener('click', () => {
     genetics.showNet = !genetics.showNet;
@@ -1283,16 +1460,44 @@
     transmitP2PChirp();
   });
 
+  // MUTACIÓN CORPORAL / SOMÁTICA
   document.getElementById('btn-body').addEventListener('click', () => {
-    genetics.hue = (genetics.hue + 45) % 360;
-    setLog(`cuerpo reconfigurado: nuevo matiz espectral (${genetics.hue}°)`);
-    vocalize('a', 280, 0.25, 0.2);
+    initAudio();
+    // Mutación de matiz cromático
+    genetics.hue = (genetics.hue + 45 + Math.floor(Math.random() * 15)) % 360;
+
+    // Mutación o ciclo de antenas
+    const nextAntennaIdx = (ANTENNA_GENES.indexOf(genetics.antenna) + 1) % ANTENNA_GENES.length;
+    genetics.antenna = ANTENNA_GENES[nextAntennaIdx];
+
+    // Mutación de boca
+    const nextMouthIdx = (MOUTH_GENES.indexOf(genetics.mouth) + 1) % MOUTH_GENES.length;
+    genetics.mouth = MOUTH_GENES[nextMouthIdx];
+
+    applyGenotypeVisuals();
+    vocalize('a', genetics.basePitch * 1.1, 0.25, 0.22);
+    setLog(`mutación somática: matiz ${genetics.hue}° | antena: ${genetics.antenna} | boca: ${genetics.mouth}`);
+    saveState();
   });
 
+  // MUTACIÓN FENOTÍPICA DE OJOS
   document.getElementById('btn-eyes').addEventListener('click', () => {
-    mood = (mood === 'calm') ? 'happy' : (mood === 'happy') ? 'love' : 'calm';
-    setLog(`expresión ocular modulada: estado ${mood.toUpperCase()}`);
-    vocalize('i', 310, 0.25, 0.2);
+    initAudio();
+    // Permite ciclos y asimetrías de ojos (capsule, star, glossy, crescent, ring, heart)
+    const nextL = (EYE_GENES.indexOf(genetics.eyeL) + 1) % EYE_GENES.length;
+    genetics.eyeL = EYE_GENES[nextL];
+
+    // 50% de probabilidad de conservar asimetría o alternar el ojo derecho
+    if (Math.random() < 0.5) {
+      const nextR = (EYE_GENES.indexOf(genetics.eyeR) + 1) % EYE_GENES.length;
+      genetics.eyeR = EYE_GENES[nextR];
+    } else {
+      genetics.eyeR = genetics.eyeL;
+    }
+
+    vocalize('i', genetics.basePitch * 1.25, 0.25, 0.22);
+    setLog(`mutación ocular: ojo_izq=[${genetics.eyeL}] | ojo_der=[${genetics.eyeR}]`);
+    saveState();
   });
 
   document.getElementById('btn-ear').addEventListener('click', () => {
@@ -1301,22 +1506,28 @@
 
   document.getElementById('btn-voice').addEventListener('click', () => {
     initAudio();
-    vocalize('o', 210, 0.35, 0.25);
-    setLog('vocalización manual forzada');
+    vocalize('o', genetics.basePitch, 0.35, 0.25);
+    setLog(`vocalización forzada (frecuencia base: ${genetics.basePitch}Hz)`);
   });
 
   document.getElementById('btn-fossil').addEventListener('click', () => {
     saveState();
-    setLog('genotipo consolidado en almacenamiento local (FÓSIL OK)');
+    setLog(`genotipo NIMA·${genetics.id} consolidado en almacenamiento local (FÓSIL OK)`);
   });
 
+  // SECUENCIACIÓN DE UN NUEVO ORGANISMO
   document.getElementById('btn-reset').addEventListener('click', () => {
+    initAudio();
     localStorage.removeItem(STORAGE_KEY);
-    genetics.hue = 198;
+    genetics = generateRandomGenotype(); // Genera un ID nuevo y aleatorio
+    initReservoirWeights();
     bond = 0.5;
     mood = 'calm';
     remSleep = false;
-    setLog('organismo reiniciado a genoma primordial NIMA·Q-852');
+    applyGenotypeVisuals();
+    vocalize('u', genetics.basePitch, 0.4, 0.25);
+    setLog(`organismo reiniciado. nuevo genotipo asignado: NIMA·${genetics.id}`);
+    saveState();
   });
 
   setInterval(saveState, 12000);
