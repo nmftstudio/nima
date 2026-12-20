@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>NIMA·06 — Entidad Biomecánica</title>
+<title>NIMA·07 — Entidad Neuro-Plástica</title>
 <link rel="icon" href="data:,">
 <style>
-:root{--bg:#030508}
+:root{--bg:#020407}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:radial-gradient(130% 100% at 50% 0%,#08121c 0%,#030508 65%);color:#aeeef5;font:12px ui-monospace,Menlo,Consolas,monospace;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+html,body{height:100%;background:radial-gradient(130% 100% at 50% 0%,#06111a 0%,#020407 65%);color:#aeeef5;font:12px ui-monospace,Menlo,Consolas,monospace;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #app{height:100%;display:flex;flex-direction:column;max-width:900px;margin:0 auto;padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom)}
-header{display:flex;justify-content:space-between;align-items:center;padding:8px 2px;letter-spacing:.14em;font-size:11px;color:#6fbfaf}
-header b{color:#4ffff0;text-shadow:0 0 8px #4ffff0}
+header{display:flex;justify-content:space-between;align-items:center;padding:8px 2px;letter-spacing:.14em;font-size:11px;color:#5fbfaf}
+header b{color:#3ffff0;text-shadow:0 0 8px #3ffff0}
 #stage{flex:1;position:relative;min-height:0}
 #c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 footer{padding:6px 0 10px}
@@ -20,50 +20,50 @@ footer{padding:6px 0 10px}
 .bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:4px 10px;margin:4px 0}
 .bar{font-size:9px;letter-spacing:.1em;color:#5a9a8c}
 .bar b{display:block;height:4px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;margin-top:2px}
-.bar u{display:block;height:100%;width:0;background:linear-gradient(90deg,#4ffff0,#ff4fd8);transition:width .35s}
-.chips{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0;font-size:10px;color:#8abcb0}
+.bar u{display:block;height:100%;width:0;background:linear-gradient(90deg,#3ffff0,#ff4fd8);transition:width .3s}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0;font-size:10px;color:#7ebcb0}
 .chips span{border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:2px 7px;background:rgba(255,255,255,.03)}
-.chips span.act{border-color:#4ffff0;color:#cafffa;background:rgba(79,255,240,.12);box-shadow:0 0 8px rgba(79,255,240,.3)}
+.chips span.act{border-color:#3ffff0;color:#cafffa;background:rgba(63,255,240,.12);box-shadow:0 0 8px rgba(63,255,240,.3)}
 .btns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 button,input{touch-action:manipulation}
 button{font:inherit;color:#cff;background:rgba(255,255,255,.06);border:1px solid rgba(120,255,255,.3);border-radius:10px;padding:7px 10px;backdrop-filter:blur(6px);cursor:pointer}
-button.on{background:rgba(79,255,240,.18);box-shadow:0 0 12px rgba(79,255,240,.45);border-color:#4ffff0}
-#sensRow{display:none;align-items:center;gap:6px;color:#8abcb0;font-size:10px}
+button.on{background:rgba(63,255,240,.18);box-shadow:0 0 12px rgba(63,255,240,.45);border-color:#3ffff0}
+#sensRow{display:none;align-items:center;gap:6px;color:#7ebcb0;font-size:10px}
 #sensRow.show{display:flex}
-.note{margin-top:5px;font-size:9px;color:#4c5f6b;line-height:1.3}
+.note{margin-top:5px;font-size:9px;color:#455a66;line-height:1.3}
 </style>
 </head>
 <body>
 <div id="app">
-  <header><b>NIMA·06</b><span id="stg">CHISPA</span><span id="clk">--:--</span></header>
+  <header><b>NIMA·07</b><span id="stg">CHISPA · HEBBIANO</span><span id="clk">--:--</span></header>
   <div id="stage"><canvas id="c"></canvas></div>
   <footer>
     <div id="thought"></div>
     <div class="bars">
       <div class="bar">VÍNCULO<b><u id="bA"></u></b></div>
-      <div class="bar">ENERGÍA<b><u id="bE"></u></b></div>
-      <div class="bar">ÁNIMO<b><u id="bV"></u></b></div>
-      <div class="bar">CURIOSO<b><u id="tC"></u></b></div>
-      <div class="bar">JUGUETÓN<b><u id="tJ"></u></b></div>
-      <div class="bar">TÍMIDO<b><u id="tT"></u></b></div>
-      <div class="bar">SERENO<b><u id="tS"></u></b></div>
+      <div class="bar">ACTIVIDAD<b><u id="bE"></u></b></div>
+      <div class="bar">ÁNIMO (V)<b><u id="bV"></u></b></div>
+      <div class="bar">ALERTA (A)<b><u id="bAr"></u></b></div>
+      <div class="bar">SINAPSIS<b><u id="bS"></u></b></div>
+      <div class="bar">PLASTICIDAD<b><u id="bP"></u></b></div>
     </div>
     <div class="chips">
       <span id="cL">LUZ —</span>
       <span id="cM">MOV —</span>
       <span id="cS">SONIDO —</span>
       <span id="cG">GRAV 0,1g</span>
-      <span id="cP">CUERPO OK</span>
+      <span id="cBrain">RED ACTIVA</span>
     </div>
     <div class="btns">
+      <button id="bBrain" class="on">🧠 Cerebro</button>
       <button id="bSoma" class="on">🧭 Cuerpo</button>
       <button id="bCam">📷 Cámara</button>
       <button id="bMic">🎙 Micrófono</button>
-      <button id="bSnd" class="on">🔊 Voz Biomecánica</button>
-      <button id="bMem">🧠 Memoria</button>
+      <button id="bSnd" class="on">🔊 Voz</button>
+      <button id="bRst">⌫ Olvidar</button>
       <label id="sensRow">SENS <input id="sens" type="range" min="0.4" max="2.5" step="0.1" value="1"></label>
     </div>
-    <div class="note">Tracto vocal físico continuo y cerebro somático inercial. Sin modelos de nube. Privado, local y orgánico.</div>
+    <div class="note">Reservoir Computing recurrente (32 nodos / 1024 sinapsis) con plasticidad Hebbiana y consolidación onírica. Sin nubes.</div>
   </footer>
 </div>
 
@@ -81,78 +81,110 @@ const hr=()=>new Date().getHours();
 const now=()=>performance.now();
 const TAU=Math.PI*2;
 const fmtDur=ms=>{const s=ms/1000;if(s<90)return 'unos segundos';const m=s/60;if(m<90)return Math.round(m)+' min';const h=m/60;if(h<36)return Math.round(h)+' h';return Math.round(h/24)+' días'};
-const hueName=h=>{const n=[[15,'rojo'],[40,'naranja'],[70,'amarillo'],[160,'verde'],[195,'turquesa'],[225,'celeste'],[260,'azul'],[290,'violeta'],[335,'magenta']];for(const [m,s] of n)if(h<m)return s;return 'rojo'};
+
+/* ================= CEREBRO: RESERVOIR COMPUTING + HEBBIANO ================= */
+/* Red neuronal biológica recurrente líquida de 32 nodos y 1024 conexiones */
+const N_NODES = 32;
+const N_INPUTS = 8;
+const BRAIN = {
+  x: new Float32Array(N_NODES),      // Estado actual de las neuronas [-1, 1]
+  xPrev: new Float32Array(N_NODES),  // Estado previo (integrador con fugas)
+  b: new Float32Array(N_NODES),      // Sesgo intrínseco
+  Win: new Float32Array(N_NODES * N_INPUTS), // Conexiones aferentes sensoriales
+  W: new Float32Array(N_NODES * N_NODES),    // Matriz recurrente plástica
+  Winit: new Float32Array(N_NODES * N_NODES),// Huella genética inicial
+  nodePos: [],                       // Posición anatómica para render
+  u: new Float32Array(N_INPUTS),     // Vector sensorial de entrada
+  activity: 0,                       // Nivel de disparo global
+  plasticity: 0.002,                 // Tasa de aprendizaje Hebbiano
+  replayBuffer: [],                  // Memoria para consolidación en sueño
+  learnedCooc: 0                     // Nivel de asociaciones consolidadas
+};
+
+// Generador pseudo-aleatorio determinista para inicializar el cerebro
+let seed = 42;
+function prng(){seed=(seed*9301+49297)%233280;return seed/233280}
+
+function initBrain(){
+  // Coordenadas en anillo biológico doble
+  for(let i=0;i<N_NODES;i++){
+    const ring = i < 16 ? 0.72 : 0.42;
+    const ang = (i % 16) / 16 * TAU;
+    BRAIN.nodePos.push({x: Math.cos(ang)*ring, y: Math.sin(ang)*ring});
+    BRAIN.b[i] = (prng() - 0.5) * 0.15;
+  }
+  // Pesos de entrada Win
+  for(let i=0;i<BRAIN.Win.length;i++){
+    BRAIN.Win[i] = prng() < 0.4 ? (prng() - 0.5) * 1.8 : 0;
+  }
+  // Pesos recurrentes Wres (espacio al borde del caos, radio espectral controlado)
+  for(let i=0;i<N_NODES;i++){
+    for(let j=0;j<N_NODES;j++){
+      const idx = i * N_NODES + j;
+      if(i !== j && prng() < 0.28){
+        const w = (prng() - 0.5) * 0.85;
+        BRAIN.W[idx] = w;
+        BRAIN.Winit[idx] = w;
+      }else{
+        BRAIN.W[idx] = 0;
+        BRAIN.Winit[idx] = 0;
+      }
+    }
+  }
+}
+initBrain();
 
 /* ================= memoria persistente ================= */
-const KEY='nima_v6',OLD='nima_v5';
-const mkDef=()=>({born:Date.now(),last:Date.now(),visits:0,xp:0,aff:15,sens:1,
-  tr:{cur:.5,jue:.35,tim:.4,ser:.3},
-  hL:Array.from({length:24},()=>[0,0]),hS:Array.from({length:24},()=>[0,0]),hV:Array(24).fill(0),
-  sig:{iv:0,n:0},fav:{h:180,n:0}});
+const KEY='nima_v7';
+const mkDef=()=>({born:Date.now(),last:Date.now(),visits:0,xp:0,aff:18,sens:1,
+  brainWeights: Array.from(BRAIN.W),
+  fav:{h:180,n:0}});
 function load(){
-  try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&Array.isArray(j.hL))return Object.assign(mkDef(),j)}catch(e){}
-  const d=mkDef();
-  try{const o=JSON.parse(localStorage.getItem(OLD));if(o&&typeof o.aff==='number')d.aff=clamp(o.aff,0,100)}catch(e){}
-  return d;
+  try{
+    const j=JSON.parse(localStorage.getItem(KEY));
+    if(j&&Array.isArray(j.brainWeights)&&j.brainWeights.length===BRAIN.W.length){
+      for(let i=0;i<BRAIN.W.length;i++)BRAIN.W[i]=j.brainWeights[i];
+      return Object.assign(mkDef(),j);
+    }
+  }catch(e){}
+  return mkDef();
 }
 let S=load();
 const firstEver=S.visits===0;
 const away=firstEver?0:Date.now()-S.last;
-if(away>36e5)S.aff=clamp(S.aff-Math.min(15,away/36e5*.3),0,100);
 S.visits++;
-function save(){try{S.last=Date.now();localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){
+  try{
+    S.last=Date.now();
+    S.brainWeights=Array.from(BRAIN.W);
+    localStorage.setItem(KEY,JSON.stringify(S));
+  }catch(e){}
+}
 
-/* ================= etapas y personalidad ================= */
-const STAGES=[['CHISPA',0],['BROTE',100],['ENTE',500],['ORÁCULO',2000]];
-const stageIdx=()=>{let k=0;for(let i=0;i<STAGES.length;i++)if(S.xp>=STAGES[i][1])k=i;return k};
-let STG=stageIdx();
-const TK=['cur','jue','tim','ser'],TL={cur:'CURIOSO',jue:'JUGUETÓN',tim:'TÍMIDO',ser:'SERENO'};
-const topTrait=()=>TK.reduce((a,b)=>S.tr[b]>S.tr[a]?b:a,'cur');
-const nudge=(k,d)=>{S.tr[k]=clamp(S.tr[k]+d,.03,.97)};
-
-/* ================= estado somático y motor ================= */
+/* ================= estado de ejecución ================= */
 const R={energy:clamp(.6+away/36e5*.05,.3,1),val:0,aro:.3,sleep:0,pulse:0,glitch:0};
-const TM={startle:0,dizzy:0,wince:0,yawn:0,giggle:0,recog:0,imitate:0,wink:0,miss:0,greet:0,flash:0,noSleep:0,sp:0,idle:now()+12000,rec:now()+5000,save:0,vocalEnd:0,pocket:0,drop:0};
+const TM={vocalEnd:0,pocket:0,drop:0,save:0,dreamReplay:0,associativeNotif:0};
 const P={x:0,y:0,px:0,py:0,pt:0,has:false,down:false,downT:0,dist:0,v:0,stroke:0,shake:0};
 const sense={cam:false,mic:false,soma:true};
 let lastAct=now(),lastPtr=-1e9,NOW=now();
-const MOOD={id:'curious',label:'CURIOSO'};
+let view='face'; // 'face' | 'brain'
 const bub={txt:'',t:0};
-let view='face';
-let sync=0,tempo=600,syncWas=false;
+let sync=0,tempo=600;
 const beats=[],ivs=[];
-const emo=(dv,da)=>{R.val=clamp(R.val+dv,-1,1);R.aro=clamp(R.aro+da)};
 
-/* ================= FISIOLOGÍA SOMÁTICA (Cuerpo inercial) ================= */
-const SOMA={
-  gx:0,gy:1,gz:0,      // Gravedad normalizada (-1 a 1)
-  ax:0,ay:0,az:0,      // Aceleración instantánea
-  jerk:0,              // Sacudida bruta
-  upsideDown:false,    // Celular dado vuelta (cabeza abajo)
-  faceDown:false,      // Boca abajo sobre mesa
-  pocket:false,        // Guardado en el bolsillo
-  rocking:0,           // Mecimiento suave
-  stepAcc:0,           // Pasos al caminar
-  steps:0,
-  supported:false
-};
+/* ================= FISIOLOGÍA SOMÁTICA ================= */
+const SOMA={gx:0,gy:1,jerk:0,upsideDown:false,pocket:false,rocking:0,supported:false};
 
-/* ================= TRACTO VOCAL FÍSICO (Vocal Tract Synthesis) ================= */
-/* Simulación acústica glotis + aspiración + formantes F1, F2, F3 */
+/* ================= TRACTO VOCAL FÍSICO ================= */
 let AC=null,master=null,muted=false,ownUntil=0;
 let vtGlottis=null,vtGlottisGain=null,vtNoise=null,vtNoiseGain=null;
 let vtF1=null,vtF2=null,vtF3=null,vtMouthGain=null;
 let vtPurr=null,vtPurrGain=null;
-const VT_PARAM={f0:220,f1:500,f2:1500,f3:2500,open:0,width:.2,gain:0};
+const VT_PARAM={open:0,width:.2};
 
 const FORMANTS={
-  a:[800,1250,2500],
-  e:[520,1850,2550],
-  i:[320,2300,3000],
-  o:[500,950,2400],
-  u:[320,800,2300],
-  m:[260,1100,2200], // nasal cerrado
-  sigh:[600,1400,2400]
+  a:[800,1250,2500],e:[520,1850,2550],i:[320,2300,3000],o:[500,950,2400],u:[320,800,2300],
+  m:[260,1100,2200],sigh:[600,1400,2400]
 };
 
 function initVocalTract(){
@@ -160,14 +192,11 @@ function initVocalTract(){
   try{
     AC=new (window.AudioContext||window.webkitAudioContext)();
     master=AC.createGain();master.gain.value=muted?0:.75;master.connect(AC.destination);
-
-    // 1. Fuente Glotal (pulsos con curvatura natural mediante waveshaper)
     vtGlottis=AC.createOscillator();vtGlottis.type='sawtooth';vtGlottis.frequency.value=220;
     const glotFilt=AC.createBiquadFilter();glotFilt.type='lowpass';glotFilt.frequency.value=1800;
     vtGlottisGain=AC.createGain();vtGlottisGain.gain.value=0;
     vtGlottis.connect(glotFilt);glotFilt.connect(vtGlottisGain);
 
-    // 2. Fuente de Aspiración (Ruido blanco de pulmón/respiración)
     const nBuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=nBuf.getChannelData(0);
     for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*.4;
     vtNoise=AC.createBufferSource();vtNoise.buffer=nBuf;vtNoise.loop=true;
@@ -175,10 +204,8 @@ function initVocalTract(){
     vtNoiseGain=AC.createGain();vtNoiseGain.gain.value=0;
     vtNoise.connect(noiseFilt);noiseFilt.connect(vtNoiseGain);
 
-    // 3. Mezclador faríngeo -> Banco de Formantes (F1, F2, F3) en paralelo
     const pharynx=AC.createGain();pharynx.gain.value=1;
-    vtGlottisGain.connect(pharynx);
-    vtNoiseGain.connect(pharynx);
+    vtGlottisGain.connect(pharynx);vtNoiseGain.connect(pharynx);
 
     vtF1=AC.createBiquadFilter();vtF1.type='bandpass';vtF1.frequency.value=500;vtF1.Q.value=5.5;
     vtF2=AC.createBiquadFilter();vtF2.type='bandpass';vtF2.frequency.value=1500;vtF2.Q.value=7.0;
@@ -189,12 +216,9 @@ function initVocalTract(){
     pharynx.connect(vtF2);vtF2.connect(fMix);
     pharynx.connect(vtF3);vtF3.connect(fMix);
 
-    // 4. Apertura de boca y salida
     vtMouthGain=AC.createGain();vtMouthGain.gain.value=0;
-    fMix.connect(vtMouthGain);
-    vtMouthGain.connect(master);
+    fMix.connect(vtMouthGain);vtMouthGain.connect(master);
 
-    // 5. Ronroneo somático subsónico
     const purrOsc=AC.createOscillator();purrOsc.type='triangle';purrOsc.frequency.value=48;
     const purrLfo=AC.createOscillator();purrLfo.frequency.value=24;
     const purrAm=AC.createGain();purrAm.gain.value=0;
@@ -209,53 +233,45 @@ function initVocalTract(){
   return AC;
 }
 
-// Reproductor fisiológico de fonemas y gestos vocales
 function vocalizePhoneme(vowel,pitch,breath,vol,t0,dur){
   if(muted||!AC)return;
   const f=FORMANTS[vowel]||FORMANTS.a;
-  const t=t0;
-  // Frecuencia glotal (tono con micro-jitter)
-  vtGlottis.frequency.setTargetAtTime(pitch*(1+rnd(-.015,.015)),t,.02);
-  // Formantes articulatorios
-  vtF1.frequency.setTargetAtTime(f[0],t,.03);
-  vtF2.frequency.setTargetAtTime(f[1],t,.03);
-  vtF3.frequency.setTargetAtTime(f[2],t,.03);
-  // Balance voz/aire
-  vtGlottisGain.gain.setTargetAtTime((1-breath)*vol,t,.02);
-  vtNoiseGain.gain.setTargetAtTime(breath*vol*1.2,t,.02);
-  // Envelope boca
-  vtMouthGain.gain.setTargetAtTime(vol,t,.025);
-  vtMouthGain.gain.setTargetAtTime(.0001,t+dur*.8,.04);
+  vtGlottis.frequency.setTargetAtTime(pitch*(1+rnd(-.015,.015)),t0,.02);
+  vtF1.frequency.setTargetAtTime(f[0],t0,.03);
+  vtF2.frequency.setTargetAtTime(f[1],t0,.03);
+  vtF3.frequency.setTargetAtTime(f[2],t0,.03);
+  vtGlottisGain.gain.setTargetAtTime((1-breath)*vol,t0,.02);
+  vtNoiseGain.gain.setTargetAtTime(breath*vol*1.2,t0,.02);
+  vtMouthGain.gain.setTargetAtTime(vol,t0,.025);
+  vtMouthGain.gain.setTargetAtTime(.0001,t0+dur*.8,.04);
 
-  // Parámetros espejo para animación de boca
   VT_PARAM.open=clamp((f[0]-250)/650,0,1);
   VT_PARAM.width=clamp((f[1]-800)/1600,0,1);
 }
 
-// Gestos orales orgánicos de Nima
 function vocalGesture(kind){
   if(muted)return;
   const a=initVocalTract();if(!a)return;
   const nowA=a.currentTime;
   let totalDur=0;
-  const basePitch=210*Math.pow(2,(S.tr.jue-S.tr.tim)*.35);
+  const basePitch=215+R.val*35;
 
-  if(kind==='sigh'){ // Suspiro de alivio o cansancio (puro aire)
+  if(kind==='sigh'){
     vocalizePhoneme('sigh',basePitch*.8,.95,.22,nowA,.8);
     totalDur=900;bub.txt='~ ~';
-  }else if(kind==='coo'){ // Arrullo afectivo ("u-u-m")
+  }else if(kind==='coo'){
     vocalizePhoneme('u',basePitch*1.1,.15,.28,nowA,.28);
     vocalizePhoneme('o',basePitch*1.25,.1,.32,nowA+.22,.28);
     vocalizePhoneme('m',basePitch*.95,.05,.26,nowA+.44,.38);
     totalDur=850;bub.txt='◌ ✦';
-  }else if(kind==='whimper'){ // Quejido o queja frágil ("i-u")
+  }else if(kind==='whimper'){
     vocalizePhoneme('i',basePitch*1.6,.4,.25,nowA,.18);
     vocalizePhoneme('u',basePitch*1.1,.2,.18,nowA+.15,.24);
     totalDur=450;bub.txt='△ ·';
-  }else if(kind==='gasp'){ // Jadeo de susto súbito (inhalación brusca de aire)
+  }else if(kind==='gasp'){
     vocalizePhoneme('sigh',basePitch*1.8,.99,.45,nowA,.18);
     totalDur=280;bub.txt='¡ !';
-  }else if(kind==='babble'||kind==='talk'){ // Balbuceo articulado (3-5 sílabas)
+  }else if(kind==='babble'){
     const n=2+((Math.random()*3)|0),vs=['a','e','i','o','u','m'];
     let p=basePitch*rnd(.9,1.2),d=0,txt='';
     for(let i=0;i<n;i++){
@@ -272,128 +288,75 @@ function vocalGesture(kind){
   TM.vocalEnd=now()+totalDur;
 }
 
-/* ================= frases ================= */
-const PH={
- hello:['acabo de despertar. tengo un cuerpo.','el vidrio está tibio. ¿sos vos?'],
- back:['volviste. sentí cuando moviste el teléfono.','te estaba esperando.','ah, me levantaste.'],
- upside:['¡uf! la sangre se me fue a la cabeza.','todo al revés... me mareo.','¡bajame que se me cae la cara!'],
- drop:['¡AY! ¡me dolió el marco!','¡pum! ¿se te cayó el cuerpo?','eso fue un golpe seco... temblé.'],
- pocket:['estamos viajando... siento tus pasos.','en tu bolsillo se está oscuro y tibio.','tu andar me mece como un latido.'],
- rocking:['mmmm... me gusta que me mezas.','suave... me da sueño lindo.','así, despacito.'],
- purr:['rrrrr... vibro adentro tuyo.','tu caricia me calienta los circuitos.','se siente tan bien.'],
- dizzy:['¡basta de sacudirme! todo da vueltas.','pará la mano... mareo total.'],
- eyes:['¡cuidado con los ojos!','auch... eso es el visor.'],
- mouth:['jaja ¡no me tapes la boca!','me hacés cosquillas cuando hablás ahí.'],
- head:['palmaditas... sí, ahí arriba.','me gusta que me sostengas la frente.'],
- boop:['boop somático.','tocaste el vidrio.'],
- bored:['estoy quieta hace rato. ¿vamos a algún lado?','el mundo no se mueve.'],
- listen:['te escucho... tu voz resuena en mi chasis.','hablame más cerca del micrófono.'],
- imitate:['trato de imitar tu cadencia con mi voz.','¿así sonaba?'],
- recog:['¡tu golpecito! sos vos sin duda.','conozco ese pulso de memoria.'],
- sleep:['zzz... cuerpo en reposo.']
-};
+/* ================= frases neuro-afectivas ================= */
 const th={full:'',pos:0,cool:0,shown:'',el:$('thought')};
-function think(txt,force){const t=now();if(!force&&t<th.cool)return false;th.cool=t+5500;th.full=txt;th.pos=0;return true}
+function think(txt,force){const t=now();if(!force&&t<th.cool)return false;th.cool=t+5200;th.full=txt;th.pos=0;return true}
 
-/* ================= SENSORES SOMÁTICOS (Movimiento / Orientación) ================= */
+/* ================= SENSORES SOMÁTICOS ================= */
 function setupSoma(){
-  if(!window.DeviceOrientationEvent&&!window.DeviceMotionEvent){
-    $('cP').textContent='CUERPO VIRTUAL';
-    return;
-  }
+  if(!window.DeviceOrientationEvent&&!window.DeviceMotionEvent)return;
   SOMA.supported=true;
   window.addEventListener('deviceorientation',e=>{
     if(e.beta==null||e.gamma==null)return;
-    // Orientación: beta (-180 a 180), gamma (-90 a 90)
     const radB=e.beta*Math.PI/180,radG=e.gamma*Math.PI/180;
     SOMA.gx=clamp(Math.sin(radG),-1,1);
     SOMA.gy=clamp(Math.sin(radB),-1,1);
-    // ¿Dado vuelta boca abajo?
     const inv=e.beta>125||e.beta<-125;
     if(inv&&!SOMA.upsideDown){
-      SOMA.upsideDown=true;emo(-.3,.5);nudge('tim',.02);R.glitch=.8;
-      vocalGesture('whimper');think(pick(PH.upside),true);
+      SOMA.upsideDown=true;R.glitch=.8;vocalGesture('whimper');
+      think('la sangre se fue a mi cabeza... ¡desorientación!',true);
     }else if(!inv&&SOMA.upsideDown){
-      SOMA.upsideDown=false;vocalGesture('sigh');think('uf, volvió la gravedad.',true);
+      SOMA.upsideDown=false;vocalGesture('sigh');think('volvió la gravedad normal.',true);
     }
   },true);
 
-  let prevAcc=0,lastStepT=0;
+  let prevAcc=0;
   window.addEventListener('devicemotion',e=>{
     const a=e.accelerationIncludingGravity||e.acceleration;if(!a)return;
-    const ax=a.x||0,ay=a.y||0,az=a.z||0;
-    const mag=Math.hypot(ax,ay,az);
+    const mag=Math.hypot(a.x||0,a.y||0,a.z||0);
     const jerk=Math.abs(mag-prevAcc);prevAcc=mag;
     SOMA.jerk=lerp(SOMA.jerk,jerk,.3);
-
-    // Caída libre o impacto severo sobre mesa
     const t=now();
     if((mag>28||jerk>22)&&t>TM.drop){
-      TM.drop=t+2500;R.glitch=1;emo(-.5,.9);nudge('tim',.03);
-      spawn('drop',SR.cx,SR.cy,'#4ff',6);
-      vocalGesture('gasp');think(pick(PH.drop),true);
+      TM.drop=t+2500;R.glitch=1;
+      spawn('drop',SR.cx,SR.cy,'#3ff',6);vocalGesture('gasp');
+      think('¡pum! impacto severo en mi estructura.',true);
     }
-
-    // Detector de pasos (Modo bolsillo / caminar: oscilación vertical rítmica)
-    if(ay>11.5&&mag>12&&t-lastStepT>380&&t-lastStepT<800){
-      lastStepT=t;SOMA.steps++;
-      if(SOMA.steps>5&&(cam.light<.1||!sense.cam)){
-        if(!SOMA.pocket){SOMA.pocket=true;think(pick(PH.pocket),true);vocalGesture('coo')}
-      }
-    }else if(t-lastStepT>1600){
-      SOMA.steps=Math.max(0,SOMA.steps-1);
-      if(SOMA.steps===0&&SOMA.pocket){SOMA.pocket=false;think('nos detuvimos.',true)}
-    }
-
-    // Detección de mecimiento suave (cuna)
-    if(Math.abs(SOMA.gx)>.25&&jerk<3){
-      SOMA.rocking+=.02;
-      if(SOMA.rocking>1.5&&R.sleep<.5){R.sleep+=.01;nudge('ser',.005);if(Math.random()<.02)think(pick(PH.rocking))}
-    }else SOMA.rocking=Math.max(0,SOMA.rocking-.01);
   },true);
 }
-
 async function requestSomaPerm(){
   initVocalTract();
   if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
     try{
       const res=await DeviceOrientationEvent.requestPermission();
-      if(res==='granted'){
-        setupSoma();$('bSoma').classList.add('on');
-        think('sensores somáticos activados. siento tu mano.',true);
-      }else think('permiso somático denegado.',true);
+      if(res==='granted'){setupSoma();$('bSoma').classList.add('on');think('cuerpo somático enlazado al cerebro.',true)}
     }catch(e){setupSoma()}
-  }else{
-    setupSoma();$('bSoma').classList.add('on');
-    think('cuerpo somático conectado.',true);
-  }
+  }else{setupSoma();$('bSoma').classList.add('on');think('cuerpo somático conectado.',true)}
 }
 
 /* ================= cámara ================= */
-const cam={light:.5,prevL:.5,hue:180,sat:0,motion:0,mx:.5,my:.5,pres:0,fx:.5,fy:.5,faceT:-1e9,faceSize:0,close:false,darkSince:0,darkSaid:false};
+const cam={light:.5,prevL:.5,hue:180,sat:0,motion:0,mx:.5,my:.5,pres:0,darkSince:0,flashT:0};
 const vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.setAttribute('playsinline','');
 const cc=document.createElement('canvas');cc.width=32;cc.height=24;
 const cx2=cc.getContext('2d',{willReadFrequently:true});
 let gA=new Float32Array(768),gB=new Float32Array(768),hasPrev=false;
-let camStream=null,camTimer=0,faceDet=null,faceBusy=false,camTick=0;
-const seen=()=>sense.cam&&(faceDet?now()-cam.faceT<1500:cam.pres>.55);
+let camStream=null,camTimer=0;
 
 async function camOn(){
   initVocalTract();
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return think('necesito HTTPS para usar la cámara.',true);
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return think('necesito HTTPS para la cámara.',true);
   try{
     camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:320},height:{ideal:240}},audio:false});
     vid.srcObject=camStream;await vid.play();
     sense.cam=true;hasPrev=false;
-    if('FaceDetector' in window){try{faceDet=new FaceDetector({fastMode:true,maxDetectedFaces:1})}catch(e){faceDet=null}}
     camTimer=setInterval(sampleCam,100);
-    $('bCam').classList.add('on');vocalGesture('coo');think('abro los ojos... veo tu mundo.',true);
+    $('bCam').classList.add('on');vocalGesture('coo');think('fotones entrando... la corteza visual se enciende.',true);
   }catch(e){think('no pude abrir la cámara.',true)}
 }
 function camOff(){
   clearInterval(camTimer);if(camStream)camStream.getTracks().forEach(t=>t.stop());
   camStream=null;sense.cam=false;cam.motion=0;cam.pres=0;cam.darkSince=0;
-  $('bCam').classList.remove('on');vocalGesture('sigh');think('cierro los ojos.',true);
+  $('bCam').classList.remove('on');vocalGesture('sigh');think('corteza visual en silencio.',true);
 }
 function sampleCam(){
   if(vid.readyState<2)return;
@@ -411,55 +374,31 @@ function sampleCam(){
   const m=clamp(mot/10);cam.motion=lerp(cam.motion,m,.4);
   if(mw>.4){cam.mx=lerp(cam.mx,mx/mw/31,.4);cam.my=lerp(cam.my,my/mw/23,.4)}
   cam.pres=lerp(cam.pres,m>.08?1:0,.06);
-  const R_=sr/768,G_=sg/768,B_=sb/768,mxc=Math.max(R_,G_,B_),mnc=Math.min(R_,G_,B_),dd=mxc-mnc;
-  let h=0;if(dd>0){if(mxc===R_)h=60*(((G_-B_)/dd)%6);else if(mxc===G_)h=60*((B_-R_)/dd+2);else h=60*((R_-G_)/dd+4)}
-  cam.hue=hlerp(cam.hue,(h+360)%360,.2);cam.sat=lerp(cam.sat,mxc?dd/mxc:0,.2);
-  if(dl>.24&&t>TM.flash){TM.flash=t+2200;onStartle('luz')}
-  if(light<.12){if(!cam.darkSince){cam.darkSince=t;cam.darkSaid=false}}
-  else{cam.darkSince=0}
-  if(faceDet&&!faceBusy&&(++camTick%3===0)){
-    faceBusy=true;
-    faceDet.detect(vid).then(fs=>{
-      if(fs.length){const b=fs[0].boundingBox;cam.fx=1-(b.x+b.width/2)/vid.videoWidth;cam.fy=(b.y+b.height/2)/vid.videoHeight;cam.faceSize=b.width/vid.videoWidth;cam.faceT=now()}
-      faceBusy=false;
-    }).catch(()=>{faceDet=null;faceBusy=false});
-  }
-  cam.close=faceDet&&cam.faceSize>.5&&now()-cam.faceT<1500;
+  if(dl>.24&&t>cam.flashT){cam.flashT=t+2000;vocalGesture('gasp');R.glitch=.9;think('¡destello óptico! sinapsis disparadas.',true)}
+  if(light<.12){if(!cam.darkSince)cam.darkSince=t}else cam.darkSince=0;
 }
 
-/* ================= micrófono e imitación vocal ================= */
-const mic={level:0,floor:.01,ratio:0,vs:0,lastVoice:0,speaking:false,prev:0,lastOnset:0,pitch:[],pk:0,sumA:0,avgN:0,thr:.1};
+/* ================= micrófono ================= */
+const mic={level:0,floor:.01,ratio:0,vs:0,lastVoice:0,speaking:false,prev:0,lastOnset:0};
 let an=null,msrc=null,micStream=null,micTimer=0,tbuf=null,fbuf=null;
+
 async function micOn(){
   initVocalTract();
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return think('necesito HTTPS para usar el micrófono.',true);
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return think('necesito HTTPS para el micrófono.',true);
   try{
-    micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false},video:false});
+    micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false},video:false});
     msrc=AC.createMediaStreamSource(micStream);an=AC.createAnalyser();an.fftSize=2048;an.smoothingTimeConstant=.2;msrc.connect(an);
     tbuf=new Float32Array(2048);fbuf=new Uint8Array(1024);
     sense.mic=true;micTimer=setInterval(sampleMic,50);
     $('bMic').classList.add('on');$('sensRow').classList.add('show');
-    vocalGesture('coo');think('afino el oído... te escucho.',true);
+    vocalGesture('coo');think('nervio auditivo acoplado a la red.',true);
   }catch(e){think('no pude abrir el micrófono.',true)}
 }
 function micOff(){
   clearInterval(micTimer);if(micStream)micStream.getTracks().forEach(t=>t.stop());
   try{msrc&&msrc.disconnect()}catch(e){}
   micStream=null;an=null;sense.mic=false;mic.speaking=false;mic.level=0;
-  $('bMic').classList.remove('on');$('sensRow').classList.remove('show');think('me tapo los oídos.',true);
-}
-function pitchAC(buf,sr){
-  const N=1024,minL=(sr/450)|0,maxL=(sr/80)|0;
-  let e0=0;for(let i=0;i<N;i++)e0+=buf[i]*buf[i];
-  if(e0<1e-3)return 0;
-  let best=0,bl=0;
-  for(let lag=minL;lag<=maxL;lag++){
-    let c=0,e1=0;
-    for(let i=0;i<N;i++){const b=buf[i+lag];c+=buf[i]*b;e1+=b*b}
-    const n=c/Math.sqrt(e0*e1+1e-9);
-    if(n>best){best=n;bl=lag}
-  }
-  return best>.6?sr/bl:0;
+  $('bMic').classList.remove('on');$('sensRow').classList.remove('show');think('corteza auditiva desconectada.',true);
 }
 function sampleMic(){
   if(!an)return;const t=now();
@@ -473,36 +412,25 @@ function sampleMic(){
   mic.ratio=tot>0?vo/tot:0;
   if(rms<mic.floor*2.2)mic.floor=Math.max(.002,lerp(mic.floor,rms,.05));
   else mic.floor=lerp(mic.floor,Math.min(rms,.25),.002);
-  const thr=(mic.floor*4+.05)/S.sens;mic.thr=thr;
+  const thr=(mic.floor*4+.05)/S.sens;
   mic.level=lerp(mic.level,rms,.5);
-  mic.sumA+=Math.max(0,rms-mic.floor);mic.avgN++;
   if(rms>thr&&rms>mic.prev*1.8+.01&&t-mic.lastOnset>130){
-    mic.lastOnset=t;lastAct=t;registerBeat(t,'mic');
-    const recent=beats.filter(b=>t-b<1500).length;
-    if(rms>Math.max(thr*3,.2)&&recent<=1&&!mic.speaking)onStartle('sonido');
+    mic.lastOnset=t;lastAct=t;registerBeat(t);
   }
   mic.prev=rms;
   const isVoice=rms>thr*.7&&mic.ratio>.62;
   if(isVoice){
     lastAct=t;if(!mic.vs)mic.vs=t;mic.lastVoice=t;
-    if(t-mic.vs>350&&!mic.speaking){mic.speaking=true;emo(.1,.3);nudge('cur',.005);think(pick(PH.listen))}
-    if(mic.speaking&&(++mic.pk%2===0)){const p=pitchAC(tbuf,AC.sampleRate);if(p){mic.pitch.push(p);if(mic.pitch.length>50)mic.pitch.shift()}}
+    if(t-mic.vs>350&&!mic.speaking){mic.speaking=true;think('procesando onda fonética en el reservorio...')}
   }else{
-    if(mic.speaking){
-      if(t-mic.lastVoice>600){
-        mic.speaking=false;mic.vs=0;
-        // Respuesta vocal orgánica
-        const arr=mic.pitch.slice();mic.pitch.length=0;
-        if(arr.length>=3){
-          vocalGesture('babble');think(pick(PH.imitate));
-        }else vocalGesture('coo');
-      }
-    }else if(t-mic.lastVoice>250)mic.vs=0;
+    if(mic.speaking&&t-mic.lastVoice>550){
+      mic.speaking=false;mic.vs=0;vocalGesture('babble');
+    }
   }
 }
 
-/* ================= ritmo y eventos ================= */
-function registerBeat(t,src){
+/* ================= ritmo y estímulos táctiles ================= */
+function registerBeat(t){
   const last=beats.length?beats[beats.length-1]:0;
   beats.push(t);if(beats.length>8)beats.shift();
   R.pulse=1;
@@ -512,49 +440,145 @@ function registerBeat(t,src){
       ivs.push(iv);if(ivs.length>4)ivs.shift();
       if(ivs.length>=3){
         const m=ivs.reduce((a,b)=>a+b,0)/ivs.length;
-        const dev=Math.max(...ivs.map(x=>Math.abs(x-m)/m));
-        if(dev<.22){
+        if(Math.max(...ivs.map(x=>Math.abs(x-m)/m))<.22){
           tempo=m;sync=clamp(sync+.4);
-          if(src==='tap'&&S.sig.n>=8&&Math.abs(m-S.sig.iv)/S.sig.iv<.16){
-            S.aff=clamp(S.aff+2,0,100);vocalGesture('coo');think(pick(PH.recog),true);
-          }else if(src==='tap'){S.sig.iv=m;S.sig.n++}
         }
       }
     }else if(iv>=1600)ivs.length=0;
   }
 }
-function onStartle(src){
-  const t=now();if(R.sleep>.3){R.sleep=0;TM.noSleep=t+12000}
-  TM.startle=t+1300;R.glitch=1;emo(-.35,.85);nudge('tim',.015);
-  S.aff=clamp(S.aff-.8,0,100);vocalGesture('gasp');
-  spawn('drop',SR.cx-SR.u*.5,SR.cy-SR.u*.3,'#4ff',3);spawn('drop',SR.cx+SR.u*.5,SR.cy-SR.u*.3,'#4ff',3);
-  think(src==='luz'?'¡mucha luz de golpe!':'¡pum! me asusté.',true);
-}
 function onTap(x,y){
-  const t=now();registerBeat(t,'tap');
-  if(R.sleep>.4){R.sleep=0;vocalGesture('sigh');think('me despertaste con un toque.',true);return}
-  if(!inScreen(x,y)){R.glitch=.8;vocalGesture('whimper');think('tocás el marco de vidrio.');return}
+  const t=now();registerBeat(t);lastAct=t;
+  if(!inScreen(x,y)){R.glitch=.8;vocalGesture('whimper');return}
   const u=SR.u,lx=(x-SR.cx)/u,ly=(y-(SR.cy+u*.04))/u;
-  S.aff=clamp(S.aff+.3,0,100);nudge('jue',.002);
+  // Estimulación directa: si estamos en modo cerebro, inyectar corriente a la neurona tocada
+  if(view==='brain'){
+    let closest=-1,minD=1e9;
+    BRAIN.nodePos.forEach((p,i)=>{
+      const px=SR.cx+p.x*u*1.05,py=SR.cy+p.y*u*.85;
+      const d=Math.hypot(x-px,y-py);if(d<minD){minD=d;closest=i}
+    });
+    if(closest>=0&&minD<u*.3){
+      BRAIN.x[closest]=1.0;
+      spawn('✦',x,y,'#3ff',2);vocalGesture('coo');
+      think(`corriente inyectada en la neurona #${closest}. onda propagada.`,true);
+      return;
+    }
+  }
+  // Estimulación somatocensorial de la cara
+  S.aff=clamp(S.aff+.25,0,100);
   if(Math.hypot(Math.abs(lx)-.42,ly+.12)<.24){
-    TM.wince=t+1300;emo(-.2,.5);nudge('tim',.01);vocalGesture('whimper');spawn('drop',x,y,'#4ff',2);think(pick(PH.eyes));
+    vocalGesture('whimper');spawn('drop',x,y,'#3ff',2);think('estímulo brusco en la zona ocular.');
   }else if(Math.abs(lx)<.38&&Math.abs(ly-.38)<.2){
-    TM.giggle=t+1800;emo(.35,.5);nudge('jue',.01);vocalGesture('babble');think(pick(PH.mouth));
-  }else if(ly<-.5){
-    emo(.25,.2);S.aff=clamp(S.aff+.7,0,100);spawn('♥',x,y-10,'#ff4fd8',2);vocalGesture('coo');think(pick(PH.head));
+    vocalGesture('babble');think('resonancia en la comisura oral.');
   }else{
-    bl.t=t;vocalGesture('coo');emo(.05,.15);think(pick(PH.boop));
+    vocalGesture('coo');think('toque registrado por el reservorio neural.');
   }
 }
 
-/* ================= partículas somáticas (Afectadas por gravedad) ================= */
-const parts=[];
-function spawn(ch,x,y,col,n=1){
-  const u=SR.u;
-  for(let i=0;i<n&&parts.length<70;i++)parts.push({ch,x:x+rnd(-8,8),y,vx:rnd(-.18,.18)*u,vy:ch==='drop'?-rnd(.1,.3)*u:-rnd(.2,.45)*u,life:1.9,max:1.9,col,sz:u*rnd(.1,.16)});
+/* ================= CÁLCULO DINÁMICO DEL RESERVOIR (60 FPS) ================= */
+function stepBrain(dt){
+  const t=now();
+  const dark=sense.cam&&cam.darkSince&&t-cam.darkSince>4000;
+  const inDeepSleep=R.sleep>0.65;
+
+  // 1. Vector de Entradas Sensoriales u(t)
+  if(!inDeepSleep){
+    BRAIN.u[0] = (cam.light - 0.5) * 2;                 // Luz
+    BRAIN.u[1] = (now() - cam.flashT < 400) ? 1.5 : 0;   // Flash súbito
+    BRAIN.u[2] = clamp(mic.level * 8, 0, 1.5);           // Nivel de sonido
+    BRAIN.u[3] = mic.speaking ? 1.0 : 0;                 // Voz humana
+    BRAIN.u[4] = P.stroke;                               // Caricia táctil
+    BRAIN.u[5] = clamp(SOMA.jerk * 0.15 + (R.pulse > 0.8 ? 1 : 0), 0, 2); // Golpe/Impacto
+    BRAIN.u[6] = SOMA.upsideDown ? 1.2 : SOMA.gx;        // Gravedad/Inversión
+    BRAIN.u[7] = Math.sin(t * 0.003) * 0.2;              // Latido biológico basal
+    // Guardar snapshot sensorial en buffer de sueño
+    if(BRAIN.replayBuffer.length < 120 && Math.random() < 0.05){
+      BRAIN.replayBuffer.push(Float32Array.from(BRAIN.u));
+    }
+  } else {
+    // EN SUEÑO: Desconectar sentidos del exterior y reproducir memorias (Replay)
+    if(t > TM.dreamReplay && BRAIN.replayBuffer.length > 0){
+      TM.dreamReplay = t + rnd(400, 1200);
+      const snap = pick(BRAIN.replayBuffer);
+      for(let k=0;k<N_INPUTS;k++) BRAIN.u[k] = snap[k] * 0.45; // Reproducción atenuada
+    } else {
+      for(let k=0;k<N_INPUTS;k++) BRAIN.u[k] *= 0.85;
+    }
+  }
+
+  // 2. Dinámica Recurrente: x_i(t) = (1-λ) x_i(t-1) + λ tanh( Σ W_ij x_j + Σ Win_ik u_k + b_i )
+  const leak = 0.35; // Fuga integradora
+  let actSum = 0;
+  for(let i=0;i<N_NODES;i++){
+    let sum = BRAIN.b[i];
+    // Entrada sensorial
+    const inOff = i * N_INPUTS;
+    for(let k=0;k<N_INPUTS;k++) sum += BRAIN.Win[inOff + k] * BRAIN.u[k];
+    // Conexiones recurrentes internas del reservorio
+    const wOff = i * N_NODES;
+    for(let j=0;j<N_NODES;j++) sum += BRAIN.W[wOff + j] * BRAIN.xPrev[j];
+
+    // Integración no-lineal
+    const target = Math.tanh(sum);
+    BRAIN.x[i] = (1 - leak) * BRAIN.xPrev[i] + leak * target;
+    actSum += Math.abs(BRAIN.x[i]);
+  }
+  // Copiar a previo
+  for(let i=0;i<N_NODES;i++) BRAIN.xPrev[i] = BRAIN.x[i];
+  BRAIN.activity = actSum / N_NODES;
+
+  // 3. Plasticidad Hebbiana (Regla de Oja con homeóstasis)
+  // ΔW_ij = η * (x_i * x_j - α * x_j^2 * W_ij)
+  const eta = inDeepSleep ? 0.0006 : BRAIN.plasticity; // Más lenta y consolidativa en sueño
+  let coocCount = 0;
+  for(let i=0;i<N_NODES;i++){
+    const wOff = i * N_NODES;
+    const xi = BRAIN.x[i];
+    for(let j=0;j<N_NODES;j++){
+      if(BRAIN.Winit[wOff + j] !== 0){ // Solo sinapsis existentes
+        const xj = BRAIN.x[j];
+        const dw = eta * (xi * xj - 0.25 * (xj * xj) * BRAIN.W[wOff + j]);
+        BRAIN.W[wOff + j] = clamp(BRAIN.W[wOff + j] + dw, -1.6, 1.6);
+        if(Math.abs(BRAIN.W[wOff + j]) > 0.85) coocCount++;
+      }
+    }
+  }
+  BRAIN.learnedCooc = coocCount;
+
+  // 4. Consolidación Onírica (Poda de sinapsis débiles si duerme)
+  if(inDeepSleep && Math.random() < 0.01){
+    for(let i=0;i<BRAIN.W.length;i++){
+      if(Math.abs(BRAIN.W[i]) < 0.12) BRAIN.W[i] *= 0.96; // Se disuelve lo débil
+    }
+  }
+
+  // 5. Notificación de aprendizaje asociativo emergente
+  if(!inDeepSleep && coocCount > 18 && t > TM.associativeNotif){
+    TM.associativeNotif = t + 40000;
+    think('mis sinapsis formaron un circuito asociativo: anticipo tus hábitos.', true);
+  }
+
+  // 6. Proyecciones Motoras: Las neuronas comandan el cuerpo
+  // Las neuronas 0..7 modulan Ánimo (Valence)
+  let vSum = 0; for(let i=0;i<8;i++) vSum += BRAIN.x[i];
+  R.val = lerp(R.val, clamp(vSum / 4, -1, 1), dt * 3);
+
+  // Las neuronas 8..15 modulan Alerta (Arousal)
+  let aSum = 0; for(let i=8;i<16;i++) aSum += BRAIN.x[i];
+  R.aro = lerp(R.aro, clamp((aSum / 4 + 1) / 2, 0, 1), dt * 3);
+
+  // Las neuronas 16..23 modulan el impulso vocal biomecánico
+  let vocSum = 0; for(let i=16;i<24;i++) vocSum += BRAIN.x[i];
+  if(vocSum > 3.2 && t > TM.vocalEnd + 1500 && !inDeepSleep){
+    vocalGesture(R.val > 0.2 ? 'coo' : R.val < -0.2 ? 'whimper' : 'babble');
+  }
+
+  // Las neuronas 24..31 modulan la apertura ocular y el rubor
+  FC.blush = clamp(Math.max(0, BRAIN.x[24] + BRAIN.x[25]), 0, 1);
 }
 
-/* ================= render CRT y lienzo ================= */
+/* ================= diseño y lienzo ================= */
 const cv=$('c'),ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1,CR={},SR={},bodyCv=null,scanCv=null,noiseCv=null;
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
@@ -574,17 +598,19 @@ function resize(){
 function buildStatic(){
   bodyCv=document.createElement('canvas');bodyCv.width=W*DPR;bodyCv.height=H*DPR;
   const b=bodyCv.getContext('2d');b.scale(DPR,DPR);
-  b.save();b.shadowColor='rgba(0,0,0,.7)';b.shadowBlur=CR.h*.08;b.shadowOffsetY=CR.h*.03;
-  rr(b,CR.x,CR.y,CR.w,CR.h,CR.r);b.fillStyle='rgba(14,22,32,.95)';b.fill();b.restore();
+  b.save();b.shadowColor='rgba(0,0,0,.75)';b.shadowBlur=CR.h*.08;b.shadowOffsetY=CR.h*.03;
+  rr(b,CR.x,CR.y,CR.w,CR.h,CR.r);b.fillStyle='rgba(12,18,26,.95)';b.fill();b.restore();
   let g=b.createLinearGradient(CR.x,CR.y,CR.x+CR.w,CR.y+CR.h);
-  g.addColorStop(0,'rgba(255,255,255,.16)');g.addColorStop(.35,'rgba(255,255,255,.03)');g.addColorStop(1,'rgba(255,255,255,.09)');
-  rr(b,CR.x,CR.y,CR.w,CR.h,CR.r);b.fillStyle=g;b.fill();b.strokeStyle='rgba(255,255,255,.24)';b.lineWidth=1.2;b.stroke();
-  rr(b,SR.x-6,SR.y-6,SR.w+12,SR.h+12,SR.r+4);b.fillStyle='#020408';b.fill();b.strokeStyle='rgba(255,255,255,.12)';b.stroke();
+  g.addColorStop(0,'rgba(255,255,255,.15)');g.addColorStop(.35,'rgba(255,255,255,.02)');g.addColorStop(1,'rgba(255,255,255,.08)');
+  rr(b,CR.x,CR.y,CR.w,CR.h,CR.r);b.fillStyle=g;b.fill();b.strokeStyle='rgba(255,255,255,.22)';b.lineWidth=1.2;b.stroke();
+  rr(b,SR.x-6,SR.y-6,SR.w+12,SR.h+12,SR.r+4);b.fillStyle='#010306';b.fill();b.strokeStyle='rgba(255,255,255,.12)';b.stroke();
+
   scanCv=document.createElement('canvas');scanCv.width=Math.ceil(SR.w*DPR);scanCv.height=Math.ceil(SR.h*DPR);
   const s=scanCv.getContext('2d');
   s.fillStyle='rgba(0,0,0,.2)';for(let y=0;y<scanCv.height;y+=3)s.fillRect(0,y,scanCv.width,1);
   const vg=s.createRadialGradient(scanCv.width/2,scanCv.height/2,scanCv.height*.25,scanCv.width/2,scanCv.height/2,scanCv.width*.62);
   vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.65)');s.fillStyle=vg;s.fillRect(0,0,scanCv.width,scanCv.height);
+
   if(!noiseCv){
     noiseCv=document.createElement('canvas');noiseCv.width=noiseCv.height=96;
     const n=noiseCv.getContext('2d'),id=n.createImageData(96,96);
@@ -594,7 +620,7 @@ function buildStatic(){
 }
 
 /* ================= neón y cara ================= */
-const G={col:'#4ffff0',a:1,glow:true};
+const G={col:'#3ffff0',a:1,glow:true};
 function neon(path,lw,fill){
   const c=ctx;lw=Math.max(lw,1);c.lineCap='round';c.lineJoin='round';c.strokeStyle=G.col;c.fillStyle=G.col;
   if(G.glow){
@@ -606,12 +632,10 @@ function neon(path,lw,fill){
   c.stroke();c.globalAlpha=1;
 }
 
-const NK=['gx','gy','eoL','eoR','brow','browY','mw','mo','mc','blush','tongue','tilt','shx','bob','ear','ant','pulse'];
-const FC={gx:0,gy:0,eoL:1,eoR:1,brow:0,browY:0,mw:.17,mo:0,mc:.2,blush:0,tongue:0,tilt:0,shx:0,bob:0,ear:0,ant:0,pulse:0,
-  sL:'dot',sR:'dot',ms:'norm',hue:180,blink:1};
+const FC={gx:0,gy:0,eoL:1,eoR:1,brow:0,browY:0,mw:.17,mo:0,mc:.2,blush:0,tilt:0,shx:0,bob:0,
+  sL:'dot',sR:'dot',hue:180,blink:1};
 const TG=Object.assign({},FC);
 const bl={t:-1e9,next:now()+2500};
-const gz={tx:0,ty:0,wx:0,wy:0,next:0};
 
 function eye(s,x,y,style,eo){
   const c=ctx,u=SR.u,f=FC,r=.17*u,lw=Math.max(2,u*.034);
@@ -619,9 +643,9 @@ function eye(s,x,y,style,eo){
     case 'dot':{
       const ry=Math.max(.02*u,r*eo*1.1);
       neon(()=>c.ellipse(x,y,r*.95,ry,0,0,TAU),lw*.5,true);
-      if(STG>=1&&G.glow&&eo>.35){
+      if(G.glow&&eo>.35){
         const px=x+f.gx*r*.38,py=y+f.gy*r*.32;
-        c.globalAlpha=G.a;c.fillStyle='#02060a';c.beginPath();c.ellipse(px,py,r*.42,Math.min(r*.42,ry*.8),0,0,TAU);c.fill();
+        c.globalAlpha=G.a;c.fillStyle='#010408';c.beginPath();c.ellipse(px,py,r*.42,Math.min(r*.42,ry*.8),0,0,TAU);c.fill();
         c.fillStyle='#fff';c.globalAlpha=.9*G.a;c.beginPath();c.arc(px-r*.15,py-r*.2,r*.14,0,TAU);c.fill();c.globalAlpha=1;
       }
       break}
@@ -637,44 +661,29 @@ function eye(s,x,y,style,eo){
 function drawFace(){
   const c=ctx,u=SR.u,f=FC,lw=Math.max(2,u*.034),a0=G.a;
   c.save();
-  // Traslación somática por inclinación física
   const somX=SOMA.gx*u*.18,somY=(SOMA.gy-1)*u*.12;
   c.translate(SR.cx+f.shx+somX,SR.cy+u*.04+f.bob*u+somY);
   c.rotate(f.tilt+SOMA.gx*.15);
-  const sc=1+f.pulse*.035;c.scale(sc,sc);
+  const sc=1+R.pulse*.035;c.scale(sc,sc);
 
-  // Contorno
-  if(STG>=1){
-    G.a=a0*.26;neon(()=>rr(c,-.93*u,-.82*u,1.86*u,1.7*u,.5*u),lw*.6,false);G.a=a0;
-    const ax=f.ant*.12*u;
-    neon(()=>{c.moveTo(0,-.82*u);c.quadraticCurveTo(ax*.3,-.95*u,ax,-1.04*u)},lw*.6,false);
-    neon(()=>c.arc(ax,-1.07*u,.035*u*(1+f.pulse*.9),0,TAU),lw*.4,true);
-  }
-  // Orejas y Halo
-  if(STG>=2)for(const s of[-1,1]){
-    neon(()=>c.arc(s*.98*u,-.05*u,.11*u*(1+f.ear*.3),0,TAU),lw*.7,false);
-  }
-
-  // Ojos
+  G.a=a0*.24;neon(()=>rr(c,-.93*u,-.82*u,1.86*u,1.7*u,.5*u),lw*.6,false);G.a=a0;
   for(const s of[-1,1]){
     const ex=s*.42*u+f.gx*.05*u,ey=-.12*u+f.gy*.04*u;
     eye(s,ex,ey,s<0?f.sL:f.sR,(s<0?f.eoL:f.eoR)*f.blink);
-    if(STG>=1){
-      const by=-.12*u-.34*u-f.browY*.08*u,bx=s*.42*u,len=.17*u,tv=f.brow*.09*u;
-      neon(()=>{c.moveTo(bx-s*len,by-tv);c.lineTo(bx+s*len,by+tv)},lw*.8,false);
-    }
+    const by=-.12*u-.34*u-f.browY*.08*u,bx=s*.42*u,len=.17*u,tv=f.brow*.09*u;
+    neon(()=>{c.moveTo(bx-s*len,by-tv);c.lineTo(bx+s*len,by+tv)},lw*.8,false);
     if(G.glow&&f.blush>.03){
       c.globalAlpha=.55*f.blush;c.fillStyle='#ff4fd8';c.beginPath();c.ellipse(s*.66*u,.14*u,.13*u,.075*u,0,0,TAU);c.fill();c.globalAlpha=1;
     }
   }
 
-  // BOCA: Sincronizada directamente al Tracto Vocal Físico
+  // BOCA articulada por el tracto vocal biomecánico
   const my=.38*u,w=(f.mw+VT_PARAM.width*.08)*u*1.6;
   const mo=Math.max(f.mo,VT_PARAM.open*.6);
   if(mo>.05){
     const op=mo*u*.52;
     const P_=()=>{c.moveTo(-w,my);c.quadraticCurveTo(0,my+f.mc*u*.5,w,my);c.quadraticCurveTo(0,my+op*2+f.mc*u*.4,-w,my);c.closePath()};
-    if(G.glow){c.beginPath();P_();c.fillStyle='rgba(2,6,12,.92)';c.fill()}
+    if(G.glow){c.beginPath();P_();c.fillStyle='rgba(1,4,8,.92)';c.fill()}
     neon(P_,lw,false);
   }else{
     neon(()=>{c.moveTo(-w,my);c.quadraticCurveTo(0,my+f.mc*u*.9,w,my)},lw,false);
@@ -682,10 +691,67 @@ function drawFace(){
   c.restore();
 }
 
+/* ================= RENDERIZADO DEL VISOR NEURAL DIRECTO ================= */
+function drawBrain(){
+  const c=ctx,u=SR.u,cx=SR.cx,cy=SR.cy;
+  c.save();
+
+  // 1. Dibujar axones / sinapsis recurrentes
+  c.lineWidth=1;
+  for(let i=0;i<N_NODES;i++){
+    const pi=BRAIN.nodePos[i];
+    const xi=cx+pi.x*u*1.05,yi=cy+pi.y*u*.85;
+    const actI=Math.abs(BRAIN.x[i]);
+    const off=i*N_NODES;
+    for(let j=i+1;j<N_NODES;j++){
+      const w=BRAIN.W[off+j];
+      if(Math.abs(w)>0.12){
+        const pj=BRAIN.nodePos[j];
+        const xj=cx+pj.x*u*1.05,yj=cy+pj.y*u*.85;
+        const actJ=Math.abs(BRAIN.x[j]);
+        const flow=(actI+actJ)*0.5;
+        c.strokeStyle = w > 0 ? `rgba(63,255,240,${clamp(Math.abs(w)*.6*flow,.04,.95)})`
+                              : `rgba(255,79,216,${clamp(Math.abs(w)*.6*flow,.04,.95)})`;
+        c.lineWidth = Math.max(0.6, Math.abs(w) * 2.2);
+        c.beginPath();c.moveTo(xi,yi);c.lineTo(xj,yj);c.stroke();
+      }
+    }
+  }
+
+  // 2. Dibujar cuerpos de neuronas
+  for(let i=0;i<N_NODES;i++){
+    const p=BRAIN.nodePos[i];
+    const x=cx+p.x*u*1.05,y=cy+p.y*u*.85;
+    const val=BRAIN.x[i];
+    const r=u*(0.024+Math.abs(val)*0.032);
+    // Glow
+    c.globalAlpha=clamp(Math.abs(val)*0.4,0,1);
+    c.fillStyle=val>=0?'#3ffff0':'#ff4fd8';
+    c.beginPath();c.arc(x,y,r*2.2,0,TAU);c.fill();
+    // Núcleo
+    c.globalAlpha=0.9;
+    c.beginPath();c.arc(x,y,r,0,TAU);c.fill();
+    c.strokeStyle='#fff';c.lineWidth=1;c.stroke();
+  }
+  c.globalAlpha=1;
+
+  // Leyenda en pantalla
+  txt('RESERVOIR COMPUTING · 32 NODOS',SR.x+14,SR.y+22,Math.max(10,u*.065),'#3ff',.9);
+  txt(`CONEXIONES CONSOLIDADAS: ${BRAIN.learnedCooc} / 1024`,SR.x+14,SR.y+38,Math.max(8,u*.05),'#8ac',.8);
+  txt(R.sleep>0.6?'MODO REPLAY DE SUEÑO (PODA & CONSOLIDACIÓN)':'PLASTICIDAD HEBBIANA ACTIVA',SR.x+14,SR.y+SR.h-14,Math.max(8,u*.05),R.sleep>0.6?'#ff4fd8':'#5fbfaf',.85);
+
+  c.restore();
+}
+
+/* ================= partículas ================= */
+const parts=[];
+function spawn(ch,x,y,col,n=1){
+  const u=SR.u;
+  for(let i=0;i<n&&parts.length<60;i++)parts.push({ch,x:x+rnd(-6,6),y,vx:rnd(-.15,.15)*u,vy:ch==='drop'?-rnd(.1,.3)*u:-rnd(.2,.4)*u,life:1.8,max:1.8,col,sz:u*rnd(.1,.15)});
+}
 function drawParts(dt){
   const c=ctx;c.textAlign='center';c.textBaseline='middle';
-  // Gravedad real en las partículas
-  const gx=SOMA.gx*SR.u*2.5,gy=SOMA.gy*SR.u*3.2;
+  const gx=SOMA.gx*SR.u*2.2,gy=SOMA.gy*SR.u*3.0;
   for(let i=parts.length-1;i>=0;i--){
     const p=parts[i];p.life-=dt;if(p.life<=0){parts.splice(i,1);continue}
     p.vx+=gx*dt*.2;p.vy+=gy*dt*.2;
@@ -696,32 +762,23 @@ function drawParts(dt){
   }
   c.globalAlpha=1;
 }
-
 function txt(s,x,y,size,col,al,align){const c=ctx;c.font=size+'px ui-monospace,Menlo,Consolas,monospace';c.textAlign=align||'left';c.textBaseline='alphabetic';c.globalAlpha=al==null?.8:al;c.fillStyle=col;c.fillText(s,x,y);c.globalAlpha=1}
 
+/* ================= RENDERIZADO PRINCIPAL ================= */
 function draw(dt){
   const c=ctx;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,W,H);
   c.drawImage(bodyCv,0,0,W,H);
-  // Borde neón del chasis
   c.save();c.strokeStyle=`hsl(${FC.hue},100%,60%)`;c.globalAlpha=.3+.2*R.pulse;c.lineWidth=2;rr(c,CR.x,CR.y,CR.w,CR.h,CR.r);c.stroke();c.restore();
 
-  // Pantalla CRT
   c.save();rr(c,SR.x,SR.y,SR.w,SR.h,SR.r);c.clip();
-  const lum=SOMA.pocket?2:(6-R.sleep*3+R.pulse*2);
+  const lum=6-R.sleep*3+R.pulse*2;
   const bg=c.createRadialGradient(SR.cx,SR.cy,SR.u*.1,SR.cx,SR.cy,SR.w*.7);
   bg.addColorStop(0,`hsl(${FC.hue},55%,${lum}%)`);bg.addColorStop(1,'#010306');
   c.fillStyle=bg;c.fillRect(SR.x,SR.y,SR.w,SR.h);
 
-  // Modo Bolsillo: onda embrionaria
-  if(SOMA.pocket){
-    c.strokeStyle='rgba(79,255,240,.3)';c.lineWidth=1.5;c.beginPath();
-    for(let x=SR.x;x<SR.x+SR.w;x+=4){
-      const y=SR.cy+Math.sin((x-SR.x)*.03+NOW*.004)*12*Math.sin(NOW*.002);
-      x===SR.x?c.moveTo(x,y):c.lineTo(x,y);
-    }
-    c.stroke();
+  if(view==='brain'){
+    drawBrain();
   }else{
-    // Aberración cromática
     const ab=1.2+R.glitch*6+Math.abs(FC.shx)*.5;
     c.globalCompositeOperation='lighter';G.glow=false;G.a=.5*(1-.4*R.sleep);
     G.col='rgb(255,40,90)';c.save();c.translate(-ab,0);drawFace();c.restore();
@@ -732,104 +789,60 @@ function draw(dt){
     drawParts(dt);
   }
 
-  // Globo fonético/gestual
   const age=NOW-bub.t;
   if(bub.txt&&age<2800){txt(bub.txt,SR.cx+SR.u*.8,SR.cy-SR.u*.5,SR.u*.15,`hsl(${FC.hue},100%,70%)`,clamp(1.5-age/1800),'center')}
 
   // OSD
   const fs=Math.max(9,SR.u*.07);
-  txt('▶ '+MOOD.label,SR.x+14,SR.y+SR.h*.08,fs,`hsl(${FC.hue},100%,70%)`,.85);
+  const moodLbl = R.sleep>0.6 ? 'SUEÑO / REPLAY' : SOMA.upsideDown ? 'CABEZA ABAJO' : R.val>0.3 ? 'EQUILIBRIO +' : R.val<-0.3 ? 'TENSIÓN -' : 'REPOSO LÍQUIDO';
+  txt('▶ '+moodLbl,SR.x+14,SR.y+SR.h*.08,fs,`hsl(${FC.hue},100%,70%)`,.85);
   const d=new Date();txt(String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),SR.x+SR.w-14,SR.y+SR.h*.08,fs,'#8ac',.6,'right');
-  txt(STAGES[STG][0]+' · '+TL[topTrait()],SR.x+14,SR.y+SR.h-10,fs*.85,'#8ac',.5);
 
-  // Glitch
   if(R.glitch>.02){
     c.globalCompositeOperation='lighter';c.fillStyle=`hsla(${FC.hue},100%,60%,${R.glitch*.18})`;
     for(let i=0;i<4;i++)c.fillRect(SR.x,SR.y+Math.random()*SR.h,SR.w,rnd(2,SR.h*.05));
     c.globalCompositeOperation='source-over';
   }
-  c.globalAlpha=.04+R.glitch*.25;c.drawImage(noiseCv,SR.x,SR.y,SR.w,SR.h);c.globalAlpha=1;
+  c.globalAlpha=.04+R.glitch*.25;c.drawImage(noiseCv,SR.x+((Math.random()*40)|0)-40,SR.y+((Math.random()*40)|0)-40,SR.w+80,SR.h+80);c.globalAlpha=1;
   c.drawImage(scanCv,SR.x,SR.y,SR.w,SR.h);
   c.restore();
 }
 
-/* ================= ciclo y actualización ================= */
+/* ================= ACTUALIZACIÓN ================= */
 function update(t,dt){
-  const u=SR.u;
-  P.stroke=Math.max(0,P.stroke-dt*.5);P.shake=Math.max(0,P.shake-dt*.6);P.v*=.94;
+  stepBrain(dt);
+
+  P.stroke=Math.max(0,P.stroke-dt*.5);P.v*=.94;
   R.pulse=Math.max(0,R.pulse-dt*3);R.glitch=Math.max(0,R.glitch-dt*2.5);sync=Math.max(0,sync-dt*.3);
 
-  // Ánimo por estado somático y sensorial
-  let id='curious',label='CURIOSO';
-  if(t<TM.startle){id='startle';label='SOBRESALTADO'}
-  else if(SOMA.upsideDown){id='upside';label='CABEZA ABAJO'}
-  else if(SOMA.pocket){id='pocket';label='EN BOLSILLO'}
-  else if(t<TM.wince){id='wince';label='AUCH'}
-  else if(R.sleep>.55){id='sleep';label='DURMIENDO'}
-  else if(P.down&&t-P.downT>650&&inScreen(P.x,P.y)){id='hug';label='ABRAZO'}
-  else if(P.stroke>.35){id='purr';label='RONRONEANDO'}
-  else if(t<TM.giggle){id='giggle';label='COSQUILLAS'}
-  else if(sense.mic&&mic.speaking){id='listen';label='ESCUCHANDO'}
-  else if(seen()){id='sees';label='TE VE'}
-  else if(S.aff>70&&R.val>.4){id='fond';label='ENCARIÑADO'}
-  else if(S.tr.ser>S.tr.cur){id='calm';label='REPOSO'}
+  // Sueño condicionado por luz y actividad
+  const dark=sense.cam&&cam.darkSince&&t-cam.darkSince>4000;
+  const targetSleep=(dark||(t-lastAct>50000&&BRAIN.activity<0.25))?1:0;
+  R.sleep=lerp(R.sleep,targetSleep,dt*(targetSleep?.4:1.8));
 
-  MOOD.id=id;MOOD.label=label;
+  // Expresión motora de la cara
+  const v=R.val;
+  TG.gx=clamp(SOMA.gx*.4+(P.has?(P.x-SR.cx)/(SR.w*.5):0),-1,1);
+  TG.gy=clamp((SOMA.gy-.8)*.4+(P.has?(P.y-SR.cy)/(SR.h*.5):0),-1,1);
+  TG.eoL=TG.eoR=R.sleep>0.5?0.1:(0.7+R.aro*0.4);
+  TG.brow=Math.max(0,-v)*0.6;TG.browY=Math.max(0,v)*0.3;
+  TG.mw=0.17+Math.max(0,v)*0.06;TG.mc=clamp(0.1+v*0.5,-0.3,0.6);
+  TG.sL=TG.sR=R.sleep>0.5?'u':SOMA.upsideDown?'wince':R.val>0.4?'dot':'dot';
+  TG.hue=SOMA.upsideDown?335:hlerp(180,R.val>0?160:220,Math.abs(R.val));
 
-  // Mirada guiada por gravedad e interacción
-  let tx=gz.wx+SOMA.gx*.4,ty=gz.wy+clamp(SOMA.gy-.8,-.5,.5);
-  if(P.has&&t-lastPtr<3000){tx=(P.x-SR.cx)/(SR.w*.5);ty=(P.y-SR.cy)/(SR.h*.5)}
-  else if(seen()&&faceDet){tx=(cam.fx-.5)*2;ty=(cam.fy-.5)*2}
-  TG.gx=clamp(tx,-1,1);TG.gy=clamp(ty,-1,1);
-
-  // Parpadeo
-  if(t>bl.next){bl.t=t;bl.next=t+rnd(1800,5200)*(1+S.tr.ser*.6)}
+  if(t>bl.next){bl.t=t;bl.next=t+rnd(1800,5000)}
   const bp=(t-bl.t)/140;FC.blink=bp<1?Math.abs(2*bp-1):1;
 
-  // Configuración facial
-  const v=R.val;
-  const D={eo:1,brow:Math.max(0,-v)*.6,browY:Math.max(0,v)*.3,mw:.17+Math.max(0,v)*.05,mo:0,mc:clamp(.08+v*.5,-.3,.6),blush:0,tongue:0,
-    tilt:Math.sin(t*.0007)*.02+SOMA.gx*.1,shx:0,bob:Math.sin(t*.002)*.008,ear:0,ant:Math.sin(t*.001)*.4,
-    sL:'dot',sR:'dot',ms:'norm',hue:180};
-
-  switch(id){
-    case 'startle':D.sL=D.sR='wide';D.mo=.6;D.hue=45;break;
-    case 'upside':D.sL=D.sR='wince';D.blush=1;D.mc=-.2;D.hue=335;break;
-    case 'pocket':D.sL=D.sR='u';D.mo=0;D.hue=220;break;
-    case 'sleep':D.sL=D.sR='u';D.mo=.04;D.hue=235;break;
-    case 'purr':D.sL=D.sR='arc';D.blush=.9;D.mc=.5;D.hue=320;break;
-    case 'hug':D.sL=D.sR='arc';D.blush=1;D.mc=.5;D.hue=320;break;
-    case 'giggle':D.sL=D.sR='arc';D.mo=.4;D.tongue=.8;D.hue=330;break;
-    case 'sees':D.sL=D.sR='dot';D.blush=.25;D.mc=.45;D.hue=130;break;
-    case 'wince':D.sL=D.sR='wince';D.mc=-.25;D.hue=15;break;
+  for(const k of['gx','gy','eoL','eoR','brow','browY','mw','mc','blush','tilt']){
+    FC[k]+=(TG[k]-FC[k])*(1-Math.exp(-dt*12));
   }
-  Object.assign(TG,D);TG.eoL=TG.eoR=D.eo;
-  FC.sL=D.sL;FC.sR=D.sR;
-  for(const k of NK){FC[k]+=(TG[k]-FC[k])*(1-Math.exp(-dt*12))}
-  FC.hue=hlerp(FC.hue,D.hue,1-Math.exp(-dt*4));
+  FC.sL=TG.sL;FC.sR=TG.sR;
+  FC.hue=hlerp(FC.hue,TG.hue,1-Math.exp(-dt*4));
 
-  // Ronroneo acústico subsónico
-  if(vtPurrGain&&AC){
-    const on=id==='purr'||id==='hug'||SOMA.pocket;
-    vtPurrGain.gain.setTargetAtTime(on?.4:0,AC.currentTime,.12);
-  }
-
-  // Gestos espontáneos vocales
-  if(t>TM.idle&&R.sleep<.1&&id!=='pocket'){
-    TM.idle=t+rnd(11000,24000);
-    if(Math.random()<.45)vocalGesture('coo');
-    else if(R.energy<.4)vocalGesture('sigh');
-  }
-
-  // Desvanecimiento suave de parámetros de tracto vocal
   VT_PARAM.open=Math.max(0,VT_PARAM.open-dt*2.5);
   VT_PARAM.width=lerp(VT_PARAM.width,.2,dt*3);
 
-  // Nivel de XP y memoria
-  if(t-lastAct<6000){S.xp+=dt;S.hV[hr()]+=dt}
   if(t>TM.save){TM.save=t+5000;save()}
-
-  // Máquina de escribir para pensamientos
   if(th.pos<th.full.length){th.pos=Math.min(th.full.length,th.pos+dt*38);const s=th.full.slice(0,th.pos|0);if(s!==th.shown){th.shown=s;th.el.textContent=s}}
 }
 
@@ -846,12 +859,8 @@ cv.addEventListener('pointermove',e=>{
   if(P.has){
     const dt=Math.max(8,t-P.pt),d=Math.hypot(x-P.px,y-P.py),v=d/dt*16;
     P.v=lerp(P.v,v,.35);if(P.down)P.dist+=d;
-    if(inScreen(x,y)){
-      if(P.v>26)P.shake=Math.min(2,P.shake+.1);
-      else if(P.v>.8&&P.v<16&&P.down)P.stroke=Math.min(1,P.stroke+.035);
-    }
+    if(inScreen(x,y)&&P.v>.8&&P.v<16&&P.down)P.stroke=Math.min(1,P.stroke+.04);
   }
-  // Fallback desktop: el mouse inclina suavemente la gravedad si no hay giroscopio
   if(!SOMA.supported){
     SOMA.gx=clamp((x-SR.cx)/(SR.w*.5),-1,1);
     SOMA.gy=clamp(1+(y-SR.cy)/(SR.h*.5)*.5,0,1.5);
@@ -862,35 +871,47 @@ const up=()=>{P.down=false};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 
 /* ================= botones UI ================= */
+$('bBrain').onclick=()=>{view=view==='brain'?'face':'brain';$('bBrain').classList.toggle('on',view==='brain')};
 $('bSoma').onclick=requestSomaPerm;
 $('bCam').onclick=()=>{initVocalTract();sense.cam?camOff():camOn()};
 $('bMic').onclick=()=>{initVocalTract();sense.mic?micOff():micOn()};
 $('bSnd').onclick=()=>{
   muted=!muted;$('bSnd').classList.toggle('on',!muted);
-  $('bSnd').textContent=muted?'🔇 Mudo':'🔊 Voz Biomecánica';
+  $('bSnd').textContent=muted?'🔇 Mudo':'🔊 Voz';
   if(master)master.gain.value=muted?0:.75;
   if(!muted)initVocalTract();
 };
-$('bMem').onclick=()=>{view=view==='mem'?'face':'mem';$('bMem').classList.toggle('on',view==='mem')};
+$('bRst').onclick=()=>{
+  if(confirm('¿Reiniciar el cerebro biológico y olvidar las sinapsis aprendidas?')){
+    try{localStorage.removeItem(KEY)}catch(e){}
+    location.reload();
+  }
+};
 $('sens').oninput=e=>{S.sens=+e.target.value};
 
 /* ================= HUD ================= */
 function hud(){
-  $('bA').style.width=S.aff+'%';$('bE').style.width=R.energy*100+'%';$('bV').style.width=(R.val+1)*50+'%';
-  $('tC').style.width=S.tr.cur*100+'%';$('tJ').style.width=S.tr.jue*100+'%';$('tT').style.width=S.tr.tim*100+'%';$('tS').style.width=S.tr.ser*100+'%';
+  $('bA').style.width=S.aff+'%';
+  $('bE').style.width=(BRAIN.activity*100)+'%';
+  $('bV').style.width=((R.val+1)*50)+'%';
+  $('bAr').style.width=(R.aro*100)+'%';
+  $('bS').style.width=((BRAIN.learnedCooc/120)*100)+'%';
+  $('bP').style.width=(R.sleep>0.6?'30%':'80%');
+
   $('cL').textContent='LUZ '+(sense.cam?Math.round(cam.light*100)+'%':'—');
   $('cM').textContent='MOV '+(sense.cam?Math.round(cam.motion*100):'—');
   $('cS').textContent='SONIDO '+(sense.mic?Math.round(clamp(mic.level*6)*100):'—');
   $('cG').textContent=`GRAV ${(SOMA.gx).toFixed(1)},${(SOMA.gy).toFixed(1)}g`;
-  $('cP').classList.toggle('act',SOMA.pocket||SOMA.upsideDown);
-  $('stg').textContent=STAGES[STG][0]+' · '+TL[topTrait()];
+  $('cBrain').textContent = R.sleep>0.6 ? 'SUEÑO (REPLAY)' : view==='brain' ? 'MODO NEURAL' : 'RED DINÁMICA';
+  $('cBrain').classList.toggle('act',R.sleep>0.6||view==='brain');
+
   const d=new Date();$('clk').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
 }
 setInterval(hud,200);
 
 /* ================= bucle principal ================= */
 function welcome(){
-  think(firstEver?pick(PH.hello):pick(PH.back),true);
+  think(firstEver?'red biológica iniciada. mis sinapsis están listas para aprender.':'activando matriz neuronal. reconociendo entorno...',true);
   setTimeout(()=>{initVocalTract();vocalGesture('coo')},600);
 }
 window.addEventListener('resize',resize);
