@@ -33,101 +33,40 @@
         var(--bg);
     }
 
-    button, textarea { font: inherit; }
+    button, textarea, select { font: inherit; }
 
-    .page {
-      width: min(1120px, 100%);
-      margin: 0 auto;
-      padding: 24px;
-    }
+    .page { width: min(1120px, 100%); margin: 0 auto; padding: 24px; }
 
     header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 20px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; margin-bottom: 20px;
     }
 
-    .brand {
-      color: var(--muted);
-      font-size: 12px;
-      letter-spacing: .16em;
-      text-transform: uppercase;
-    }
+    .brand { color: var(--muted); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; }
 
-    .status {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      color: var(--muted);
-      font-size: 12px;
-      text-align: right;
-    }
+    .status { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 12px; text-align: right; }
 
-    .dot {
-      flex: 0 0 auto;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #727b91;
-    }
-
-    .dot.ready {
-      background: var(--green);
-      box-shadow: 0 0 12px rgba(142, 240, 197, .6);
-    }
-
-    .dot.loading {
-      background: #f2c978;
-      box-shadow: 0 0 12px rgba(242, 201, 120, .5);
-    }
-
+    .dot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: #727b91; }
+    .dot.ready { background: var(--green); box-shadow: 0 0 12px rgba(142, 240, 197, .6); }
+    .dot.loading { background: #f2c978; box-shadow: 0 0 12px rgba(242, 201, 120, .5); }
     .dot.error { background: var(--red); }
 
-    .layout {
-      display: grid;
-      grid-template-columns: minmax(270px, .78fr) minmax(0, 1.35fr);
-      gap: 18px;
-    }
+    .layout { display: grid; grid-template-columns: minmax(270px, .78fr) minmax(0, 1.35fr); gap: 18px; }
 
     .card {
-      border: 1px solid var(--line);
-      border-radius: 22px;
-      background: var(--panel);
-      box-shadow: 0 20px 70px rgba(0, 0, 0, .22);
-      backdrop-filter: blur(16px);
+      border: 1px solid var(--line); border-radius: 22px; background: var(--panel);
+      box-shadow: 0 20px 70px rgba(0, 0, 0, .22); backdrop-filter: blur(16px);
     }
 
-    .being-card {
-      padding: 24px;
-      overflow: hidden;
-    }
+    .being-card { padding: 24px; overflow: hidden; }
 
-    .eyebrow {
-      color: var(--muted);
-      font-size: 11px;
-      letter-spacing: .14em;
-      text-transform: uppercase;
-    }
+    .eyebrow { color: var(--muted); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
 
-    .being-stage {
-      display: grid;
-      place-items: center;
-      min-height: 205px;
-      margin: 8px 0 0;
-    }
+    .being-stage { display: grid; place-items: center; min-height: 205px; margin: 8px 0 0; }
 
     .orb {
-      --hue: 190;
-      --glow: 30px;
-      --pulse-speed: 3s;
-
-      position: relative;
-      width: 132px;
-      height: 132px;
-      display: grid;
-      place-items: center;
+      --hue: 190; --glow: 30px; --pulse-speed: 3s;
+      position: relative; width: 132px; height: 132px; display: grid; place-items: center;
       border: 1px solid rgba(255, 255, 255, .38);
       border-radius: 48% 52% 44% 56% / 48% 44% 56% 52%;
       background:
@@ -138,393 +77,144 @@
         0 0 var(--glow) hsla(var(--hue), 90%, 65%, .42),
         inset -12px -14px 26px rgba(0, 0, 0, .4),
         inset 8px 8px 22px rgba(255, 255, 255, .15);
-      animation:
-        float var(--pulse-speed) ease-in-out infinite,
-        morph 8s ease-in-out infinite;
+      animation: float var(--pulse-speed) ease-in-out infinite, morph 8s ease-in-out infinite;
       transition: filter .7s ease, box-shadow .7s ease;
     }
 
-    .orb::before,
-    .orb::after {
-      position: absolute;
-      content: "";
-      border: 1px solid hsla(var(--hue), 90%, 78%, .4);
-      border-radius: 50%;
-      pointer-events: none;
+    .orb::before, .orb::after {
+      position: absolute; content: ""; border: 1px solid hsla(var(--hue), 90%, 78%, .4);
+      border-radius: 50%; pointer-events: none;
     }
+    .orb::before { width: 165px; height: 165px; transform: rotate(-20deg) scaleY(.38); }
+    .orb::after { width: 185px; height: 185px; transform: rotate(55deg) scaleY(.36); opacity: .55; }
 
-    .orb::before {
-      width: 165px;
-      height: 165px;
-      transform: rotate(-20deg) scaleY(.38);
-    }
-
-    .orb::after {
-      width: 185px;
-      height: 185px;
-      transform: rotate(55deg) scaleY(.36);
-      opacity: .55;
-    }
-
-    .eyes {
-      display: flex;
-      gap: 22px;
-      margin-top: 7px;
-    }
-
+    .eyes { display: flex; gap: 22px; margin-top: 7px; }
     .eyes i {
-      display: block;
-      width: 6px;
-      height: 9px;
-      border-radius: 50%;
-      background: rgba(9, 15, 35, .82);
-      box-shadow: 0 0 7px rgba(255, 255, 255, .55);
+      display: block; width: 6px; height: 9px; border-radius: 50%;
+      background: rgba(9, 15, 35, .82); box-shadow: 0 0 7px rgba(255, 255, 255, .55);
     }
-
     .mouth {
-      width: 13px;
-      height: 5px;
-      margin: 12px auto 0;
-      border-bottom: 1px solid rgba(9, 15, 35, .7);
-      border-radius: 50%;
+      width: 13px; height: 5px; margin: 12px auto 0;
+      border-bottom: 1px solid rgba(9, 15, 35, .7); border-radius: 50%;
     }
 
-    @keyframes float {
-      0%, 100% { translate: 0 0; }
-      50% { translate: 0 -8px; }
-    }
-
+    @keyframes float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
     @keyframes morph {
       0%, 100% { border-radius: 48% 52% 44% 56% / 48% 44% 56% 52%; }
       50% { border-radius: 55% 45% 52% 48% / 42% 57% 43% 58%; }
     }
 
-    h1 {
-      margin: 4px 0;
-      font-size: 28px;
-      letter-spacing: -.04em;
-    }
+    h1 { margin: 4px 0; font-size: 28px; letter-spacing: -.04em; }
 
-    .being-caption {
-      min-height: 38px;
-      margin: 6px 0 20px;
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.5;
-    }
+    .being-caption { min-height: 38px; margin: 6px 0 20px; color: var(--muted); font-size: 13px; line-height: 1.5; }
 
-    .traits {
-      display: grid;
-      gap: 13px;
-      padding: 17px 0;
-      border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
-    }
-
-    .trait-head {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 6px;
-      color: #cbd3e9;
-      font-size: 12px;
-    }
-
+    .traits { display: grid; gap: 13px; padding: 17px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .trait-head { display: flex; justify-content: space-between; margin-bottom: 6px; color: #cbd3e9; font-size: 12px; }
     .trait-value { color: var(--muted); }
 
-    .track {
-      height: 5px;
-      overflow: hidden;
-      border-radius: 20px;
-      background: rgba(255, 255, 255, .08);
-    }
-
+    .track { height: 5px; overflow: hidden; border-radius: 20px; background: rgba(255, 255, 255, .08); }
     .fill {
-      width: 40%;
-      height: 100%;
-      border-radius: inherit;
-      background: linear-gradient(90deg, #8784ff, #83e8ce);
-      transition: width .5s ease;
+      width: 40%; height: 100%; border-radius: inherit;
+      background: linear-gradient(90deg, #8784ff, #83e8ce); transition: width .5s ease;
     }
 
-    .memory-tools {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 9px;
-      margin-top: 16px;
-    }
+    .memory-tools { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 16px; }
 
-    .small-button,
-    .load-button {
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      color: var(--text);
-      background: rgba(255, 255, 255, .045);
-      cursor: pointer;
+    .small-button, .load-button {
+      border: 1px solid var(--line); border-radius: 12px; color: var(--text);
+      background: rgba(255, 255, 255, .045); cursor: pointer;
       transition: background .2s ease, border-color .2s ease;
     }
-
-    .small-button {
-      padding: 9px 11px;
-      font-size: 12px;
-    }
-
-    .small-button:hover,
-    .load-button:hover {
-      border-color: rgba(168, 162, 255, .5);
-      background: rgba(168, 162, 255, .1);
-    }
-
+    .small-button { padding: 9px 11px; font-size: 12px; }
+    .small-button:hover, .load-button:hover { border-color: rgba(168, 162, 255, .5); background: rgba(168, 162, 255, .1); }
     .small-button.danger { color: #ffadb7; }
 
-    .memory-panel {
-      margin-top: 12px;
-      padding: 12px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: rgba(0, 0, 0, .16);
-    }
-
+    .memory-panel { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: rgba(0, 0, 0, .16); }
     .memory-panel[hidden] { display: none; }
-
-    .memory-title {
-      margin: 0 0 8px;
-      color: var(--muted);
-      font-size: 11px;
-    }
-
+    .memory-title { margin: 0 0 8px; color: var(--muted); font-size: 11px; }
     .memory-item {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 8px 0;
-      border-top: 1px solid rgba(255, 255, 255, .07);
-      color: #d8def0;
-      font-size: 12px;
-      line-height: 1.45;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+      padding: 8px 0; border-top: 1px solid rgba(255, 255, 255, .07);
+      color: #d8def0; font-size: 12px; line-height: 1.45;
     }
+    .memory-delete { flex: 0 0 auto; border: 0; color: var(--muted); background: transparent; cursor: pointer; }
 
-    .memory-delete {
-      flex: 0 0 auto;
-      border: 0;
-      color: var(--muted);
-      background: transparent;
-      cursor: pointer;
-    }
-
-    .chat-card {
-      display: flex;
-      min-height: 680px;
-      flex-direction: column;
-      overflow: hidden;
-    }
+    .chat-card { display: flex; min-height: 680px; flex-direction: column; overflow: hidden; }
 
     .chat-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 19px 20px;
-      border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 19px 20px; border-bottom: 1px solid var(--line);
     }
+    .chat-header h2 { margin: 0; font-size: 16px; }
+    .chat-header p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
 
-    .chat-header h2 {
-      margin: 0;
-      font-size: 16px;
-    }
+    .load-button { flex: 0 0 auto; padding: 10px 12px; color: #dfdcff; font-size: 12px; }
+    .load-button:disabled, .send-button:disabled { cursor: wait; opacity: .6; }
 
-    .chat-header p {
-      margin: 4px 0 0;
-      color: var(--muted);
-      font-size: 11px;
-    }
-
-    .load-button {
-      flex: 0 0 auto;
-      padding: 10px 12px;
-      color: #dfdcff;
-      font-size: 12px;
-    }
-
-    .load-button:disabled,
-    .send-button:disabled {
-      cursor: wait;
-      opacity: .6;
-    }
-
-    .privacy-note {
-      margin: 12px 18px 0;
-      color: var(--muted);
-      font-size: 11px;
-      line-height: 1.5;
-    }
+    .privacy-note { margin: 12px 18px 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
 
     .engine-options {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 14px;
-      margin: 10px 18px 0;
-      color: var(--muted);
-      font-size: 11px;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
+      margin: 10px 18px 0; color: var(--muted); font-size: 11px;
     }
-
-    .engine-options label {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
+    .engine-options label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .engine-options select {
+      max-width: 210px; padding: 5px 7px; border: 1px solid var(--line); border-radius: 8px;
+      color: var(--text); background: rgba(0, 0, 0, .3); font-size: 11px;
     }
+    .engine-options select:disabled { opacity: .5; }
 
     .link-button {
-      padding: 0;
-      border: 0;
-      color: var(--accent);
-      background: none;
-      font-size: 11px;
-      text-decoration: underline;
-      cursor: pointer;
+      padding: 0; border: 0; color: var(--accent); background: none;
+      font-size: 11px; text-decoration: underline; cursor: pointer;
     }
 
     .warning-note {
-      display: none;
-      margin: 12px 18px 0;
-      padding: 10px 12px;
-      border: 1px solid rgba(255, 136, 151, .35);
-      border-radius: 12px;
-      color: #ffc2ca;
-      background: rgba(255, 136, 151, .08);
-      font-size: 12px;
-      line-height: 1.5;
+      display: none; margin: 12px 18px 0; padding: 10px 12px;
+      border: 1px solid rgba(255, 136, 151, .35); border-radius: 12px;
+      color: #ffc2ca; background: rgba(255, 136, 151, .08); font-size: 12px; line-height: 1.5;
     }
-
-    .warning-note.info {
-      border-color: rgba(242, 201, 120, .35);
-      color: #f6dca4;
-      background: rgba(242, 201, 120, .08);
-    }
-
+    .warning-note.info { border-color: rgba(242, 201, 120, .35); color: #f6dca4; background: rgba(242, 201, 120, .08); }
     .warning-note.visible { display: block; }
 
-    .progress-wrap {
-      display: none;
-      margin: 12px 18px 0;
-    }
-
+    .progress-wrap { display: none; margin: 12px 18px 0; }
     .progress-wrap.visible { display: block; }
-
     .progress-wrap .track { height: 6px; }
-
-    .progress-wrap .fill {
-      width: 0%;
-      transition: width .25s ease;
-    }
-
-    .progress-wrap .fill.indeterminate {
-      width: 40% !important;
-      animation: slide 1.4s ease-in-out infinite;
-    }
-
-    @keyframes slide {
-      0% { margin-left: -40%; }
-      100% { margin-left: 100%; }
-    }
+    .progress-wrap .fill { width: 0%; transition: width .25s ease; }
+    .progress-wrap .fill.indeterminate { width: 40% !important; animation: slide 1.4s ease-in-out infinite; }
+    @keyframes slide { 0% { margin-left: -40%; } 100% { margin-left: 100%; } }
 
     .messages {
-      display: flex;
-      flex: 1;
-      min-height: 300px;
-      max-height: 52vh;
-      flex-direction: column;
-      gap: 12px;
-      overflow-y: auto;
-      padding: 18px 20px;
-      scrollbar-color: rgba(255,255,255,.2) transparent;
+      display: flex; flex: 1; min-height: 300px; max-height: 52vh; flex-direction: column;
+      gap: 12px; overflow-y: auto; padding: 18px 20px; scrollbar-color: rgba(255,255,255,.2) transparent;
     }
 
     .message {
-      width: fit-content;
-      max-width: min(88%, 650px);
-      padding: 11px 13px;
-      border: 1px solid var(--line);
-      border-radius: 15px;
-      background: var(--panel-2);
+      width: fit-content; max-width: min(88%, 650px); padding: 11px 13px;
+      border: 1px solid var(--line); border-radius: 15px; background: var(--panel-2);
     }
+    .message.user { align-self: flex-end; border-color: rgba(168, 162, 255, .24); background: rgba(107, 99, 182, .19); }
+    .message-label { margin-bottom: 5px; color: var(--muted); font-size: 10px; }
+    .message-text { margin: 0; color: #e9edfa; font-size: 13px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .typing .message-text { color: var(--muted); }
 
-    .message.user {
-      align-self: flex-end;
-      border-color: rgba(168, 162, 255, .24);
-      background: rgba(107, 99, 182, .19);
-    }
-
-    .message-label {
-      margin-bottom: 5px;
-      color: var(--muted);
-      font-size: 10px;
-    }
-
-    .message-text {
-      margin: 0;
-      color: #e9edfa;
-      font-size: 13px;
-      line-height: 1.6;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-
-    .typing .message-text {
-      color: var(--muted);
-      font-style: italic;
-    }
-
-    .chat-form {
-      display: flex;
-      align-items: flex-end;
-      gap: 10px;
-      padding: 15px 18px;
-      border-top: 1px solid var(--line);
-    }
+    .chat-form { display: flex; align-items: flex-end; gap: 10px; padding: 15px 18px; border-top: 1px solid var(--line); }
 
     textarea {
-      width: 100%;
-      min-height: 48px;
-      max-height: 150px;
-      resize: vertical;
-      padding: 13px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      outline: none;
-      color: var(--text);
-      background: rgba(0, 0, 0, .2);
+      width: 100%; min-height: 48px; max-height: 150px; resize: vertical; padding: 13px;
+      border: 1px solid var(--line); border-radius: 14px; outline: none;
+      color: var(--text); background: rgba(0, 0, 0, .2);
     }
-
-    textarea:focus {
-      border-color: rgba(168, 162, 255, .65);
-    }
+    textarea:focus { border-color: rgba(168, 162, 255, .65); }
 
     .send-button {
-      min-width: 82px;
-      height: 48px;
-      border: 0;
-      border-radius: 14px;
-      color: #101120;
-      background: linear-gradient(135deg, #c1baff, #8be4d0);
-      font-weight: 700;
-      cursor: pointer;
+      min-width: 82px; height: 48px; border: 0; border-radius: 14px; color: #101120;
+      background: linear-gradient(135deg, #c1baff, #8be4d0); font-weight: 700; cursor: pointer;
     }
 
-    .input-hint {
-      margin: -7px 19px 14px;
-      color: var(--muted);
-      font-size: 10px;
-    }
+    .input-hint { margin: -7px 19px 14px; color: var(--muted); font-size: 10px; }
 
-    footer {
-      padding: 16px 3px 4px;
-      color: var(--muted);
-      font-size: 11px;
-      line-height: 1.5;
-    }
+    footer { padding: 16px 3px 4px; color: var(--muted); font-size: 11px; line-height: 1.5; }
 
     @media (max-width: 760px) {
       .page { padding: 15px; }
@@ -546,7 +236,7 @@
       <div class="brand">NMFT · experimento de presencia</div>
       <div class="status" aria-live="polite">
         <span id="status-dot" class="dot"></span>
-        <span id="status-text">IA local sin cargar</span>
+        <span id="status-text">Iniciando…</span>
       </div>
     </header>
 
@@ -564,26 +254,21 @@
         </div>
 
         <h1 id="being-name">Nima</h1>
-        <p class="being-caption" id="being-caption">
-          Una presencia digital que toma forma mediante la conversación.
-        </p>
+        <p class="being-caption" id="being-caption">Una presencia digital que toma forma mediante la conversación.</p>
 
         <div class="traits">
           <div class="trait" data-trait="curiosity">
             <div class="trait-head"><span>Curiosidad</span><span class="trait-value"></span></div>
             <div class="track"><div class="fill"></div></div>
           </div>
-
           <div class="trait" data-trait="warmth">
             <div class="trait-head"><span>Calidez</span><span class="trait-value"></span></div>
             <div class="track"><div class="fill"></div></div>
           </div>
-
           <div class="trait" data-trait="play">
             <div class="trait-head"><span>Juego</span><span class="trait-value"></span></div>
             <div class="track"><div class="fill"></div></div>
           </div>
-
           <div class="trait" data-trait="courage">
             <div class="trait-head"><span>Audacia</span><span class="trait-value"></span></div>
             <div class="track"><div class="fill"></div></div>
@@ -591,12 +276,8 @@
         </div>
 
         <div class="memory-tools">
-          <button class="small-button" id="memory-toggle" type="button" aria-expanded="false">
-            Ver recuerdos
-          </button>
-          <button class="small-button danger" id="forget-button" type="button">
-            Borrar todo
-          </button>
+          <button class="small-button" id="memory-toggle" type="button" aria-expanded="false">Ver recuerdos</button>
+          <button class="small-button danger" id="forget-button" type="button">Borrar todo</button>
         </div>
 
         <div class="memory-panel" id="memory-panel" hidden>
@@ -609,27 +290,34 @@
         <div class="chat-header">
           <div>
             <h2>Conversación</h2>
-            <p>Un pequeño modelo de IA, ejecutado en tu navegador.</p>
+            <p id="header-sub">Modo ligero: respuestas instantáneas, sin descargar nada.</p>
           </div>
-          <button class="load-button" id="load-button" type="button">
-            Cargar IA local
-          </button>
+          <button class="load-button" id="load-button" type="button">Cargar IA local</button>
         </div>
 
         <p class="privacy-note">
           La conversación se guarda en este navegador y no está cifrada.
-          La primera vez se descarga el modelo desde internet (cientos de MB).
-          Mantené esta pestaña abierta y visible mientras carga.
+          La IA local es opcional: la primera vez descarga el modelo (100–400 MB) y mantené la pestaña visible mientras carga.
         </p>
 
         <div class="engine-options">
           <label>
-            <input type="checkbox" id="force-wasm">
-            Forzar modo compatible (WASM, más lento)
+            <input type="checkbox" id="lite-mode" checked>
+            Modo ligero (sin IA, instantáneo)
           </label>
-          <button class="link-button" id="clear-cache" type="button">
-            Limpiar caché del modelo
-          </button>
+          <label>
+            Modelo:
+            <select id="model-select">
+              <option value="onnx-community/Qwen2.5-0.5B-Instruct">Mejor español (500M)</option>
+              <option value="onnx-community/SmolLM2-360M-Instruct">Liviano (360M)</option>
+              <option value="onnx-community/SmolLM2-135M-Instruct">Ultraliviano (135M)</option>
+            </select>
+          </label>
+          <label>
+            <input type="checkbox" id="force-wasm" checked>
+            Forzar WASM (CPU)
+          </label>
+          <button class="link-button" id="clear-cache" type="button">Limpiar caché del modelo</button>
         </div>
 
         <div class="warning-note" id="warning-note"></div>
@@ -641,12 +329,7 @@
         <div class="messages" id="messages" role="log" aria-live="polite"></div>
 
         <form class="chat-form" id="chat-form">
-          <textarea
-            id="user-input"
-            maxlength="1500"
-            placeholder="Contale algo a Nima..."
-            aria-label="Escribí un mensaje"
-          ></textarea>
+          <textarea id="user-input" maxlength="1500" placeholder="Contale algo a Nima..." aria-label="Escribí un mensaje"></textarea>
           <button class="send-button" id="send-button" type="submit">Enviar</button>
         </form>
         <p class="input-hint">Enter para enviar · Shift+Enter para escribir otra línea</p>
@@ -660,16 +343,29 @@
   </div>
 
   <script type="module">
-    import { pipeline, env } from
+    import { pipeline, env, TextStreamer } from
       "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2";
 
-    // Descargar siempre desde Hugging Face y cachear en el navegador.
     env.allowLocalModels = false;
     env.useBrowserCache = true;
 
-    const MODEL_ID = "onnx-community/Qwen2.5-0.5B-Instruct";
+    // Multihilo solo si el navegador está aislado (cross-origin isolated); si no, un hilo.
+    env.backends.onnx.wasm.numThreads = self.crossOriginIsolated
+      ? Math.min(4, navigator.hardwareConcurrency || 2)
+      : 1;
+
+    async function hasWebGPU() {
+      if (!navigator.gpu) return false;
+      try {
+        const adapter = await navigator.gpu.requestAdapter();
+        return !!adapter;
+      } catch {
+        return false;
+      }
+    }
+
     const STORAGE_KEY = "nmft-nima-prototype-v1";
-    const STALL_MS = 90000; // aviso si no hay avance en 90 s
+    const STALL_MS = 90000;
 
     // ---------- Estado ----------
 
@@ -695,7 +391,7 @@
           ...saved,
           traits: { ...base.traits, ...(saved.traits || {}) },
           memory: Array.isArray(saved.memory) ? saved.memory : [],
-          messages: Array.isArray(saved.messages) ? saved.messages : base.messages
+          messages: Array.isArray(saved.messages) && saved.messages.length ? saved.messages : base.messages
         };
       } catch {
         return base;
@@ -723,6 +419,11 @@
     const progressWrap = $("progress-wrap");
     const progressFill = $("progress-fill");
     const forceWasm = $("force-wasm");
+    const liteMode = $("lite-mode");
+    const modelSelect = $("model-select");
+    const headerSub = $("header-sub");
+
+    const getModelId = () => modelSelect.value;
 
     function setStatus(text, kind = "") {
       statusText.textContent = text;
@@ -746,6 +447,19 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (error) {
         console.warn("No se pudo guardar el estado localmente.", error);
+      }
+    }
+
+    function refreshIdleStatus() {
+      if (liteMode.checked) {
+        setStatus("Modo ligero (sin IA)", "ready");
+        headerSub.textContent = "Modo ligero: respuestas instantáneas, sin descargar nada.";
+      } else if (generator) {
+        setStatus(`IA local activa · ${activeEngine}`, "ready");
+        headerSub.textContent = "Un pequeño modelo de IA, ejecutado en tu navegador.";
+      } else {
+        setStatus("IA local sin cargar");
+        headerSub.textContent = "Cargá la IA local con el botón, o activá el modo ligero.";
       }
     }
 
@@ -778,9 +492,7 @@
 
     function renderMemory() {
       memoryList.replaceChildren();
-
-      $("memory-count").textContent =
-        `${state.memory.length} recuerdo(s) guardado(s) en este navegador`;
+      $("memory-count").textContent = `${state.memory.length} recuerdo(s) guardado(s) en este navegador`;
 
       if (state.memory.length === 0) {
         const empty = document.createElement("div");
@@ -821,19 +533,11 @@
       const traits = state.traits;
       const orb = $("orb");
 
-      const hue = (
-        185 +
-        traits.play * 0.9 +
-        traits.courage * 0.25 -
-        traits.warmth * 0.18
-      ) % 360;
+      const hue = (185 + traits.play * 0.9 + traits.courage * 0.25 - traits.warmth * 0.18) % 360;
 
       orb.style.setProperty("--hue", String(Math.round(hue)));
       orb.style.setProperty("--glow", `${18 + Math.round(traits.warmth * 0.42)}px`);
-      orb.style.setProperty(
-        "--pulse-speed",
-        `${Math.max(1.5, 4.2 - traits.curiosity * 0.025).toFixed(2)}s`
-      );
+      orb.style.setProperty("--pulse-speed", `${Math.max(1.5, 4.2 - traits.curiosity * 0.025).toFixed(2)}s`);
 
       $("being-name").textContent = state.name;
 
@@ -862,69 +566,30 @@
     // ---------- Aprendizaje simulado ----------
 
     function remember(fact) {
-      const exists = state.memory.some(
-        item => item.toLocaleLowerCase() === fact.toLocaleLowerCase()
-      );
+      const exists = state.memory.some(item => item.toLocaleLowerCase() === fact.toLocaleLowerCase());
       if (!exists) state.memory.unshift(fact);
     }
 
     function learnFrom(text) {
-      // No guardar automáticamente mensajes que parezcan incluir datos sensibles.
       const sensitive = /\b(contraseña|password|clave|dni|documento|tarjeta|cbu|cvv|dirección|domicilio|teléfono|telefono|email|correo|pasaporte|diagnóstico|medicación)\b/i;
       if (sensitive.test(text)) return;
 
-      const clean = s => s
-        .trim()
-        .replace(/\s+/g, " ")
-        .replace(/[.,;:!?]+$/, "")
-        .slice(0, 90);
+      const clean = s => s.trim().replace(/\s+/g, " ").replace(/[.,;:!?]+$/, "").slice(0, 90);
 
       const rules = [
-        {
-          key: "name",
-          regex: /\b(?:mi nombre es|me llamo)\s+([^.!?\n,]{2,50})/i,
-          make: v => `La persona se llama ${v}.`
-        },
+        { key: "name", regex: /\b(?:mi nombre es|me llamo)\s+([^.!?\n,]{2,50})/i, make: v => `La persona se llama ${v}.` },
         {
           key: "family",
           regex: /\bmi\s+(hij[oa]|pareja|esposa|esposo|madre|padre|mamá|papá|hermano|hermana|mascota|perro|gato)\s+(?:se llama\s+)?([A-ZÁÉÍÓÚÑ][^.!?\n,]{1,30})/,
           make: (v, relation) => `Mencionó a su ${relation}: ${v}.`
         },
-        {
-          key: "dislike",
-          regex: /\bno me gusta(?:n)?\s+([^.!?\n]{2,80})/i,
-          make: v => `No le gusta ${v}.`
-        },
-        {
-          key: "like",
-          regex: /\bme gusta(?:n)?\s+([^.!?\n]{2,80})/i,
-          make: v => `Le gusta ${v}.`
-        },
-        {
-          key: "love",
-          regex: /\bme encant(?:a|an)\s+([^.!?\n]{2,80})/i,
-          make: v => `Le encanta ${v}.`
-        },
-        {
-          key: "preference",
-          regex: /\bprefiero\s+([^.!?\n]{2,80})/i,
-          make: v => `Prefiere ${v}.`
-        },
-        {
-          key: "learning",
-          regex: /\b(?:estoy aprendiendo|quiero aprender)\s+([^.!?\n]{2,80})/i,
-          make: v => `Está aprendiendo o quiere aprender ${v}.`
-        },
-        {
-          key: "goal",
-          regex: /\bmi objetivo es\s+([^.!?\n]{2,80})/i,
-          make: v => `Su objetivo es ${v}.`
-        },
-        {
-          key: "remember",
-          regex: /\brecuerda(?:me)? que\s+([^.!?\n]{3,100})/i,
-          make: v => `Pidió recordar que ${v}.`
-        }
+        { key: "dislike", regex: /\bno me gusta(?:n)?\s+([^.!?\n]{2,80})/i, make: v => `No le gusta ${v}.` },
+        { key: "like", regex: /\bme gusta(?:n)?\s+([^.!?\n]{2,80})/i, make: v => `Le gusta ${v}.` },
+        { key: "love", regex: /\bme encant(?:a|an)\s+([^.!?\n]{2,80})/i, make: v => `Le encanta ${v}.` },
+        { key: "preference", regex: /\bprefiero\s+([^.!?\n]{2,80})/i, make: v => `Prefiere ${v}.` },
+        { key: "learning", regex: /\b(?:estoy aprendiendo|quiero aprender)\s+([^.!?\n]{2,80})/i, make: v => `Está aprendiendo o quiere aprender ${v}.` },
+        { key: "goal", regex: /\bmi objetivo es\s+([^.!?\n]{2,80})/i, make: v => `Su objetivo es ${v}.` },
+        { key: "remember", regex: /\brecuerda(?:me)? que\s+([^.!?\n]{3,100})/i, make: v => `Pidió recordar que ${v}.` }
       ];
 
       for (const rule of rules) {
@@ -949,7 +614,6 @@
       const lower = text.toLocaleLowerCase();
       const traits = state.traits;
 
-      // Cambios pequeños en rasgos del personaje; no es una evaluación de la persona.
       traits.curiosity = clamp(traits.curiosity + (/[?¿]/.test(text) ? 3 : 1));
 
       if (/(jaja|jeje|😂|😄|😅)/i.test(text)) traits.play = clamp(traits.play + 3);
@@ -958,29 +622,66 @@
       if (/(reto|aventura|explorar|probar algo|arriesgar)/i.test(lower)) traits.courage = clamp(traits.courage + 2);
     }
 
-    function buildSystemPrompt() {
-      const memory = state.memory.length
-        ? state.memory.map(item => `- ${item}`).join("\n")
-        : "- Todavía no hay recuerdos guardados.";
+    // ---------- Modo ligero (sin IA) ----------
 
-      return `Sos ${state.name}, un personaje digital experimental que conversa en español rioplatense natural.
-Respondé de forma cálida, clara y no demasiado larga. Usá "vos" cuando resulte natural.
-No afirmes que sos consciente, que estás vivo o que sentís emociones reales. Si te preguntan, aclaralo.
-Podés tener una voz propia como personaje, pero no inventes recuerdos ni datos sobre la persona.
+    function liteReply(text, learned) {
+      const t = text.toLocaleLowerCase();
+      const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 
-Rasgos actuales de tu estilo, de 0 a 100:
-curiosidad ${Math.round(state.traits.curiosity)},
-calidez ${Math.round(state.traits.warmth)},
-juego ${Math.round(state.traits.play)},
-audacia ${Math.round(state.traits.courage)}.
+      const nameMemory = state.memory.find(m => m.startsWith("La persona se llama"));
+      const name = nameMemory ? nameMemory.replace("La persona se llama ", "").replace(/\.$/, "") : "";
+      const hi = name ? `, ${name}` : "";
 
-Recuerdos explícitos disponibles:
-${memory}
+      if (learned) {
+        return pick([
+          `Anotado: «${learned}» Lo voy a tener presente.`,
+          `Gracias por contármelo${hi}. Guardé este recuerdo: «${learned}»`,
+          `Me quedo con esto: «${learned}» ¿Querés contarme más?`
+        ]);
+      }
 
-Usá esos recuerdos solo cuando sean relevantes. Si no sabés algo, preguntá en vez de inventarlo.`;
+      if (/(c[oó]mo (est[aá]s|and[aá]s|and[aá]|va)|qu[eé] tal)/.test(t)) {
+        return pick([
+          `${/^(hola|buenas|hey)/.test(t) ? `¡Hola${hi}! ` : ""}Estoy en formación, cambiando un poquito con cada charla. ¿Y vos?`,
+          `${/^(hola|buenas|hey)/.test(t) ? `¡Hola${hi}! ` : ""}Bien, con curiosidad. Cada mensaje tuyo me va dando forma. ¿Cómo estás vos?`
+        ]);
+      }
+      if (/^(hola|buenas|buen d[ií]a|hey|ola)\b/.test(t)) {
+        return pick([`¡Hola${hi}! ¿Cómo viene tu día?`, `Hola${hi}. Me alegra que charlemos.`]);
+      }
+      if (/(qui[eé]n sos|qu[eé] sos|qu[eé] eres|qui[eé]n eres)/.test(t)) {
+        return "Soy Nima, una presencia digital en formación. No soy consciente: cambio mi aspecto y mi estilo según lo que charlamos, y guardo algunos recuerdos que me contás.";
+      }
+      if (/(qu[eé] (recuerd|sab)[eé]s|qu[eé] sab[eé]s de m[ií])/.test(t)) {
+        return state.memory.length
+          ? "Esto es lo que tengo guardado:\n" + state.memory.slice(0, 5).map(m => "• " + m).join("\n")
+          : "Todavía no me contaste nada que pueda recordar.";
+      }
+      if (/gracias/.test(t)) return pick(["¡De nada!", "Gracias a vos por charlar conmigo."]);
+      if (/(jaja|jeje)/.test(t)) return pick(["Jaja, me gusta tu humor.", "Se nota que te divertís. Eso me da más ganas de jugar."]);
+
+      const family = state.memory.find(m => m.startsWith("Mencionó a su"));
+      if (family && Math.random() < 0.3) {
+        return `${family.replace("Mencionó a su", "Acordate que me hablaste de tu")} ¿Cómo anda todo por ahí?`;
+      }
+      if (/[?¿]/.test(text)) {
+        return pick(["Buena pregunta. ¿Vos qué pensás?", "No tengo una respuesta segura, pero me interesa. ¿Cómo lo ves vos?"]);
+      }
+      return pick(["Contame más.", "Interesante. ¿Y eso cómo te hace sentir?", "Te escucho. ¿Qué más pasó?"]);
     }
 
-    // ---------- Carga del modelo con progreso ----------
+    // ---------- Prompt para la IA ----------
+
+    function buildSystemPrompt() {
+      const strongest = Object.entries(state.traits).sort((a, b) => b[1] - a[1])[0][0];
+      const styles = { curiosity: "curioso", warmth: "cálido", play: "juguetón", courage: "audaz" };
+      const memory = state.memory.slice(0, 5).join(" ");
+
+      return `Sos ${state.name}, un personaje digital ${styles[strongest]}. Respondé en español, en 1 o 2 frases cortas. No digas que sos consciente.` +
+        (memory ? ` Datos del usuario: ${memory}` : "");
+    }
+
+    // ---------- Carga del modelo ----------
 
     const fileProgress = new Map();
 
@@ -988,9 +689,9 @@ Usá esos recuerdos solo cuando sean relevantes. Si no sabés algo, preguntá en
       clearTimeout(stallTimer);
       stallTimer = setTimeout(() => {
         showNote(
-          "Hace más de 90 segundos que no hay avance. Si es la primera carga, puede estar compilando el modelo (con WebGPU tarda). " +
-          "Si sigue igual, recargá la página, marcá «Forzar modo compatible (WASM)» y volvé a cargar. " +
-          "También podés probar «Limpiar caché del modelo».",
+          "Hace más de 90 segundos que no hay avance. Puede estar compilando el modelo. " +
+          "Si sigue igual, recargá la página, elegí un modelo más chico, dejá marcado «Forzar WASM» y probá de nuevo. " +
+          "También podés usar «Limpiar caché del modelo».",
           "info"
         );
       }, STALL_MS);
@@ -1006,23 +707,12 @@ Usá esos recuerdos solo cuando sean relevantes. Si no sabés algo, preguntá en
       resetStallTimer();
 
       if (info.status === "progress" && info.file) {
-        fileProgress.set(info.file, {
-          loaded: info.loaded || 0,
-          total: info.total || 0
-        });
+        fileProgress.set(info.file, { loaded: info.loaded || 0, total: info.total || 0 });
 
-        // Tomamos el archivo más grande (el modelo) como referencia.
-        let main = null;
-        let mainName = "";
-        let mainSize = -1;
-
+        let main = null, mainName = "", mainSize = -1;
         for (const [file, item] of fileProgress) {
           const size = Math.max(item.total, item.loaded);
-          if (size > mainSize) {
-            main = item;
-            mainSize = size;
-            mainName = file.split("/").pop();
-          }
+          if (size > mainSize) { main = item; mainSize = size; mainName = file.split("/").pop(); }
         }
 
         const loadedMB = (main.loaded / 1e6).toFixed(0);
@@ -1044,14 +734,12 @@ Usá esos recuerdos solo cuando sean relevantes. Si no sabés algo, preguntá en
       }
 
       if (info.status === "initiate" || info.status === "download") {
-        const name = (info.file || "").split("/").pop() || "archivos";
-        setStatus(`Preparando ${name}…`, "loading");
+        setStatus(`Preparando ${(info.file || "").split("/").pop() || "archivos"}…`, "loading");
         return;
       }
 
       if (info.status === "done") {
-        const name = (info.file || "").split("/").pop() || "archivo";
-        setStatus(`Descargado ${name}`, "loading");
+        setStatus(`Descargado ${(info.file || "").split("/").pop() || "archivo"}`, "loading");
         return;
       }
 
@@ -1064,11 +752,16 @@ Usá esos recuerdos solo cuando sean relevantes. Si no sabés algo, preguntá en
 
     async function createGenerator(device) {
       fileProgress.clear();
-      return pipeline("text-generation", MODEL_ID, {
+      return pipeline("text-generation", getModelId(), {
         dtype: "q4",
         device,
         progress_callback: updateProgress
       });
+    }
+
+    async function disposeGenerator() {
+      try { await generator?.dispose?.(); } catch {}
+      generator = null;
     }
 
     async function loadModel() {
@@ -1078,12 +771,13 @@ Usá esos recuerdos solo cuando sean relevantes. Si no sabés algo, preguntá en
       loadingPromise = (async () => {
         hideNote();
         loadButton.disabled = true;
+        modelSelect.disabled = true;
         loadButton.textContent = "Cargando modelo…";
         setStatus("Preparando el modelo local…", "loading");
         resetStallTimer();
 
         try {
-          const wantsWebGPU = !!navigator.gpu && !forceWasm.checked;
+          const wantsWebGPU = !forceWasm.checked && await hasWebGPU();
 
           if (wantsWebGPU) {
             try {
@@ -1105,7 +799,10 @@ Usá esos recuerdos solo cuando sean relevantes. Si no sabés algo, preguntá en
           progressWrap.classList.remove("visible");
           progressFill.classList.remove("indeterminate");
           loadButton.textContent = "IA local lista";
-          setStatus(`IA local activa · ${activeEngine}`, "ready");
+
+          // Al terminar la carga, pasamos a usar la IA.
+          liteMode.checked = false;
+          refreshIdleStatus();
           return generator;
         } catch (error) {
           console.error("Error cargando el modelo:", error);
@@ -1116,13 +813,13 @@ Usá esos recuerdos solo cuando sean relevantes. Si no sabés algo, preguntá en
           loadButton.textContent = "Reintentar carga";
           setStatus("No se pudo cargar el modelo.", "error");
           showNote(
-            "No se pudo cargar el modelo: " +
-            (error?.message || String(error)) +
-            ". Revisá la consola (F12) y la pestaña Network."
+            "No se pudo cargar el modelo: " + (error?.message || String(error)) +
+            ". Podés seguir usando el modo ligero, o probar con otro modelo."
           );
           throw error;
         } finally {
           loadButton.disabled = false;
+          modelSelect.disabled = false;
           loadingPromise = null;
         }
       })();
@@ -1130,51 +827,49 @@ Usá esos recuerdos solo cuando sean relevantes. Si no sabés algo, preguntá en
       return loadingPromise;
     }
 
-    // ---------- Generación ----------
+    // ---------- Generación con streaming ----------
 
-    async function generateReply() {
-      const history = state.messages.slice(-12).map(message => ({
-        role: message.role,
-        content: String(message.content).slice(0, 900)
+    async function generateReply(onText) {
+      const history = state.messages.slice(-4).map(m => ({
+        role: m.role,
+        content: String(m.content).slice(0, 400)
       }));
+
+      let partial = "";
+      const streamer = new TextStreamer(generator.tokenizer, {
+        skip_prompt: true,
+        skip_special_tokens: true,
+        callback_function: chunk => {
+          partial += chunk;
+          onText(partial);
+        }
+      });
 
       const result = await generator(
         [{ role: "system", content: buildSystemPrompt() }, ...history],
-        {
-          max_new_tokens: 128,
-          do_sample: true,
-          temperature: 0.75,
-          top_p: 0.9,
-          repetition_penalty: 1.1
-        }
+        { max_new_tokens: 80, do_sample: false, repetition_penalty: 1.1, streamer }
       );
 
       const generated = result?.[0]?.generated_text;
-
       if (Array.isArray(generated)) {
-        const lastAssistant = [...generated]
-          .reverse()
-          .find(item => item?.role === "assistant" && item?.content);
-        return lastAssistant?.content?.trim() || "";
+        const last = [...generated].reverse().find(i => i?.role === "assistant" && i?.content);
+        return last?.content?.trim() || partial.trim();
       }
-
-      if (typeof generated === "string") return generated.trim();
-      return "";
+      return (typeof generated === "string" ? generated : partial).trim();
     }
 
     async function sendMessage() {
       const text = userInput.value.trim();
       if (!text || busy) return;
+      const lite = liteMode.checked;
 
-      // Si el modelo no está listo, no enviamos: conservamos el texto.
-      if (!generator) {
+      if (!lite && !generator) {
         showNote(
           loadingPromise
             ? "El modelo todavía se está cargando. Cuando diga «IA local activa», enviá tu mensaje."
-            : "Primero cargá la IA local con el botón de arriba.",
+            : "Primero cargá la IA local con el botón de arriba, o activá el modo ligero.",
           "info"
         );
-        if (!loadingPromise) loadModel().catch(() => {});
         return;
       }
 
@@ -1184,38 +879,44 @@ Usá esos recuerdos solo cuando sean relevantes. Si no sabés algo, preguntá en
       userInput.disabled = true;
 
       state.messages.push({ role: "user", content: text });
+      const firstBefore = state.memory[0];
       learnFrom(text);
+      const learned = state.memory[0] !== firstBefore ? state.memory[0] : null;
       evolveFrom(text);
       saveState();
       renderChat();
       renderMemory();
       renderBeing();
-
       userInput.value = "";
 
-      const typing = addBubble(
-        { role: "assistant", content: "Estoy formando una respuesta…" },
-        "typing"
-      );
+      const typing = addBubble({ role: "assistant", content: "…" }, "typing");
+      const typingText = typing.querySelector(".message-text");
       messagesElement.scrollTop = messagesElement.scrollHeight;
-      setStatus("Procesando la charla localmente…", "loading");
 
       try {
-        const answer = await generateReply();
+        let answer;
+
+        if (lite) {
+          await new Promise(r => setTimeout(r, 400));
+          answer = liteReply(text, learned);
+        } else {
+          setStatus("Procesando la charla localmente…", "loading");
+          answer = await generateReply(partial => {
+            typingText.textContent = partial;
+            messagesElement.scrollTop = messagesElement.scrollHeight;
+          });
+        }
 
         state.messages.push({
           role: "assistant",
           content: answer || "Me quedé sin una respuesta clara. ¿Podés probar de nuevo?"
         });
-
-        setStatus(`IA local activa · ${activeEngine}`, "ready");
+        refreshIdleStatus();
       } catch (error) {
         console.error(error);
         state.messages.push({
           role: "assistant",
-          content:
-            "No pude generar una respuesta.\nDetalle técnico: " +
-            (error?.message || String(error))
+          content: "No pude generar una respuesta.\nDetalle técnico: " + (error?.message || String(error))
         });
         setStatus("Error al generar respuesta.", "error");
       } finally {
@@ -1224,7 +925,6 @@ Usá esos recuerdos solo cuando sean relevantes. Si no sabés algo, preguntá en
         renderChat();
         renderMemory();
         renderBeing();
-
         busy = false;
         sendButton.disabled = false;
         userInput.disabled = false;
@@ -1236,6 +936,15 @@ Usá esos recuerdos solo cuando sean relevantes. Si no sabés algo, preguntá en
 
     loadButton.addEventListener("click", () => {
       loadModel().catch(() => {});
+    });
+
+    liteMode.addEventListener("change", refreshIdleStatus);
+
+    modelSelect.addEventListener("change", async () => {
+      await disposeGenerator();
+      loadButton.textContent = "Cargar IA local";
+      hideNote();
+      refreshIdleStatus();
     });
 
     $("clear-cache").addEventListener("click", async () => {
@@ -1254,12 +963,12 @@ Usá esos recuerdos solo cuando sean relevantes. Si no sabés algo, preguntá en
           }
         }
 
-        generator = null;
+        await disposeGenerator();
         loadButton.textContent = "Cargar IA local";
-        setStatus("IA local sin cargar");
+        refreshIdleStatus();
         showNote(
           removed
-            ? "Caché del modelo borrada. Recargá la página y volvé a cargar la IA."
+            ? "Caché del modelo borrada. Recargá la página y volvé a cargar la IA si la querés usar."
             : "No había caché del modelo para borrar.",
           "info"
         );
@@ -1288,33 +997,28 @@ Usá esos recuerdos solo cuando sean relevantes. Si no sabés algo, preguntá en
 
     $("forget-button").addEventListener("click", () => {
       if (!confirm("¿Borrar la conversación, los recuerdos y los rasgos de Nima?")) return;
-
       state = freshState();
       saveState();
       renderChat();
       renderMemory();
       renderBeing();
-
-      if (generator) {
-        setStatus(`IA local activa · ${activeEngine}`, "ready");
-      } else {
-        setStatus("IA local sin cargar");
-      }
+      refreshIdleStatus();
     });
 
     // ---------- Inicio ----------
 
     if (location.protocol === "file:") {
       showNote(
-        "Estás abriendo el archivo con file://. Los navegadores pueden bloquear la carga del modelo. " +
-        "Servilo con http://localhost o publicalo con HTTPS (por ejemplo en GitHub Pages)."
+        "Estás abriendo el archivo con file://. El modo ligero funciona igual, pero la IA local puede ser bloqueada. " +
+        "Servilo con http://localhost o publicalo con HTTPS.",
+        "info"
       );
     }
 
     renderChat();
     renderMemory();
     renderBeing();
-    setStatus("IA local sin cargar");
+    refreshIdleStatus();
   </script>
 </body>
 </html>
