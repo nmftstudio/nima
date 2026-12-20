@@ -359,6 +359,33 @@
       line-height: 1.5;
     }
 
+    .engine-options {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      margin: 10px 18px 0;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .engine-options label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .link-button {
+      padding: 0;
+      border: 0;
+      color: var(--accent);
+      background: none;
+      font-size: 11px;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
     .warning-note {
       display: none;
       margin: 12px 18px 0;
@@ -369,6 +396,12 @@
       background: rgba(255, 136, 151, .08);
       font-size: 12px;
       line-height: 1.5;
+    }
+
+    .warning-note.info {
+      border-color: rgba(242, 201, 120, .35);
+      color: #f6dca4;
+      background: rgba(242, 201, 120, .08);
     }
 
     .warning-note.visible { display: block; }
@@ -385,6 +418,16 @@
     .progress-wrap .fill {
       width: 0%;
       transition: width .25s ease;
+    }
+
+    .progress-wrap .fill.indeterminate {
+      width: 40% !important;
+      animation: slide 1.4s ease-in-out infinite;
+    }
+
+    @keyframes slide {
+      0% { margin-left: -40%; }
+      100% { margin-left: 100%; }
     }
 
     .messages {
@@ -576,7 +619,18 @@
         <p class="privacy-note">
           La conversación se guarda en este navegador y no está cifrada.
           La primera vez se descarga el modelo desde internet (cientos de MB).
+          Mantené esta pestaña abierta y visible mientras carga.
         </p>
+
+        <div class="engine-options">
+          <label>
+            <input type="checkbox" id="force-wasm">
+            Forzar modo compatible (WASM, más lento)
+          </label>
+          <button class="link-button" id="clear-cache" type="button">
+            Limpiar caché del modelo
+          </button>
+        </div>
 
         <div class="warning-note" id="warning-note"></div>
 
@@ -609,22 +663,20 @@
     import { pipeline, env } from
       "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2";
 
-    // Siempre descargar desde Hugging Face (no buscar modelos locales en el servidor).
+    // Descargar siempre desde Hugging Face y cachear en el navegador.
     env.allowLocalModels = false;
     env.useBrowserCache = true;
 
     const MODEL_ID = "onnx-community/Qwen2.5-0.5B-Instruct";
     const STORAGE_KEY = "nmft-nima-prototype-v1";
+    const STALL_MS = 90000; // aviso si no hay avance en 90 s
+
+    // ---------- Estado ----------
 
     function freshState() {
       return {
         name: "Nima",
-        traits: {
-          curiosity: 42,
-          warmth: 56,
-          play: 35,
-          courage: 40
-        },
+        traits: { curiosity: 42, warmth: 56, play: 35, courage: 40 },
         memory: [],
         messages: [{
           role: "assistant",
@@ -635,11 +687,9 @@
 
     function readState() {
       const base = freshState();
-
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
         if (!saved) return base;
-
         return {
           ...base,
           ...saved,
@@ -657,45 +707,49 @@
     let loadingPromise = null;
     let activeEngine = "";
     let busy = false;
+    let stallTimer = null;
 
-    const statusDot = document.getElementById("status-dot");
-    const statusText = document.getElementById("status-text");
-    const loadButton = document.getElementById("load-button");
-    const sendButton = document.getElementById("send-button");
-    const chatForm = document.getElementById("chat-form");
-    const userInput = document.getElementById("user-input");
-    const messagesElement = document.getElementById("messages");
-    const memoryPanel = document.getElementById("memory-panel");
-    const memoryList = document.getElementById("memory-list");
-    const warningNote = document.getElementById("warning-note");
-    const progressWrap = document.getElementById("progress-wrap");
-    const progressFill = document.getElementById("progress-fill");
+    const $ = id => document.getElementById(id);
+    const statusDot = $("status-dot");
+    const statusText = $("status-text");
+    const loadButton = $("load-button");
+    const sendButton = $("send-button");
+    const chatForm = $("chat-form");
+    const userInput = $("user-input");
+    const messagesElement = $("messages");
+    const memoryPanel = $("memory-panel");
+    const memoryList = $("memory-list");
+    const warningNote = $("warning-note");
+    const progressWrap = $("progress-wrap");
+    const progressFill = $("progress-fill");
+    const forceWasm = $("force-wasm");
 
     function setStatus(text, kind = "") {
       statusText.textContent = text;
       statusDot.className = "dot" + (kind ? " " + kind : "");
     }
 
-    function showWarning(text) {
+    function showNote(text, kind = "error") {
       warningNote.textContent = text;
-      warningNote.classList.add("visible");
+      warningNote.className = "warning-note visible" + (kind === "info" ? " info" : "");
     }
 
-    function hideWarning() {
+    function hideNote() {
       warningNote.textContent = "";
-      warningNote.classList.remove("visible");
+      warningNote.className = "warning-note";
     }
 
     function saveState() {
       state.messages = state.messages.slice(-40);
       state.memory = state.memory.slice(0, 20);
-
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (error) {
         console.warn("No se pudo guardar el estado localmente.", error);
       }
     }
+
+    // ---------- Render ----------
 
     function addBubble(message, extraClass = "") {
       const article = document.createElement("article");
@@ -725,7 +779,7 @@
     function renderMemory() {
       memoryList.replaceChildren();
 
-      document.getElementById("memory-count").textContent =
+      $("memory-count").textContent =
         `${state.memory.length} recuerdo(s) guardado(s) en este navegador`;
 
       if (state.memory.length === 0) {
@@ -765,7 +819,7 @@
 
     function renderBeing() {
       const traits = state.traits;
-      const orb = document.getElementById("orb");
+      const orb = $("orb");
 
       const hue = (
         185 +
@@ -781,9 +835,9 @@
         `${Math.max(1.5, 4.2 - traits.curiosity * 0.025).toFixed(2)}s`
       );
 
-      document.getElementById("being-name").textContent = state.name;
+      $("being-name").textContent = state.name;
 
-      document.querySelectorAll("[data-trait]").forEach((element) => {
+      document.querySelectorAll("[data-trait]").forEach(element => {
         const key = element.dataset.trait;
         const value = Math.round(traits[key] || 0);
         element.querySelector(".fill").style.width = `${value}%`;
@@ -797,74 +851,79 @@
         courage: "Su forma se inclina hacia las ideas nuevas y los desafíos."
       };
 
-      const strongest = Object.entries(traits)
-        .sort((a, b) => b[1] - a[1])[0][0];
+      const strongest = Object.entries(traits).sort((a, b) => b[1] - a[1])[0][0];
 
-      document.getElementById("being-caption").textContent =
-        (traits[strongest] >= 55)
+      $("being-caption").textContent =
+        traits[strongest] >= 55
           ? captions[strongest]
           : "Una presencia digital que toma forma mediante la conversación.";
     }
 
+    // ---------- Aprendizaje simulado ----------
+
     function remember(fact) {
       const exists = state.memory.some(
-        (item) => item.toLocaleLowerCase() === fact.toLocaleLowerCase()
+        item => item.toLocaleLowerCase() === fact.toLocaleLowerCase()
       );
-
       if (!exists) state.memory.unshift(fact);
     }
 
     function learnFrom(text) {
-      // Evita guardar automáticamente mensajes que parezcan incluir datos sensibles.
+      // No guardar automáticamente mensajes que parezcan incluir datos sensibles.
       const sensitive = /\b(contraseña|password|clave|dni|documento|tarjeta|cbu|cvv|dirección|domicilio|teléfono|telefono|email|correo|pasaporte|diagnóstico|medicación)\b/i;
-
       if (sensitive.test(text)) return;
+
+      const clean = s => s
+        .trim()
+        .replace(/\s+/g, " ")
+        .replace(/[.,;:!?]+$/, "")
+        .slice(0, 90);
 
       const rules = [
         {
           key: "name",
           regex: /\b(?:mi nombre es|me llamo)\s+([^.!?\n,]{2,50})/i,
-          make: value => `La persona se llama ${value}.`
+          make: v => `La persona se llama ${v}.`
         },
         {
           key: "family",
           regex: /\bmi\s+(hij[oa]|pareja|esposa|esposo|madre|padre|mamá|papá|hermano|hermana|mascota|perro|gato)\s+(?:se llama\s+)?([A-ZÁÉÍÓÚÑ][^.!?\n,]{1,30})/,
-          make: (value, extra) => `Mencionó a su ${extra}: ${value}.`
+          make: (v, relation) => `Mencionó a su ${relation}: ${v}.`
         },
         {
           key: "dislike",
           regex: /\bno me gusta(?:n)?\s+([^.!?\n]{2,80})/i,
-          make: value => `No le gusta ${value}.`
+          make: v => `No le gusta ${v}.`
         },
         {
           key: "like",
           regex: /\bme gusta(?:n)?\s+([^.!?\n]{2,80})/i,
-          make: value => `Le gusta ${value}.`
+          make: v => `Le gusta ${v}.`
         },
         {
           key: "love",
           regex: /\bme encant(?:a|an)\s+([^.!?\n]{2,80})/i,
-          make: value => `Le encanta ${value}.`
+          make: v => `Le encanta ${v}.`
         },
         {
           key: "preference",
           regex: /\bprefiero\s+([^.!?\n]{2,80})/i,
-          make: value => `Prefiere ${value}.`
+          make: v => `Prefiere ${v}.`
         },
         {
           key: "learning",
           regex: /\b(?:estoy aprendiendo|quiero aprender)\s+([^.!?\n]{2,80})/i,
-          make: value => `Está aprendiendo o quiere aprender ${value}.`
+          make: v => `Está aprendiendo o quiere aprender ${v}.`
         },
         {
           key: "goal",
           regex: /\bmi objetivo es\s+([^.!?\n]{2,80})/i,
-          make: value => `Su objetivo es ${value}.`
+          make: v => `Su objetivo es ${v}.`
         },
         {
           key: "remember",
           regex: /\brecuerda(?:me)? que\s+([^.!?\n]{3,100})/i,
-          make: value => `Pidió recordar que ${value}.`
+          make: v => `Pidió recordar que ${v}.`
         }
       ];
 
@@ -874,15 +933,9 @@
         const match = text.match(rule.regex);
         if (!match || !match[1]) continue;
 
-        const clean = s => s
-          .trim()
-          .replace(/\s+/g, " ")
-          .replace(/[.,;:!?]+$/, "")
-          .slice(0, 90);
-
         if (rule.key === "family") {
           const relation = clean(match[1]).toLocaleLowerCase();
-          const personName = clean(match[2]);
+          const personName = clean(match[2] || "");
           if (personName.length >= 2) remember(rule.make(personName, relation));
           continue;
         }
@@ -896,24 +949,13 @@
       const lower = text.toLocaleLowerCase();
       const traits = state.traits;
 
-      // Son cambios pequeños en rasgos del personaje, no una evaluación de la persona.
+      // Cambios pequeños en rasgos del personaje; no es una evaluación de la persona.
       traits.curiosity = clamp(traits.curiosity + (/[?¿]/.test(text) ? 3 : 1));
 
-      if (/(jaja|jeje|😂|😄|😅)/i.test(text)) {
-        traits.play = clamp(traits.play + 3);
-      }
-
-      if (/(gracias|por favor|me alegra)/i.test(lower)) {
-        traits.warmth = clamp(traits.warmth + 2);
-      }
-
-      if (/(crear|creativ|imaginar|arte|música|musica|dibujar|jugar)/i.test(lower)) {
-        traits.play = clamp(traits.play + 2);
-      }
-
-      if (/(reto|aventura|explorar|probar algo|arriesgar)/i.test(lower)) {
-        traits.courage = clamp(traits.courage + 2);
-      }
+      if (/(jaja|jeje|😂|😄|😅)/i.test(text)) traits.play = clamp(traits.play + 3);
+      if (/(gracias|por favor|me alegra)/i.test(lower)) traits.warmth = clamp(traits.warmth + 2);
+      if (/(crear|creativ|imaginar|arte|música|musica|dibujar|jugar)/i.test(lower)) traits.play = clamp(traits.play + 2);
+      if (/(reto|aventura|explorar|probar algo|arriesgar)/i.test(lower)) traits.courage = clamp(traits.courage + 2);
     }
 
     function buildSystemPrompt() {
@@ -942,27 +984,62 @@ Usá esos recuerdos solo cuando sean relevantes. Si no sabés algo, preguntá en
 
     const fileProgress = new Map();
 
+    function resetStallTimer() {
+      clearTimeout(stallTimer);
+      stallTimer = setTimeout(() => {
+        showNote(
+          "Hace más de 90 segundos que no hay avance. Si es la primera carga, puede estar compilando el modelo (con WebGPU tarda). " +
+          "Si sigue igual, recargá la página, marcá «Forzar modo compatible (WASM)» y volvé a cargar. " +
+          "También podés probar «Limpiar caché del modelo».",
+          "info"
+        );
+      }, STALL_MS);
+    }
+
+    function stopStallTimer() {
+      clearTimeout(stallTimer);
+      stallTimer = null;
+    }
+
     function updateProgress(info) {
       if (!info) return;
+      resetStallTimer();
 
-      if (info.status === "progress" && info.file && info.total > 0) {
-        fileProgress.set(info.file, { loaded: info.loaded, total: info.total });
+      if (info.status === "progress" && info.file) {
+        fileProgress.set(info.file, {
+          loaded: info.loaded || 0,
+          total: info.total || 0
+        });
 
-        let loaded = 0;
-        let total = 0;
-        for (const item of fileProgress.values()) {
-          loaded += item.loaded;
-          total += item.total;
+        // Tomamos el archivo más grande (el modelo) como referencia.
+        let main = null;
+        let mainName = "";
+        let mainSize = -1;
+
+        for (const [file, item] of fileProgress) {
+          const size = Math.max(item.total, item.loaded);
+          if (size > mainSize) {
+            main = item;
+            mainSize = size;
+            mainName = file.split("/").pop();
+          }
         }
 
-        const percent = total > 0 ? Math.min(100, Math.round((loaded / total) * 100)) : 0;
-        const loadedMB = (loaded / 1e6).toFixed(0);
-        const totalMB = (total / 1e6).toFixed(0);
-
+        const loadedMB = (main.loaded / 1e6).toFixed(0);
         progressWrap.classList.add("visible");
-        progressFill.style.width = `${percent}%`;
-        loadButton.textContent = `Descargando ${percent}%`;
-        setStatus(`Descargando modelo… ${percent}% (${loadedMB} de ${totalMB} MB)`, "loading");
+
+        if (main.total > 0 && main.loaded <= main.total) {
+          const percent = Math.round((main.loaded / main.total) * 100);
+          const totalMB = (main.total / 1e6).toFixed(0);
+          progressFill.classList.remove("indeterminate");
+          progressFill.style.width = `${percent}%`;
+          loadButton.textContent = `Descargando ${percent}%`;
+          setStatus(`Descargando ${mainName}… ${percent}% (${loadedMB} de ${totalMB} MB)`, "loading");
+        } else {
+          progressFill.classList.add("indeterminate");
+          loadButton.textContent = `Descargando ${loadedMB} MB`;
+          setStatus(`Descargando ${mainName}… ${loadedMB} MB`, "loading");
+        }
         return;
       }
 
@@ -972,22 +1049,26 @@ Usá esos recuerdos solo cuando sean relevantes. Si no sabés algo, preguntá en
         return;
       }
 
+      if (info.status === "done") {
+        const name = (info.file || "").split("/").pop() || "archivo";
+        setStatus(`Descargado ${name}`, "loading");
+        return;
+      }
+
       if (info.status === "ready") {
-        setStatus("Iniciando el modelo…", "loading");
+        progressFill.classList.add("indeterminate");
+        loadButton.textContent = "Iniciando…";
+        setStatus("Iniciando el modelo (la primera vez puede tardar)…", "loading");
       }
     }
 
     async function createGenerator(device) {
       fileProgress.clear();
-
-      const options = {
+      return pipeline("text-generation", MODEL_ID, {
         dtype: "q4",
+        device,
         progress_callback: updateProgress
-      };
-
-      if (device) options.device = device;
-
-      return pipeline("text-generation", MODEL_ID, options);
+      });
     }
 
     async function loadModel() {
@@ -995,13 +1076,16 @@ Usá esos recuerdos solo cuando sean relevantes. Si no sabés algo, preguntá en
       if (loadingPromise) return loadingPromise;
 
       loadingPromise = (async () => {
-        hideWarning();
+        hideNote();
         loadButton.disabled = true;
         loadButton.textContent = "Cargando modelo…";
         setStatus("Preparando el modelo local…", "loading");
+        resetStallTimer();
 
         try {
-          if (navigator.gpu) {
+          const wantsWebGPU = !!navigator.gpu && !forceWasm.checked;
+
+          if (wantsWebGPU) {
             try {
               generator = await createGenerator("webgpu");
               activeEngine = "WebGPU";
@@ -1016,17 +1100,22 @@ Usá esos recuerdos solo cuando sean relevantes. Si no sabés algo, preguntá en
             activeEngine = "WASM/CPU";
           }
 
+          stopStallTimer();
+          hideNote();
           progressWrap.classList.remove("visible");
+          progressFill.classList.remove("indeterminate");
           loadButton.textContent = "IA local lista";
           setStatus(`IA local activa · ${activeEngine}`, "ready");
           return generator;
         } catch (error) {
           console.error("Error cargando el modelo:", error);
+          stopStallTimer();
           generator = null;
           progressWrap.classList.remove("visible");
+          progressFill.classList.remove("indeterminate");
           loadButton.textContent = "Reintentar carga";
           setStatus("No se pudo cargar el modelo.", "error");
-          showWarning(
+          showNote(
             "No se pudo cargar el modelo: " +
             (error?.message || String(error)) +
             ". Revisá la consola (F12) y la pestaña Network."
@@ -1040,6 +1129,8 @@ Usá esos recuerdos solo cuando sean relevantes. Si no sabés algo, preguntá en
 
       return loadingPromise;
     }
+
+    // ---------- Generación ----------
 
     async function generateReply() {
       const history = state.messages.slice(-12).map(message => ({
@@ -1064,7 +1155,6 @@ Usá esos recuerdos solo cuando sean relevantes. Si no sabés algo, preguntá en
         const lastAssistant = [...generated]
           .reverse()
           .find(item => item?.role === "assistant" && item?.content);
-
         return lastAssistant?.content?.trim() || "";
       }
 
@@ -1076,6 +1166,19 @@ Usá esos recuerdos solo cuando sean relevantes. Si no sabés algo, preguntá en
       const text = userInput.value.trim();
       if (!text || busy) return;
 
+      // Si el modelo no está listo, no enviamos: conservamos el texto.
+      if (!generator) {
+        showNote(
+          loadingPromise
+            ? "El modelo todavía se está cargando. Cuando diga «IA local activa», enviá tu mensaje."
+            : "Primero cargá la IA local con el botón de arriba.",
+          "info"
+        );
+        if (!loadingPromise) loadModel().catch(() => {});
+        return;
+      }
+
+      hideNote();
       busy = true;
       sendButton.disabled = true;
       userInput.disabled = true;
@@ -1091,20 +1194,13 @@ Usá esos recuerdos solo cuando sean relevantes. Si no sabés algo, preguntá en
       userInput.value = "";
 
       const typing = addBubble(
-        {
-          role: "assistant",
-          content: generator
-            ? "Estoy formando una respuesta…"
-            : "Cargando el modelo (la primera vez puede tardar)…"
-        },
+        { role: "assistant", content: "Estoy formando una respuesta…" },
         "typing"
       );
       messagesElement.scrollTop = messagesElement.scrollHeight;
+      setStatus("Procesando la charla localmente…", "loading");
 
       try {
-        await loadModel();
-        setStatus("Procesando la charla localmente…", "loading");
-
         const answer = await generateReply();
 
         state.messages.push({
@@ -1142,6 +1238,36 @@ Usá esos recuerdos solo cuando sean relevantes. Si no sabés algo, preguntá en
       loadModel().catch(() => {});
     });
 
+    $("clear-cache").addEventListener("click", async () => {
+      if (loadingPromise) {
+        showNote("Esperá a que termine la carga actual o recargá la página antes de limpiar la caché.", "info");
+        return;
+      }
+
+      try {
+        const names = await caches.keys();
+        let removed = 0;
+        for (const name of names) {
+          if (name.includes("transformers")) {
+            await caches.delete(name);
+            removed++;
+          }
+        }
+
+        generator = null;
+        loadButton.textContent = "Cargar IA local";
+        setStatus("IA local sin cargar");
+        showNote(
+          removed
+            ? "Caché del modelo borrada. Recargá la página y volvé a cargar la IA."
+            : "No había caché del modelo para borrar.",
+          "info"
+        );
+      } catch (error) {
+        showNote("No se pudo limpiar la caché: " + (error?.message || error));
+      }
+    });
+
     chatForm.addEventListener("submit", event => {
       event.preventDefault();
       sendMessage();
@@ -1154,13 +1280,13 @@ Usá esos recuerdos solo cuando sean relevantes. Si no sabés algo, preguntá en
       }
     });
 
-    document.getElementById("memory-toggle").addEventListener("click", event => {
+    $("memory-toggle").addEventListener("click", event => {
       const opening = memoryPanel.hidden;
       memoryPanel.hidden = !opening;
       event.currentTarget.setAttribute("aria-expanded", String(opening));
     });
 
-    document.getElementById("forget-button").addEventListener("click", () => {
+    $("forget-button").addEventListener("click", () => {
       if (!confirm("¿Borrar la conversación, los recuerdos y los rasgos de Nima?")) return;
 
       state = freshState();
@@ -1179,7 +1305,7 @@ Usá esos recuerdos solo cuando sean relevantes. Si no sabés algo, preguntá en
     // ---------- Inicio ----------
 
     if (location.protocol === "file:") {
-      showWarning(
+      showNote(
         "Estás abriendo el archivo con file://. Los navegadores pueden bloquear la carga del modelo. " +
         "Servilo con http://localhost o publicalo con HTTPS (por ejemplo en GitHub Pages)."
       );
