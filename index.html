@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>NIMA·08 — Entidad Cósmica & Ecosistema Acústico</title>
+  <title>NIMA·08 — Entidad Cósmica & Reservorio Hebbiano</title>
   <style>
     :root {
       --bg: #03060a;
@@ -115,9 +115,8 @@
       display: block;
     }
 
-    #phosphor-canvas { opacity: 0.85; }
+    #phosphor-canvas { opacity: 0.82; }
     #screen-canvas { z-index: 2; }
-    #fracture-canvas { z-index: 3; pointer-events: none; }
 
     /* LENTE DE CRISTAL & SCANLINES */
     .crt-glass {
@@ -289,7 +288,6 @@
       <div class="crt-bezel">
         <canvas id="phosphor-canvas"></canvas>
         <canvas id="screen-canvas"></canvas>
-        <canvas id="fracture-canvas"></canvas>
         <div class="crt-glass"></div>
         <div class="crt-reflection"></div>
       </div>
@@ -299,7 +297,7 @@
 
   <!-- TELEMETRÍA Y CONTROLES -->
   <footer class="hud-panel">
-    <div class="status-line" id="status-line">&gt; iniciando organismo biocirbernético...</div>
+    <div class="status-line" id="status-line">&gt; iniciando reservorio neuronal Hebbiano...</div>
 
     <div class="sensor-chips">
       <div class="chip" id="chip-opt">LUZ —</div>
@@ -315,23 +313,23 @@
         <div class="metric-bar"><div class="metric-fill" id="bar-bond"></div></div>
       </div>
       <div class="metric-box">
-        <span>RED ACTIVA</span>
+        <span>ENERGÍA RED</span>
         <div class="metric-bar"><div class="metric-fill" id="bar-net"></div></div>
       </div>
       <div class="metric-box">
-        <span>ÁNIMO</span>
+        <span>PLASTICIDAD</span>
         <div class="metric-bar"><div class="metric-fill" id="bar-mood"></div></div>
       </div>
       <div class="metric-box">
-        <span>ENTROPÍA</span>
+        <span>SUEÑO/VIGILIA</span>
         <div class="metric-bar"><div class="metric-fill" id="bar-ent"></div></div>
       </div>
     </div>
 
     <div class="controls-row">
-      <button id="btn-net" title="Visualizar Red Hebbiana">🧠 Red</button>
+      <button id="btn-net" class="active-btn" title="Alternar Visualización de Sinapsis y Pulsos">🧠 Red Activa</button>
       <button id="btn-p2p" title="Emitir Canto Acústico P2P">🐬 Canto P2P</button>
-      <button id="btn-body" title="Activar Sensores Inerciales">🧭 Cuerpo</button>
+      <button id="btn-body" title="Activar Sensores Gravitatorios">🧭 Inercia</button>
       <button id="btn-cam" title="Activar Ojo Óptico">👁️ Ojos</button>
       <button id="btn-mic" title="Activar Oído Acústico">👂 Oído</button>
       <button id="btn-vox" class="active-btn" title="Activar/Silenciar Voz">🔊 Voz</button>
@@ -340,13 +338,13 @@
     </div>
 
     <div class="footer-desc">
-      NIMA·08 — Hebbian Liquid Reservoir • Acoustic FSK P2P Modem • Formant Vocal Tract • Gravitational Somatics
+      NIMA·08 — Hebbian Liquid Reservoir • Action Potential Pulses • Oja Plasticity • Formant Vocal Tract • Zero Screen Scars
     </div>
   </footer>
 
   <script>
     /* =========================================================================
-       NIMA·08: BIOCIBERNÉTICA INTEGRAL & MOTOR DE ROSTROS VECTORIALES EMOTICON
+       NIMA·08: BIOCIBERNÉTICA RECURRENTE HEBBIANA CON PULSOS DE ACCIÓN
        ========================================================================= */
 
     // --- 1. GENOMA Y ARQUETIPO MORFOLÓGICO ---
@@ -362,11 +360,8 @@
       affinity: Math.random() > 0.5 ? 'heliófila' : 'noctámbula',
       formantScale: 0.85 + Math.random() * 0.3,
       bond: 0.25,
-      entropy: 0.05,
-      scars: [],
       synapses: null,
       birthTime: Date.now(),
-      // Rasgos estéticos del rostro
       eyeLeft: EYE_TYPES[Math.floor(Math.random() * EYE_TYPES.length)],
       eyeRight: EYE_TYPES[Math.floor(Math.random() * EYE_TYPES.length)],
       mouthType: MOUTH_TYPES[Math.floor(Math.random() * MOUTH_TYPES.length)],
@@ -380,13 +375,12 @@
         try {
           const parsed = JSON.parse(saved);
           genome = { ...genome, ...parsed };
-          // Asegurar que existan los rasgos morfológicos en partidas anteriores
           if (!genome.eyeLeft) genome.eyeLeft = 'ring';
           if (!genome.eyeRight) genome.eyeRight = 'star';
           if (!genome.mouthType) genome.mouthType = 'smile';
           if (!genome.blushType) genome.blushType = 'slashes';
           if (!genome.antennaType) genome.antennaType = 'sprout';
-        } catch (e) { console.warn('Corrupción genómica, regenerando:', e); }
+        } catch (e) { console.warn('Corrupción genómica:', e); }
       }
       applyGenomicTheme();
     }
@@ -402,44 +396,100 @@
       document.getElementById('hud-affinity').textContent = `${genome.affinity.toUpperCase()}`;
     }
 
-    // --- 2. RESERVORIO LÍQUIDO RECURRENTE (32 Nodos / 1024 Sinapsis) ---
+    // --- 2. RESERVORIO LÍQUIDO RECURRENTE HEBBIANO (32 Nodos / 1024 Sinapsis / Pulsos) ---
     const N_NODES = 32;
     const reservoir = {
       nodes: new Float32Array(N_NODES),
+      prevNodes: new Float32Array(N_NODES),
       weights: new Float32Array(N_NODES * N_NODES),
-      inputs: new Float32Array(8), // [lux, sound, gravX, gravY, jerk, tap, p2p, time]
-      leak: 0.35,
-      eta: 0.002,
+      inputs: new Float32Array(8), // [lux, sound, gravX, gravY, tap, p2p, rhythm, circadian]
+      leak: 0.32,
+      eta: 0.003, // Tasa de aprendizaje Hebbiano
+      plasticityFlux: 0,
+      pulses: [], // Partículas de potencial de acción viajando entre neuronas
+      isDreaming: false,
+      dreamTimer: 0,
 
       init() {
         if (genome.synapses && genome.synapses.length === N_NODES * N_NODES) {
           this.weights.set(genome.synapses);
         } else {
+          // Inicialización con radio espectral balanceado
           for (let i = 0; i < this.weights.length; i++) {
-            this.weights[i] = (Math.random() * 2 - 1) * 0.45;
+            if (Math.random() < 0.28) {
+              this.weights[i] = (Math.random() * 2 - 1) * 0.55;
+            } else {
+              this.weights[i] = 0;
+            }
           }
         }
       },
 
       step() {
+        this.prevNodes.set(this.nodes);
         const next = new Float32Array(N_NODES);
+        let totalWeightDelta = 0;
+
+        // Detección de estado de sueño/ensueño (poca luz y sin interacción)
+        const isIdle = this.inputs[4] === 0 && this.inputs[1] < 0.05;
+        if (isIdle && this.inputs[0] < 0.2) {
+          this.dreamTimer += 0.016;
+          if (this.dreamTimer > 5.0) this.isDreaming = true;
+        } else {
+          this.dreamTimer = 0;
+          this.isDreaming = false;
+        }
+
         for (let i = 0; i < N_NODES; i++) {
           let sum = 0;
           for (let j = 0; j < N_NODES; j++) {
-            sum += this.nodes[j] * this.weights[i * N_NODES + j];
+            sum += this.prevNodes[j] * this.weights[i * N_NODES + j];
           }
-          sum += this.inputs[i % 8] * 1.2;
-          next[i] = (1 - this.leak) * this.nodes[i] + this.leak * Math.tanh(sum);
 
-          if (Math.abs(this.nodes[i]) > 0.05) {
+          if (this.isDreaming) {
+            // Ensueño: reproducción espontánea de ondas alfa + ruido termodinámico
+            sum += Math.sin(Date.now() * 0.003 + i * 0.4) * 0.3 + (Math.random() - 0.5) * 0.2;
+          } else {
+            // Vigilia: proyección directa de los 8 canales sensoriales
+            sum += this.inputs[i % 8] * 1.35;
+          }
+
+          next[i] = (1 - this.leak) * this.prevNodes[i] + this.leak * Math.tanh(sum);
+
+          // Plasticidad continua de Oja: dW = eta * y * (x - y * W)
+          const yi = next[i];
+          if (Math.abs(yi) > 0.02) {
             for (let j = 0; j < N_NODES; j++) {
               const idx = i * N_NODES + j;
-              this.weights[idx] += this.eta * (this.nodes[i] * this.nodes[j] - this.nodes[i] * this.nodes[i] * this.weights[idx]);
-              this.weights[idx] = Math.max(-1.5, Math.min(1.5, this.weights[idx]));
+              const yj = this.prevNodes[j];
+              const dw = this.eta * (yi * yj - yi * yi * this.weights[idx]);
+              this.weights[idx] = Math.max(-1.8, Math.min(1.8, this.weights[idx] + dw));
+              totalWeightDelta += Math.abs(dw);
+
+              // Disparo de pulso visual si la sinapsis conduce energía significativa
+              if (Math.abs(yi * this.weights[idx]) > 0.25 && Math.random() < 0.03 && this.pulses.length < 40) {
+                this.pulses.push({ from: j, to: i, progress: 0, speed: 0.03 + Math.random() * 0.04 });
+              }
+            }
+          }
+
+          // Poda sináptica (*pruning*) durante el sueño
+          if (this.isDreaming && Math.random() < 0.01) {
+            for (let j = 0; j < N_NODES; j++) {
+              const idx = i * N_NODES + j;
+              if (Math.abs(this.weights[idx]) < 0.08) this.weights[idx] *= 0.92;
             }
           }
         }
+
         this.nodes.set(next);
+        this.plasticityFlux = totalWeightDelta;
+
+        // Actualizar partículas de acción
+        for (let p = this.pulses.length - 1; p >= 0; p--) {
+          this.pulses[p].progress += this.pulses[p].speed;
+          if (this.pulses[p].progress >= 1.0) this.pulses.splice(p, 1);
+        }
       },
 
       getEnergy() {
@@ -449,7 +499,7 @@
       }
     };
 
-    // --- 3. MOTOR BIOMECÁNICO DE VOZ FORMÁNTICA ---
+    // --- 3. MOTOR VOCAL FORMÁNTICO BIOMECÁNICO ---
     let audioCtx = null;
     let voiceMaster = null;
     let glottalOsc = null;
@@ -567,7 +617,7 @@
 
       document.getElementById('chip-p2p').className = 'chip active';
       document.getElementById('chip-p2p').textContent = 'P2P TX CANTO';
-      logStatus('emitiendo canto acústico FSK para hibridación...');
+      logStatus('emitiendo paquete de hibridación acústica FSK...');
 
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
@@ -598,8 +648,8 @@
       }, symbols.length * symbolDuration * 1000 + 100);
     }
 
-    // --- 5. SOMÁTICA INERCIAL Y CAÍDAS ---
-    let gravityX = 0, gravityY = 1.0, lastJerk = 0;
+    // --- 5. SOMÁTICA INERCIAL (GRAVEDAD PURA, SIN FRACTURAS) ---
+    let gravityX = 0, gravityY = 1.0;
 
     function initSensors() {
       if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
@@ -610,16 +660,8 @@
         window.addEventListener('deviceorientation', handleOrientation);
       }
 
-      if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
-        DeviceMotionEvent.requestPermission().then(res => {
-          if (res === 'granted') window.addEventListener('devicemotion', handleMotion);
-        }).catch(console.warn);
-      } else {
-        window.addEventListener('devicemotion', handleMotion);
-      }
-
       document.getElementById('btn-body').classList.add('active-btn');
-      logStatus('cuerpo inercial y gravitatorio acoplado.');
+      logStatus('orientación gravitatoria acoplada a la postura.');
     }
 
     function handleOrientation(e) {
@@ -629,21 +671,6 @@
       reservoir.inputs[2] = gravityX;
       reservoir.inputs[3] = gravityY;
       document.getElementById('chip-som').textContent = `GRAV ${gravityX.toFixed(1)}, ${gravityY.toFixed(1)}g`;
-    }
-
-    function handleMotion(e) {
-      const acc = e.accelerationIncludingGravity || e.acceleration;
-      if (!acc) return;
-      const mag = Math.sqrt((acc.x || 0) ** 2 + (acc.y || 0) ** 2 + (acc.z || 0) ** 2);
-      const jerk = Math.abs(mag - 9.8);
-      reservoir.inputs[4] = Math.min(2.0, jerk / 8.0);
-
-      if (jerk > 14.0 && Date.now() - lastJerk > 1200) {
-        lastJerk = Date.now();
-        generateFracture();
-        voiceEngine.utter('sigh', 0.6, 0.7);
-        logStatus('¡impacto detectado! fractura en matriz de fósforo.');
-      }
     }
 
     // --- 6. BIORRITMO ASTRONÓMICO Y LUNAR PURO ---
@@ -666,60 +693,9 @@
       return { phase, name };
     }
 
-    // --- 7. FRACTURAS DE VIDRIO PROCEDURALES ---
-    const fractureCanvas = document.getElementById('fracture-canvas');
-    const fCtx = fractureCanvas.getContext('2d');
-
-    function generateFracture() {
-      const cx = fractureCanvas.width * (0.2 + Math.random() * 0.6);
-      const cy = fractureCanvas.height * (0.2 + Math.random() * 0.6);
-      const arms = 4 + Math.floor(Math.random() * 5);
-      const crack = { cx, cy, lines: [] };
-
-      for (let i = 0; i < arms; i++) {
-        const angle = (Math.PI * 2 * i) / arms + (Math.random() * 0.5 - 0.25);
-        let len = 30 + Math.random() * 80;
-        let px = cx, py = cy;
-        const segments = [];
-
-        while (len > 0) {
-          const step = Math.min(len, 8 + Math.random() * 12);
-          const dev = (Math.random() - 0.5) * 0.5;
-          px += Math.cos(angle + dev) * step;
-          py += Math.sin(angle + dev) * step;
-          segments.push({ x: px, y: py });
-          len -= step;
-        }
-        crack.lines.push(segments);
-      }
-
-      genome.scars.push(crack);
-      if (genome.scars.length > 5) genome.scars.shift();
-      saveGenome();
-      drawFractures();
-    }
-
-    function drawFractures() {
-      fCtx.clearRect(0, 0, fractureCanvas.width, fractureCanvas.height);
-      fCtx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-      fCtx.lineWidth = 1.2;
-      fCtx.shadowColor = 'rgba(255, 255, 255, 0.4)';
-      fCtx.shadowBlur = 4;
-
-      genome.scars.forEach(crack => {
-        crack.lines.forEach(seg => {
-          fCtx.beginPath();
-          fCtx.moveTo(crack.cx, crack.cy);
-          seg.forEach(pt => fCtx.lineTo(pt.x, pt.y));
-          fCtx.stroke();
-        });
-      });
-    }
-
-    // --- 8. DIBUJADO DE GLIFOS EMOTICON Y ROSTRO VECTORIAL ---
-    function drawEyeGlyph(c, type, x, y, size, openState, energy) {
+    // --- 7. DIBUJADO DE GLIFOS EMOTICON ---
+    function drawEyeGlyph(c, type, x, y, size, openState) {
       if (openState < 0.15) {
-        // Ojo cerrado / parpadeo tierno: línea horizontal o arco dormido
         c.beginPath();
         c.moveTo(x - size * 0.9, y);
         c.lineTo(x + size * 0.9, y);
@@ -729,24 +705,24 @@
 
       const h = size * openState;
       switch (type) {
-        case 'caret': // ^ (curva feliz)
+        case 'caret':
           c.beginPath();
           c.moveTo(x - size, y + size * 0.4);
           c.quadraticCurveTo(x, y - h * 1.1, x + size, y + size * 0.4);
           c.stroke();
           break;
 
-        case 'star': // ✦ (estrella de 4 puntas tierna)
+        case 'star':
           drawStarGlyph(c, x, y, size * 1.15, size * 0.45 * openState);
           break;
 
-        case 'ring': // O (anillo emoticon suave)
+        case 'ring':
           c.beginPath();
           c.ellipse(x, y, size * 0.75, h * 0.95, 0, 0, Math.PI * 2);
           c.stroke();
           break;
 
-        case 'diamond': // ◇ (rombo luminoso)
+        case 'diamond':
           c.beginPath();
           c.moveTo(x, y - h * 1.1);
           c.lineTo(x + size * 0.85, y);
@@ -756,20 +732,20 @@
           c.stroke();
           break;
 
-        case 'crescent': // ☾ (luna creciente)
+        case 'crescent':
           c.beginPath();
           c.arc(x, y, size * 0.85, 0.4, Math.PI * 1.6);
           c.stroke();
           break;
 
-        case 'cross': // + (chispa en cruz)
+        case 'cross':
           c.beginPath();
           c.moveTo(x - size * 0.85, y); c.lineTo(x + size * 0.85, y);
           c.moveTo(x, y - h * 0.9); c.lineTo(x, y + h * 0.9);
           c.stroke();
           break;
 
-        case 'heart': // ♡ (corazón vector)
+        case 'heart':
           c.beginPath();
           c.moveTo(x, y + h * 0.6);
           c.bezierCurveTo(x - size, y - h * 0.2, x - size * 0.8, y - h, x, y - h * 0.4);
@@ -777,7 +753,7 @@
           c.stroke();
           break;
 
-        case 'line': // — (emoticon chill)
+        case 'line':
         default:
           c.beginPath();
           c.moveTo(x - size * 0.9, y);
@@ -813,7 +789,7 @@
     function drawMouthGlyph(c, type, cx, cy, w, energy) {
       const openAmount = energy * 22;
       switch (type) {
-        case 'w_cat': // :3 boca de gato / tamagotchi
+        case 'w_cat':
           const seg = w * 0.48;
           c.beginPath();
           c.arc(cx - seg * 0.5, cy, seg * 0.5, 0.1, Math.PI * 0.95);
@@ -823,13 +799,13 @@
           c.stroke();
           break;
 
-        case 'tiny_o': // :o boquita redonda que canta
+        case 'tiny_o':
           c.beginPath();
           c.ellipse(cx, cy + openAmount * 0.3, w * 0.35 + openAmount * 0.3, 6 + openAmount * 0.7, 0, 0, Math.PI * 2);
           c.stroke();
           break;
 
-        case 'curve': // ~ curva tierna
+        case 'curve':
           c.beginPath();
           c.moveTo(cx - w, cy);
           c.quadraticCurveTo(cx - w * 0.4, cy + 10 + openAmount, cx, cy + openAmount * 0.5);
@@ -837,7 +813,7 @@
           c.stroke();
           break;
 
-        case 'smile': // :) sonrisa clásica reactiva
+        case 'smile':
         default:
           c.beginPath();
           c.moveTo(cx - w, cy);
@@ -859,7 +835,6 @@
       const by = cy + w * 0.08;
 
       if (type === 'slashes') {
-        // // // marcas tiernas de rubor estilo anime
         [-1, 1].forEach(side => {
           const bx = side === -1 ? bxL : bxR;
           for (let i = -1; i <= 1; i++) {
@@ -870,13 +845,11 @@
           }
         });
       } else if (type === 'dots') {
-        // Óvalos suaves brillantes
         c.beginPath();
         c.ellipse(bxL, by, w * 0.038, w * 0.018, 0, 0, Math.PI * 2);
         c.ellipse(bxR, by, w * 0.038, w * 0.018, 0, 0, Math.PI * 2);
         c.fill();
       } else {
-        // Micro-chispas de rubor
         [-1, 1].forEach(side => {
           const bx = side === -1 ? bxL : bxR;
           drawStarGlyph(c, bx, by, 7, 2.5);
@@ -894,7 +867,6 @@
       const sway = Math.sin(time * 0.003) * 6;
 
       if (type === 'sprout') {
-        // Brote tierno / ramita bio
         c.beginPath();
         c.moveTo(cx, headTop + 10);
         c.quadraticCurveTo(cx + sway, headTop - 22, cx + sway * 1.5, headTop - 34);
@@ -904,7 +876,6 @@
         c.ellipse(cx + sway * 1.5 + 8, headTop - 34, 8, 4, Math.PI * 0.2, 0, Math.PI * 2);
         c.stroke();
       } else if (type === 'horns') {
-        // Cuernitos ciber
         [-1, 1].forEach(side => {
           const hx = cx + side * (w * 0.22);
           c.beginPath();
@@ -913,7 +884,6 @@
           c.stroke();
         });
       } else if (type === 'satellites') {
-        // Satélites flotantes orbitando
         const orbA = time * 0.002;
         const ox = cx + Math.cos(orbA) * (w * 0.32);
         const oy = cy - h * 0.2 + Math.sin(orbA * 1.5) * 12;
@@ -924,13 +894,13 @@
       c.restore();
     }
 
-    // --- 9. RENDERIZADO DEL ENTORNO CRT Y FÓSFORO ---
+    // --- 8. RENDERIZADO DEL ENTORNO CRT Y RESERVORIO DINÁMICO ---
     const screenCanvas = document.getElementById('screen-canvas');
     const ctx = screenCanvas.getContext('2d');
     const phosphorCanvas = document.getElementById('phosphor-canvas');
     const pCtx = phosphorCanvas.getContext('2d');
 
-    let showNetwork = false;
+    let showNetwork = true; // Por defecto activa para visualizar la mente viva
     let blinkProgress = 0;
     let nextBlink = Date.now() + 2000;
 
@@ -940,11 +910,10 @@
       const w = Math.floor(rect.width * dpr);
       const h = Math.floor(rect.height * dpr);
 
-      [screenCanvas, phosphorCanvas, fractureCanvas].forEach(c => {
+      [screenCanvas, phosphorCanvas].forEach(c => {
         c.width = w;
         c.height = h;
       });
-      drawFractures();
     }
 
     function drawEntity() {
@@ -955,48 +924,86 @@
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, w, h);
 
-      pCtx.fillStyle = 'rgba(2, 4, 8, 0.18)';
+      pCtx.fillStyle = 'rgba(2, 4, 8, 0.22)';
       pCtx.fillRect(0, 0, w, h);
 
-      // Desplazamiento orgánico suave con flotación/respiración
-      const breathe = Math.sin(now * 0.0025) * (h * 0.015);
-      const cx = w / 2 + gravityX * (w * 0.07);
-      const cy = h / 2 + (gravityY - 0.5) * (h * 0.07) + breathe;
+      const breathe = Math.sin(now * 0.0025) * (h * 0.012);
+      const cx = w / 2 + gravityX * (w * 0.06);
+      const cy = h / 2 + (gravityY - 0.5) * (h * 0.06) + breathe;
       const energy = reservoir.getEnergy();
 
-      // Render de Red Neuronal Hebbiana si está activa
+      // ==========================================
+      // VISUALIZACIÓN DE LA RED NEURONAL VIVA
+      // ==========================================
       if (showNetwork) {
         ctx.save();
-        ctx.strokeStyle = `rgba(var(--p-rgb), 0.25)`;
-        ctx.fillStyle = `hsl(${genome.hue}, 100%, 70%)`;
-        const radius = Math.min(w, h) * 0.32;
+        const radius = Math.min(w, h) * 0.34;
+        const nodeCoords = [];
 
+        // Calcular posiciones orbitales de los 32 nodos
         for (let i = 0; i < N_NODES; i++) {
-          const a = (i / N_NODES) * Math.PI * 2;
-          const nx = cx + Math.cos(a) * radius;
-          const ny = cy + Math.sin(a) * radius;
-          const val = reservoir.nodes[i];
+          const a = (i / N_NODES) * Math.PI * 2 - Math.PI / 2;
+          const nodeR = radius + Math.sin(now * 0.001 + i) * 6;
+          nodeCoords.push({
+            x: cx + Math.cos(a) * nodeR,
+            y: cy + Math.sin(a) * nodeR,
+            val: reservoir.nodes[i]
+          });
+        }
 
-          ctx.beginPath();
-          ctx.arc(nx, ny, Math.max(2, Math.abs(val) * 7), 0, Math.PI * 2);
-          ctx.fill();
-
-          for (let j = i + 1; j < N_NODES; j += 4) {
-            const aj = (j / N_NODES) * Math.PI * 2;
+        // Trazado de sinapsis con grosor e intensidad plástica
+        for (let i = 0; i < N_NODES; i++) {
+          for (let j = i + 1; j < N_NODES; j++) {
             const wVal = reservoir.weights[i * N_NODES + j];
-            if (Math.abs(wVal) > 0.4) {
-              ctx.lineWidth = Math.abs(wVal) * 1.5;
+            if (Math.abs(wVal) > 0.32) {
+              const alpha = Math.min(0.65, Math.abs(wVal) * 0.4);
+              ctx.strokeStyle = wVal > 0
+                ? `hsla(${genome.hue}, 100%, 65%, ${alpha})`
+                : `hsla(340, 100%, 65%, ${alpha})`;
+              ctx.lineWidth = Math.min(2.5, Math.abs(wVal) * 1.4);
               ctx.beginPath();
-              ctx.moveTo(nx, ny);
-              ctx.lineTo(cx + Math.cos(aj) * radius, cy + Math.sin(aj) * radius);
+              ctx.moveTo(nodeCoords[i].x, nodeCoords[i].y);
+              ctx.lineTo(nodeCoords[j].x, nodeCoords[j].y);
               ctx.stroke();
             }
           }
         }
+
+        // Partículas de potenciales de acción viajando entre neuronas
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = `hsl(${genome.hue}, 100%, 80%)`;
+        ctx.shadowBlur = 8;
+        reservoir.pulses.forEach(pulse => {
+          const p1 = nodeCoords[pulse.from];
+          const p2 = nodeCoords[pulse.to];
+          if (p1 && p2) {
+            const px = p1.x + (p2.x - p1.x) * pulse.progress;
+            const py = p1.y + (p2.y - p1.y) * pulse.progress;
+            ctx.beginPath();
+            ctx.arc(px, py, 2.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+
+        // Nodos neuronales con resplandor proporcional al potencial de membrana
+        nodeCoords.forEach((nc, idx) => {
+          const nodeMag = Math.abs(nc.val);
+          const r = 2.5 + nodeMag * 7.0;
+
+          ctx.beginPath();
+          ctx.arc(nc.x, nc.y, r, 0, Math.PI * 2);
+          ctx.fillStyle = nc.val >= 0
+            ? `hsl(${genome.hue}, 100%, ${60 + nodeMag * 35}%)`
+            : `hsl(340, 100%, ${60 + nodeMag * 35}%)`;
+          ctx.shadowColor = `hsl(${genome.hue}, 100%, 60%)`;
+          ctx.shadowBlur = 10;
+          ctx.fill();
+        });
+
         ctx.restore();
       }
 
-      // Parpadeo procedural suave
+      // Parpadeo procedural
       if (now > nextBlink) {
         blinkProgress += 0.18;
         if (blinkProgress >= Math.PI) {
@@ -1004,9 +1011,11 @@
           nextBlink = now + 1800 + Math.random() * 4000;
         }
       }
-      const eyeOpen = Math.max(0, 1 - Math.sin(blinkProgress));
+      const eyeOpen = reservoir.isDreaming ? 0 : Math.max(0, 1 - Math.sin(blinkProgress));
 
-      // RENDERIZADO DEL PERSONAJE
+      // ==========================================
+      // ROSTRO VECTORIAL EMOTICON
+      // ==========================================
       ctx.save();
       ctx.strokeStyle = `hsl(${genome.hue}, 100%, 65%)`;
       ctx.fillStyle = `hsl(${genome.hue}, 100%, 65%)`;
@@ -1016,72 +1025,70 @@
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
-      // 1. Contorno de cabeza etéreo y cerrado (reemplaza el círculo inconcluso)
-      const headRadius = Math.min(w, h) * 0.34;
+      // 1. Contorno de cabeza etéreo cerrado (superelipse orgánica)
+      const headRadius = Math.min(w, h) * 0.28;
       ctx.save();
-      ctx.lineWidth = 2.0;
-      ctx.strokeStyle = `hsla(${genome.hue}, 100%, 65%, 0.28)`;
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = `hsla(${genome.hue}, 100%, 65%, 0.22)`;
       ctx.beginPath();
-      // Superelipse suave con deformación por respiración
-      const squish = Math.sin(now * 0.003) * 4;
+      const squish = Math.sin(now * 0.003) * 3;
       ctx.ellipse(cx, cy - h * 0.02, headRadius + squish, headRadius - squish * 0.8, 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
 
-      // 2. Apéndices / Antenas genómicas
+      // 2. Apéndices / Antenas
       drawAntennas(ctx, genome.antennaType, cx, cy, w, h, now);
 
-      // 3. Ojos Emoticones Sin Pupilas
-      const eyeDist = w * 0.17;
+      // 3. Ojos Emoticones
+      const eyeDist = w * 0.15;
       const eyeY = cy - h * 0.04;
-      const eyeSize = w * 0.065 + energy * 8;
+      const eyeSize = w * 0.06 + energy * 6;
 
-      // Ojo Izquierdo
-      drawEyeGlyph(ctx, genome.eyeLeft, cx - eyeDist, eyeY, eyeSize, eyeOpen, energy);
+      drawEyeGlyph(ctx, genome.eyeLeft, cx - eyeDist, eyeY, eyeSize, eyeOpen);
+      drawEyeGlyph(ctx, genome.eyeRight, cx + eyeDist, eyeY, eyeSize, eyeOpen);
 
-      // Ojo Derecho
-      drawEyeGlyph(ctx, genome.eyeRight, cx + eyeDist, eyeY, eyeSize, eyeOpen, energy);
-
-      // 4. Rubor dinámico por vínculo o tacto
+      // 4. Rubor dinámico por vínculo afectivo
       drawBlush(ctx, genome.blushType, cx, eyeY, eyeDist, w, genome.bond);
 
       // 5. Boca Reactiva Formántica
-      const mouthY = cy + h * 0.11;
-      const mouthW = w * 0.11 + energy * 10;
+      const mouthY = cy + h * 0.10;
+      const mouthW = w * 0.10 + energy * 8;
       drawMouthGlyph(ctx, genome.mouthType, cx, mouthY, mouthW, energy);
 
       ctx.restore();
 
-      // Clonar hacia el búfer de persistencia para estela analógica
+      // Clonar a búfer de fósforo analógico
       pCtx.drawImage(screenCanvas, 0, 0);
 
-      // Actualizar telemetría HUD
+      // Telemetría HUD
       document.getElementById('bar-bond').style.width = `${Math.min(100, genome.bond * 100)}%`;
-      document.getElementById('bar-net').style.width = `${Math.min(100, energy * 180)}%`;
-      document.getElementById('bar-mood').style.width = `${Math.min(100, (1 - Math.abs(gravityX)) * 100)}%`;
-      document.getElementById('bar-ent').style.width = `${Math.min(100, genome.entropy * 100)}%`;
+      document.getElementById('bar-net').style.width = `${Math.min(100, energy * 220)}%`;
+      document.getElementById('bar-mood').style.width = `${Math.min(100, reservoir.plasticityFlux * 400)}%`;
+      document.getElementById('bar-ent').style.width = `${reservoir.isDreaming ? 100 : Math.min(100, (1 - reservoir.inputs[0]) * 100)}%`;
     }
 
-    // --- 10. INTERACCIÓN HÁPTICA / VINCULAR ---
+    // --- 9. INTERACCIÓN HÁPTICA / ESTIMULACIÓN DE LA RED ---
     screenCanvas.addEventListener('pointerdown', (e) => {
       initAudio();
       const rect = screenCanvas.getBoundingClientRect();
       const x = (e.clientX - rect.left) / rect.width;
       const y = (e.clientY - rect.top) / rect.height;
 
-      reservoir.inputs[5] = 1.0;
+      // Inyección háptica en el reservorio
+      reservoir.inputs[4] = 1.0;
       genome.bond = Math.min(1.0, genome.bond + 0.04);
-      genome.entropy = Math.max(0.01, genome.entropy - 0.02);
 
       const vowels = ['a', 'e', 'i', 'o', 'u'];
       const pick = vowels[Math.floor(x * vowels.length)];
       voiceEngine.utter(pick, 0.35, 1.0 + (1 - y) * 0.5);
 
-      logStatus(`contacto en (${x.toFixed(2)}, ${y.toFixed(2)}) — fonema /${pick}/`);
+      logStatus(`tacto en (${x.toFixed(2)}, ${y.toFixed(2)}) — despolarización sináptica /${pick}/`);
       saveGenome();
+
+      setTimeout(() => { reservoir.inputs[4] = 0.0; }, 300);
     });
 
-    // --- 11. EXPORTACIÓN DE FÓSIL CRIPTOGRÁFICO SVG ---
+    // --- 10. EXPORTACIÓN DE FÓSIL CRIPTOGRÁFICO SVG ---
     function exportFossilSVG() {
       const now = new Date().toISOString();
       const w = 600, h = 600;
@@ -1128,7 +1135,7 @@
       logStatus('fósil vectorial criptográfico exportado.');
     }
 
-    // --- 12. BÚCLE PRINCIPAL & CONTROLADORES ---
+    // --- 11. BÚCLE PRINCIPAL & CONTROLADORES ---
     function logStatus(msg) {
       document.getElementById('status-line').innerHTML = `<span>&gt;</span> ${msg}`;
     }
@@ -1150,6 +1157,7 @@
     document.getElementById('btn-net').addEventListener('click', () => {
       showNetwork = !showNetwork;
       document.getElementById('btn-net').classList.toggle('active-btn', showNetwork);
+      logStatus(showNetwork ? 'visualización sináptica activa.' : 'red neuronal oculta (modo íntimo).');
     });
 
     document.getElementById('btn-p2p').addEventListener('click', emitP2PChirp);
@@ -1163,7 +1171,7 @@
     });
 
     document.getElementById('btn-reset').addEventListener('click', () => {
-      if (confirm('¿Reiniciar genoma y morfología de NIMA?')) {
+      if (confirm('¿Reiniciar genoma, memoria sináptica y morfología?')) {
         localStorage.removeItem(STORAGE_KEY);
         location.reload();
       }
@@ -1190,7 +1198,7 @@
 
         document.getElementById('btn-mic').classList.add('active-btn');
         document.getElementById('chip-mic').classList.add('active');
-        logStatus('oído acústico conectado y analizando espectro.');
+        logStatus('oído acústico conectado y despolarizando nodos.');
       } catch (e) {
         logStatus('permiso de micrófono denegado.');
       }
@@ -1240,4 +1248,3 @@
   </script>
 </body>
 </html>
-```
