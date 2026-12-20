@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>NIMA·08 — Entidad Cósmica & Reservorio Hebbiano</title>
+  <title>NIMA·08 — Entidad Cósmica & Procreación Acústica</title>
   <style>
     :root {
       --bg: #03060a;
@@ -228,6 +228,12 @@
       border-color: rgba(var(--p-rgb), 0.4);
       background: rgba(var(--p-rgb), 0.08);
     }
+    .chip.baby-active {
+      color: #ff77a9;
+      border-color: #ff77a9;
+      background: rgba(255, 119, 169, 0.15);
+      animation: pulseLed 1s infinite alternate;
+    }
 
     /* BOTONES */
     .controls-row {
@@ -305,6 +311,7 @@
       <div class="chip" id="chip-som">GRAV 0.0, 1.0g</div>
       <div class="chip" id="chip-luna">🌙 SINC</div>
       <div class="chip" id="chip-p2p">P2P STANDBY</div>
+      <div class="chip" id="chip-cría" style="display:none;">👶 CRÍA VIVA</div>
     </div>
 
     <div class="telemetry-grid">
@@ -321,30 +328,30 @@
         <div class="metric-bar"><div class="metric-fill" id="bar-mood"></div></div>
       </div>
       <div class="metric-box">
-        <span>SUEÑO/VIGILIA</span>
+        <span>ESTADO VITAL</span>
         <div class="metric-bar"><div class="metric-fill" id="bar-ent"></div></div>
       </div>
     </div>
 
     <div class="controls-row">
-      <button id="btn-net" class="active-btn" title="Alternar Visualización de Sinapsis y Pulsos">🧠 Red Activa</button>
-      <button id="btn-p2p" title="Emitir Canto Acústico P2P">🐬 Canto P2P</button>
-      <button id="btn-body" title="Activar Sensores Gravitatorios">🧭 Inercia</button>
+      <button id="btn-net" class="active-btn" title="Alternar Visualización de Sinapsis">🧠 Red Activa</button>
+      <button id="btn-p2p" class="active-btn" title="Canto de Cortejo Acústico / Procrear Cría">🐬 Canto & Procrear</button>
+      <button id="btn-body" title="Activar Orientación">🧭 Inercia</button>
       <button id="btn-cam" title="Activar Ojo Óptico">👁️ Ojos</button>
-      <button id="btn-mic" title="Activar Oído Acústico">👂 Oído</button>
+      <button id="btn-mic" title="Activar Oído y Receptor FSK">👂 Oído</button>
       <button id="btn-vox" class="active-btn" title="Activar/Silenciar Voz">🔊 Voz</button>
       <button id="btn-fossil" title="Exportar Fósil Vectorial SVG">💎 Fósil</button>
       <button id="btn-reset" title="Reiniciar Genoma">☣️ Reset</button>
     </div>
 
     <div class="footer-desc">
-      NIMA·08 — Hebbian Liquid Reservoir • Action Potential Pulses • Oja Plasticity • Formant Vocal Tract • Zero Screen Scars
+      NIMA·08 — Acoustic Courtship & Procreation • Micro-Offspring Simulation • Phosphor Trails • Zero Scratches
     </div>
   </footer>
 
   <script>
     /* =========================================================================
-       NIMA·08: BIOCIBERNÉTICA RECURRENTE HEBBIANA CON PULSOS DE ACCIÓN
+       NIMA·08: BIOCIBERNÉTICA INTEGRAL CON PROCREACIÓN ACÚSTICA P2P Y CRÍAS
        ========================================================================= */
 
     // --- 1. GENOMA Y ARQUETIPO MORFOLÓGICO ---
@@ -360,6 +367,7 @@
       affinity: Math.random() > 0.5 ? 'heliófila' : 'noctámbula',
       formantScale: 0.85 + Math.random() * 0.3,
       bond: 0.25,
+      generation: 1,
       synapses: null,
       birthTime: Date.now(),
       eyeLeft: EYE_TYPES[Math.floor(Math.random() * EYE_TYPES.length)],
@@ -392,21 +400,21 @@
 
     function applyGenomicTheme() {
       document.documentElement.style.setProperty('--p-hue', genome.hue);
-      document.getElementById('hud-id').textContent = genome.id;
+      document.getElementById('hud-id').textContent = `${genome.id} [G:${genome.generation}]`;
       document.getElementById('hud-affinity').textContent = `${genome.affinity.toUpperCase()}`;
     }
 
-    // --- 2. RESERVORIO LÍQUIDO RECURRENTE HEBBIANO (32 Nodos / 1024 Sinapsis / Pulsos) ---
+    // --- 2. RESERVORIO LÍQUIDO RECURRENTE HEBBIANO (32 Nodos / 1024 Sinapsis) ---
     const N_NODES = 32;
     const reservoir = {
       nodes: new Float32Array(N_NODES),
       prevNodes: new Float32Array(N_NODES),
       weights: new Float32Array(N_NODES * N_NODES),
-      inputs: new Float32Array(8), // [lux, sound, gravX, gravY, tap, p2p, rhythm, circadian]
+      inputs: new Float32Array(8),
       leak: 0.32,
-      eta: 0.003, // Tasa de aprendizaje Hebbiano
+      eta: 0.003,
       plasticityFlux: 0,
-      pulses: [], // Partículas de potencial de acción viajando entre neuronas
+      pulses: [],
       isDreaming: false,
       dreamTimer: 0,
 
@@ -414,7 +422,6 @@
         if (genome.synapses && genome.synapses.length === N_NODES * N_NODES) {
           this.weights.set(genome.synapses);
         } else {
-          // Inicialización con radio espectral balanceado
           for (let i = 0; i < this.weights.length; i++) {
             if (Math.random() < 0.28) {
               this.weights[i] = (Math.random() * 2 - 1) * 0.55;
@@ -430,7 +437,6 @@
         const next = new Float32Array(N_NODES);
         let totalWeightDelta = 0;
 
-        // Detección de estado de sueño/ensueño (poca luz y sin interacción)
         const isIdle = this.inputs[4] === 0 && this.inputs[1] < 0.05;
         if (isIdle && this.inputs[0] < 0.2) {
           this.dreamTimer += 0.016;
@@ -447,16 +453,14 @@
           }
 
           if (this.isDreaming) {
-            // Ensueño: reproducción espontánea de ondas alfa + ruido termodinámico
             sum += Math.sin(Date.now() * 0.003 + i * 0.4) * 0.3 + (Math.random() - 0.5) * 0.2;
           } else {
-            // Vigilia: proyección directa de los 8 canales sensoriales
             sum += this.inputs[i % 8] * 1.35;
           }
 
           next[i] = (1 - this.leak) * this.prevNodes[i] + this.leak * Math.tanh(sum);
 
-          // Plasticidad continua de Oja: dW = eta * y * (x - y * W)
+          // Regla Hebbiana de Oja
           const yi = next[i];
           if (Math.abs(yi) > 0.02) {
             for (let j = 0; j < N_NODES; j++) {
@@ -466,14 +470,12 @@
               this.weights[idx] = Math.max(-1.8, Math.min(1.8, this.weights[idx] + dw));
               totalWeightDelta += Math.abs(dw);
 
-              // Disparo de pulso visual si la sinapsis conduce energía significativa
               if (Math.abs(yi * this.weights[idx]) > 0.25 && Math.random() < 0.03 && this.pulses.length < 40) {
                 this.pulses.push({ from: j, to: i, progress: 0, speed: 0.03 + Math.random() * 0.04 });
               }
             }
           }
 
-          // Poda sináptica (*pruning*) durante el sueño
           if (this.isDreaming && Math.random() < 0.01) {
             for (let j = 0; j < N_NODES; j++) {
               const idx = i * N_NODES + j;
@@ -485,7 +487,6 @@
         this.nodes.set(next);
         this.plasticityFlux = totalWeightDelta;
 
-        // Actualizar partículas de acción
         for (let p = this.pulses.length - 1; p >= 0; p--) {
           this.pulses[p].progress += this.pulses[p].speed;
           if (this.pulses[p].progress >= 1.0) this.pulses.splice(p, 1);
@@ -513,6 +514,7 @@
       i: [320, 2300, 3000],
       o: [500, 950, 2400],
       u: [320, 800, 2300],
+      baby: [1200, 2400, 3800],
       sigh: [600, 1400, 2400]
     };
 
@@ -589,14 +591,14 @@
         glottalOsc.frequency.exponentialRampToValueAtTime(Math.max(50, pitch), now + 0.05);
 
         formants.forEach((f, idx) => {
-          const freq = targetFreqs[idx] * genome.formantScale;
+          const freq = targetFreqs[idx] * (vowelKey === 'baby' ? 1.6 : genome.formantScale);
           f.filter.frequency.cancelScheduledValues(now);
           f.filter.frequency.exponentialRampToValueAtTime(Math.max(100, freq), now + 0.08);
         });
 
         this.glottisGain.gain.cancelScheduledValues(now);
         this.glottisGain.gain.setValueAtTime(0.001, now);
-        this.glottisGain.gain.linearRampToValueAtTime(0.28, now + 0.06);
+        this.glottisGain.gain.linearRampToValueAtTime(vowelKey === 'baby' ? 0.16 : 0.28, now + 0.06);
         this.glottisGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
         this.breathGain.gain.cancelScheduledValues(now);
@@ -606,9 +608,40 @@
       }
     };
 
-    // --- 4. MÓDEM ACÚSTICO P2P (FSK 2150–3050 Hz) ---
+    // --- 4. MÓDEM ACÚSTICO P2P & PROCREACIÓN DE LA CRÍA ---
     const P2P_FREQS = [2150, 2450, 2750, 3050];
     let isP2PBroadcasting = false;
+    let matingRitualActive = false;
+
+    // Entidad Cría / Micro-Mascota
+    let microPet = null;
+    let ripples = []; // Ondas de distorsión electromagnética causadas por la cría
+
+    function triggerCourtshipAndProcreation(partnerHue = null, partnerFormant = null) {
+      if (microPet) {
+        logStatus('¡ya hay una cría activa en la pantalla!');
+        return;
+      }
+
+      matingRitualActive = true;
+      logStatus('¡cortejo acústico en resonancia! hibridando genomas...');
+
+      // Ojos de corazón y sonrojo durante el cortejo
+      const prevEyeL = genome.eyeLeft;
+      const prevEyeR = genome.eyeRight;
+      genome.eyeLeft = 'heart';
+      genome.eyeRight = 'heart';
+
+      voiceEngine.utter('i', 0.6, 1.4);
+
+      setTimeout(() => {
+        // Restaurar ojos o mutar ligeramente
+        genome.eyeLeft = prevEyeL;
+        genome.eyeRight = prevEyeR;
+        matingRitualActive = false;
+        spawnMicroPet(partnerHue, partnerFormant);
+      }, 1600);
+    }
 
     function emitP2PChirp() {
       initAudio();
@@ -616,8 +649,8 @@
       isP2PBroadcasting = true;
 
       document.getElementById('chip-p2p').className = 'chip active';
-      document.getElementById('chip-p2p').textContent = 'P2P TX CANTO';
-      logStatus('emitiendo paquete de hibridación acústica FSK...');
+      document.getElementById('chip-p2p').textContent = 'P2P CORTEJO';
+      logStatus('cantando en frecuencias FSK para atraer o hibridar...');
 
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
@@ -635,7 +668,7 @@
       symbols.forEach((sym, idx) => {
         const time = now + idx * symbolDuration;
         osc.frequency.setValueAtTime(P2P_FREQS[sym], time);
-        gain.gain.setValueAtTime(0.18, time);
+        gain.gain.setValueAtTime(0.2, time);
       });
 
       gain.gain.setValueAtTime(0.001, now + symbols.length * symbolDuration);
@@ -645,10 +678,54 @@
         isP2PBroadcasting = false;
         document.getElementById('chip-p2p').className = 'chip';
         document.getElementById('chip-p2p').textContent = 'P2P STANDBY';
+
+        // Disparar procreación al concluir el canto exitoso
+        triggerCourtshipAndProcreation(
+          (genome.hue + Math.floor(60 + Math.random() * 180)) % 360,
+          0.9 + Math.random() * 0.4
+        );
       }, symbols.length * symbolDuration * 1000 + 100);
     }
 
-    // --- 5. SOMÁTICA INERCIAL (GRAVEDAD PURA, SIN FRACTURAS) ---
+    function spawnMicroPet(partnerHue, partnerFormant) {
+      const w = screenCanvas.width;
+      const h = screenCanvas.height;
+
+      const babyHue = partnerHue !== null
+        ? Math.floor((genome.hue + partnerHue) / 2)
+        : (genome.hue + 120) % 360;
+
+      microPet = {
+        x: w / 2,
+        y: h / 2 - h * 0.1,
+        vx: (Math.random() - 0.5) * 2.5,
+        vy: -2.0,
+        radius: Math.min(w, h) * 0.075,
+        hue: babyHue,
+        eye: EYE_TYPES[Math.floor(Math.random() * EYE_TYPES.length)],
+        mouth: MOUTH_TYPES[Math.floor(Math.random() * MOUTH_TYPES.length)],
+        life: 40.0, // Vive 40 segundos
+        maxLife: 40.0,
+        stardust: [],
+        chirpTimer: 0
+      };
+
+      genome.generation += 1;
+      saveGenome();
+      applyGenomicTheme();
+
+      document.getElementById('chip-cría').style.display = 'inline-block';
+      document.getElementById('chip-cría').className = 'chip baby-active';
+      logStatus(`¡ha nacido una cría híbrida! Genotipo Gen:${genome.generation} (hue: ${babyHue}°).`);
+
+      // Grito de nacimiento de la cría
+      setTimeout(() => voiceEngine.utter('baby', 0.5, 2.2), 300);
+
+      // Onda expansiva inicial
+      ripples.push({ x: microPet.x, y: microPet.y, r: 10, maxR: Math.min(w, h) * 0.65, alpha: 0.8 });
+    }
+
+    // --- 5. SOMÁTICA INERCIAL (GRAVEDAD PURA) ---
     let gravityX = 0, gravityY = 1.0;
 
     function initSensors() {
@@ -661,7 +738,7 @@
       }
 
       document.getElementById('btn-body').classList.add('active-btn');
-      logStatus('orientación gravitatoria acoplada a la postura.');
+      logStatus('orientación inercial acoplada.');
     }
 
     function handleOrientation(e) {
@@ -824,7 +901,7 @@
     }
 
     function drawBlush(c, type, cx, cy, eyeDist, w, bond) {
-      const alpha = Math.min(0.8, 0.15 + bond * 0.65);
+      const alpha = Math.min(0.85, 0.18 + bond * 0.7);
       c.save();
       c.strokeStyle = `rgba(255, 110, 160, ${alpha})`;
       c.fillStyle = `rgba(255, 110, 160, ${alpha})`;
@@ -894,13 +971,13 @@
       c.restore();
     }
 
-    // --- 8. RENDERIZADO DEL ENTORNO CRT Y RESERVORIO DINÁMICO ---
+    // --- 8. RENDERIZADO DEL ENTORNO CRT, NIMA Y CRÍA PROCREADA ---
     const screenCanvas = document.getElementById('screen-canvas');
     const ctx = screenCanvas.getContext('2d');
     const phosphorCanvas = document.getElementById('phosphor-canvas');
     const pCtx = phosphorCanvas.getContext('2d');
 
-    let showNetwork = true; // Por defecto activa para visualizar la mente viva
+    let showNetwork = true;
     let blinkProgress = 0;
     let nextBlink = Date.now() + 2000;
 
@@ -932,15 +1009,29 @@
       const cy = h / 2 + (gravityY - 0.5) * (h * 0.06) + breathe;
       const energy = reservoir.getEnergy();
 
-      // ==========================================
-      // VISUALIZACIÓN DE LA RED NEURONAL VIVA
-      // ==========================================
+      // RENDERIZADO DE ONDAS ELECTROMAGNÉTICAS DE LA CRÍA
+      for (let rIdx = ripples.length - 1; rIdx >= 0; rIdx--) {
+        const rip = ripples[rIdx];
+        rip.r += 3.5;
+        rip.alpha *= 0.96;
+
+        ctx.save();
+        ctx.strokeStyle = `hsla(${microPet ? microPet.hue : genome.hue}, 100%, 75%, ${rip.alpha})`;
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.arc(rip.x, rip.y, rip.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        if (rip.alpha < 0.02 || rip.r > rip.maxR) ripples.splice(rIdx, 1);
+      }
+
+      // RED NEURONAL HEBBIANA
       if (showNetwork) {
         ctx.save();
         const radius = Math.min(w, h) * 0.34;
         const nodeCoords = [];
 
-        // Calcular posiciones orbitales de los 32 nodos
         for (let i = 0; i < N_NODES; i++) {
           const a = (i / N_NODES) * Math.PI * 2 - Math.PI / 2;
           const nodeR = radius + Math.sin(now * 0.001 + i) * 6;
@@ -951,7 +1042,6 @@
           });
         }
 
-        // Trazado de sinapsis con grosor e intensidad plástica
         for (let i = 0; i < N_NODES; i++) {
           for (let j = i + 1; j < N_NODES; j++) {
             const wVal = reservoir.weights[i * N_NODES + j];
@@ -969,7 +1059,6 @@
           }
         }
 
-        // Partículas de potenciales de acción viajando entre neuronas
         ctx.fillStyle = '#ffffff';
         ctx.shadowColor = `hsl(${genome.hue}, 100%, 80%)`;
         ctx.shadowBlur = 8;
@@ -985,7 +1074,6 @@
           }
         });
 
-        // Nodos neuronales con resplandor proporcional al potencial de membrana
         nodeCoords.forEach((nc, idx) => {
           const nodeMag = Math.abs(nc.val);
           const r = 2.5 + nodeMag * 7.0;
@@ -1003,7 +1091,7 @@
         ctx.restore();
       }
 
-      // Parpadeo procedural
+      // Parpadeo
       if (now > nextBlink) {
         blinkProgress += 0.18;
         if (blinkProgress >= Math.PI) {
@@ -1013,9 +1101,7 @@
       }
       const eyeOpen = reservoir.isDreaming ? 0 : Math.max(0, 1 - Math.sin(blinkProgress));
 
-      // ==========================================
-      // ROSTRO VECTORIAL EMOTICON
-      // ==========================================
+      // ROSTRO VECTORIAL NIMA
       ctx.save();
       ctx.strokeStyle = `hsl(${genome.hue}, 100%, 65%)`;
       ctx.fillStyle = `hsl(${genome.hue}, 100%, 65%)`;
@@ -1025,7 +1111,6 @@
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
-      // 1. Contorno de cabeza etéreo cerrado (superelipse orgánica)
       const headRadius = Math.min(w, h) * 0.28;
       ctx.save();
       ctx.lineWidth = 1.8;
@@ -1036,45 +1121,147 @@
       ctx.stroke();
       ctx.restore();
 
-      // 2. Apéndices / Antenas
       drawAntennas(ctx, genome.antennaType, cx, cy, w, h, now);
 
-      // 3. Ojos Emoticones
       const eyeDist = w * 0.15;
       const eyeY = cy - h * 0.04;
       const eyeSize = w * 0.06 + energy * 6;
 
       drawEyeGlyph(ctx, genome.eyeLeft, cx - eyeDist, eyeY, eyeSize, eyeOpen);
       drawEyeGlyph(ctx, genome.eyeRight, cx + eyeDist, eyeY, eyeSize, eyeOpen);
+      drawBlush(ctx, genome.blushType, cx, eyeY, eyeDist, w, matingRitualActive ? 1.0 : genome.bond);
 
-      // 4. Rubor dinámico por vínculo afectivo
-      drawBlush(ctx, genome.blushType, cx, eyeY, eyeDist, w, genome.bond);
-
-      // 5. Boca Reactiva Formántica
       const mouthY = cy + h * 0.10;
       const mouthW = w * 0.10 + energy * 8;
       drawMouthGlyph(ctx, genome.mouthType, cx, mouthY, mouthW, energy);
 
       ctx.restore();
 
-      // Clonar a búfer de fósforo analógico
+      // ==========================================
+      // SIMULACIÓN Y RENDERIZADO DE LA CRÍA (MICRO-PET)
+      // ==========================================
+      if (microPet) {
+        microPet.life -= 0.016;
+
+        // Órbita elástica hacia NIMA o al dedo
+        const targetX = cx + Math.cos(now * 0.0018) * (w * 0.22);
+        const targetY = cy + Math.sin(now * 0.0022) * (h * 0.22);
+        const dx = targetX - microPet.x;
+        const dy = targetY - microPet.y;
+
+        microPet.vx += dx * 0.0012 + (Math.random() - 0.5) * 0.3;
+        microPet.vy += dy * 0.0012 + (Math.random() - 0.5) * 0.3;
+        microPet.vx *= 0.96;
+        microPet.vy *= 0.96;
+        microPet.x += microPet.vx;
+        microPet.y += microPet.vy;
+
+        // Estela de polvo de fósforo
+        if (Math.random() < 0.4) {
+          microPet.stardust.push({
+            x: microPet.x + (Math.random() - 0.5) * 10,
+            y: microPet.y + (Math.random() - 0.5) * 10,
+            alpha: 1.0,
+            size: 1.5 + Math.random() * 2.5
+          });
+        }
+
+        // Gorjeos autónomos de la cría
+        microPet.chirpTimer += 0.016;
+        if (microPet.chirpTimer > 4.5 && Math.random() < 0.04) {
+          microPet.chirpTimer = 0;
+          voiceEngine.utter('baby', 0.28, 2.4);
+          ripples.push({ x: microPet.x, y: microPet.y, r: 5, maxR: Math.min(w, h) * 0.4, alpha: 0.7 });
+        }
+
+        // Dibujar estela de chispas
+        for (let sIdx = microPet.stardust.length - 1; sIdx >= 0; sIdx--) {
+          const sp = microPet.stardust[sIdx];
+          sp.alpha *= 0.92;
+          ctx.fillStyle = `hsla(${microPet.hue}, 100%, 75%, ${sp.alpha})`;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+          ctx.fill();
+          if (sp.alpha < 0.03) microPet.stardust.splice(sIdx, 1);
+        }
+
+        // Dibujar cuerpo de la cría
+        ctx.save();
+        ctx.strokeStyle = `hsl(${microPet.hue}, 100%, 70%)`;
+        ctx.fillStyle = `hsl(${microPet.hue}, 100%, 70%)`;
+        ctx.shadowColor = `hsl(${microPet.hue}, 100%, 50%)`;
+        ctx.shadowBlur = 12;
+        ctx.lineWidth = 2.5;
+
+        // Cabeza mini
+        ctx.beginPath();
+        ctx.arc(microPet.x, microPet.y, microPet.radius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Ojos y boquita mini
+        const bEyeDist = microPet.radius * 0.45;
+        drawEyeGlyph(ctx, microPet.eye, microPet.x - bEyeDist, microPet.y - 2, microPet.radius * 0.28, 1.0);
+        drawEyeGlyph(ctx, microPet.eye, microPet.x + bEyeDist, microPet.y - 2, microPet.radius * 0.28, 1.0);
+
+        ctx.beginPath();
+        ctx.arc(microPet.x, microPet.y + microPet.radius * 0.35, microPet.radius * 0.22, 0.1, Math.PI * 0.9);
+        ctx.stroke();
+
+        ctx.restore();
+
+        // Fin de vida de la cría: Ascensión y sublimación en estrellas
+        if (microPet.life <= 0) {
+          logStatus('la cría ha ascendido y transferido su experiencia a NIMA.');
+          // Supernova de estrellas
+          for (let i = 0; i < 24; i++) {
+            ripples.push({
+              x: microPet.x + (Math.random() - 0.5) * 40,
+              y: microPet.y + (Math.random() - 0.5) * 40,
+              r: 4,
+              maxR: Math.min(w, h) * 0.5,
+              alpha: 0.9
+            });
+          }
+          genome.bond = 1.0;
+          voiceEngine.utter('sigh', 0.8, 1.2);
+          microPet = null;
+          document.getElementById('chip-cría').style.display = 'none';
+        }
+      }
+
+      // Clonar a fósforo
       pCtx.drawImage(screenCanvas, 0, 0);
 
-      // Telemetría HUD
+      // HUD
       document.getElementById('bar-bond').style.width = `${Math.min(100, genome.bond * 100)}%`;
       document.getElementById('bar-net').style.width = `${Math.min(100, energy * 220)}%`;
       document.getElementById('bar-mood').style.width = `${Math.min(100, reservoir.plasticityFlux * 400)}%`;
-      document.getElementById('bar-ent').style.width = `${reservoir.isDreaming ? 100 : Math.min(100, (1 - reservoir.inputs[0]) * 100)}%`;
+      document.getElementById('bar-ent').style.width = `${microPet ? Math.min(100, (microPet.life / microPet.maxLife) * 100) : (reservoir.isDreaming ? 100 : Math.min(100, (1 - reservoir.inputs[0]) * 100))}%`;
     }
 
-    // --- 9. INTERACCIÓN HÁPTICA / ESTIMULACIÓN DE LA RED ---
+    // --- 9. INTERACCIÓN HÁPTICA / JUGAR CON LA CRÍA ---
     screenCanvas.addEventListener('pointerdown', (e) => {
       initAudio();
       const rect = screenCanvas.getBoundingClientRect();
       const x = (e.clientX - rect.left) / rect.width;
       const y = (e.clientY - rect.top) / rect.height;
+      const canvasX = x * screenCanvas.width;
+      const canvasY = y * screenCanvas.height;
 
-      // Inyección háptica en el reservorio
+      // Si tocamos a la cría, juega y da un salto
+      if (microPet) {
+        const dBaby = Math.hypot(canvasX - microPet.x, canvasY - microPet.y);
+        if (dBaby < microPet.radius * 2.2) {
+          microPet.vx = (Math.random() - 0.5) * 6;
+          microPet.vy = -5.0;
+          voiceEngine.utter('baby', 0.3, 2.5);
+          ripples.push({ x: microPet.x, y: microPet.y, r: 8, maxR: 120, alpha: 0.8 });
+          logStatus('¡acariciaste a la cría! emite un gorjeo armónico.');
+          return;
+        }
+      }
+
+      // Interacción con NIMA
       reservoir.inputs[4] = 1.0;
       genome.bond = Math.min(1.0, genome.bond + 0.04);
 
@@ -1082,7 +1269,7 @@
       const pick = vowels[Math.floor(x * vowels.length)];
       voiceEngine.utter(pick, 0.35, 1.0 + (1 - y) * 0.5);
 
-      logStatus(`tacto en (${x.toFixed(2)}, ${y.toFixed(2)}) — despolarización sináptica /${pick}/`);
+      logStatus(`tacto en (${x.toFixed(2)}, ${y.toFixed(2)}) — fonema /${pick}/`);
       saveGenome();
 
       setTimeout(() => { reservoir.inputs[4] = 0.0; }, 300);
@@ -1119,7 +1306,7 @@
         svg += `  <circle class="node" cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="${Math.max(2, Math.abs(reservoir.nodes[i]) * 8).toFixed(1)}"/>\n`;
       }
 
-      svg += `  <text x="24" y="40" class="text" fill="hsl(${genome.hue},100%,65%)">${genome.id} [${genome.affinity.toUpperCase()}]</text>
+      svg += `  <text x="24" y="40" class="text" fill="hsl(${genome.hue},100%,65%)">${genome.id} [GEN:${genome.generation} - ${genome.affinity.toUpperCase()}]</text>
   <text x="24" y="58" class="text">FÓSIL GENÓMICO NIMA·08 — TIMESTAMP: ${now}</text>
   <text x="24" y="76" class="text">MORFOLOGÍA: ${genome.eyeLeft.toUpperCase()}/${genome.eyeRight.toUpperCase()} • BOCA: ${genome.mouthType.toUpperCase()}</text>
   <text x="24" y="560" class="text">SINAPSIS: ${N_NODES * N_NODES} | VÍNCULO: ${(genome.bond * 100).toFixed(1)}%</text>
@@ -1157,7 +1344,7 @@
     document.getElementById('btn-net').addEventListener('click', () => {
       showNetwork = !showNetwork;
       document.getElementById('btn-net').classList.toggle('active-btn', showNetwork);
-      logStatus(showNetwork ? 'visualización sináptica activa.' : 'red neuronal oculta (modo íntimo).');
+      logStatus(showNetwork ? 'visualización sináptica activa.' : 'red neuronal oculta.');
     });
 
     document.getElementById('btn-p2p').addEventListener('click', emitP2PChirp);
@@ -1171,19 +1358,20 @@
     });
 
     document.getElementById('btn-reset').addEventListener('click', () => {
-      if (confirm('¿Reiniciar genoma, memoria sináptica y morfología?')) {
+      if (confirm('¿Reiniciar genoma, memoria y linaje?')) {
         localStorage.removeItem(STORAGE_KEY);
         location.reload();
       }
     });
 
+    // Oído Acústico y Receptor FSK en tiempo real
     document.getElementById('btn-mic').addEventListener('click', async () => {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
         initAudio();
         const src = audioCtx.createMediaStreamSource(stream);
         const analyser = audioCtx.createAnalyser();
-        analyser.fftSize = 64;
+        analyser.fftSize = 512;
         src.connect(analyser);
 
         const data = new Uint8Array(analyser.frequencyBinCount);
@@ -1194,11 +1382,24 @@
           const vol = sum / data.length / 255;
           reservoir.inputs[1] = vol;
           document.getElementById('chip-mic').textContent = `SONIDO ${(vol * 100).toFixed(0)}%`;
+
+          // Detección de Frecuencia P2P de otro dispositivo en la sala (~2150-3050 Hz)
+          // Bin index aproximado = Freq / (sampleRate / fftSize)
+          const binStart = Math.floor(2100 / (audioCtx.sampleRate / 512));
+          const binEnd = Math.floor(3100 / (audioCtx.sampleRate / 512));
+          let fskEnergy = 0;
+          for (let b = binStart; b <= binEnd; b++) fskEnergy += data[b];
+          fskEnergy = fskEnergy / (binEnd - binStart + 1) / 255;
+
+          if (fskEnergy > 0.45 && !isP2PBroadcasting && !microPet) {
+            logStatus('¡canto FSK detectado en el ambiente! Iniciando apareamiento...');
+            triggerCourtshipAndProcreation((genome.hue + 140) % 360, 1.1);
+          }
         }, 100);
 
         document.getElementById('btn-mic').classList.add('active-btn');
         document.getElementById('chip-mic').classList.add('active');
-        logStatus('oído acústico conectado y despolarizando nodos.');
+        logStatus('oído acústico escuchando espectro FSK.');
       } catch (e) {
         logStatus('permiso de micrófono denegado.');
       }
@@ -1243,7 +1444,7 @@
       resizeCanvases();
       getLunarPhase();
       loop();
-      logStatus(`organismo acoplado. genotipo: ${genome.id} (${genome.affinity}) [${genome.eyeLeft}/${genome.eyeRight}].`);
+      logStatus(`organismo acoplado. genotipo: ${genome.id} [Gen:${genome.generation}].`);
     });
   </script>
 </body>
