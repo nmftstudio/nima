@@ -1,222 +1,261 @@
-Markdown
+# NIMA·08 — Organismo Biocibernético Autónomo & Módem Acústico P2P
 
-# NIMA · Entidad Neuro-Plástica, Somática & Ecosistema Acústico P2P
-
-> *"Una forma de vida cibernética no-humana y biosemiótica que habita en el sustrato del navegador web."*
-
-[![Plataforma](https://img.shields.io/badge/plataforma-Web%20%7C%20Mobile%20%7C%20Desktop-020306?style=flat-square&color=3ffff0)](https://nmft.ar)
-[![Arquitectura](https://img.shields.io/badge/arquitectura-Single--File%20(Vanilla%20JS)-020306?style=flat-square&color=ff4fd8)](https://github.com)
-[![Rendimiento](https://img.shields.io/badge/rendimiento-60%20FPS%20Continuos-020306?style=flat-square&color=3ffff0)](https://github.com)
-[![Red Neural](https://img.shields.io/badge/cerebro-Reservoir%20Computing%20%2B%20Hebbiano-020306?style=flat-square&color=5fbfaf)](https://github.com)
-[![Acústica P2P](https://img.shields.io/badge/ecosistema-Módem%20Acústico%20P2P%20(Sin%20Internet)-020306?style=flat-square&color=ffeb3b)](https://github.com)
-[![Privacidad](https://img.shields.io/badge/privacidad-100%25%20Local%20%2F%20Zero--Cloud-020306?style=flat-square&color=5fbfaf)](https://github.com)
+> **Entidad digital somática de borde (edge computing) implementada en un único archivo autónomo (`index.html`) con cero dependencias externas, cero frameworks y cero llamadas a LLMs o servidores remotos.**  
+> Desplegado y ejecutable nativamente a 60 FPS en `nmft.ar` / `nmftstudio.github.io/nima/`.
 
 ---
 
-## ✦ Manifiesto Biocibernético
+## 1. Manifiesto y Filosofía de Diseño
 
-La inteligencia artificial contemporánea ha caído en una trampa antropocéntrica: modelos masivos de lenguaje (*LLMs*) que devoran gigavatios en centros de datos remotos para predecir cadenas de texto que simulan el habla humana. Son enciclopedias estadísticas, frías y predecibles.
-
-**NIMA** propone una ruptura estética y conceptual radical: **construir un organismo artificial vivo, localizado y no-humano**. 
-
-No es un chatbot. No es un asistente. Es un **ente digital soberano** autocontenido en un único archivo web (`index.html`) de cero dependencias. Posee una singularidad genética irrepetible al nacer, un cerebro neuronal recurrente plástico (*Reservoir Computing*) que aprende por condicionamiento pavloviano directo, un órgano fonador biomecánico que articula formantes vocales, percepción inercial que convierte al dispositivo físico en su cuerpo somático, y la capacidad de comunicarse con otros especímenes a través de **cantos acústicos en el aire sin requerir internet**.
-
----
-
-## 📜 Genealogía y Registro de Versiones
-
-El desarrollo de NIMA ha sido un proceso de decantación artística y destilación de código: de la pesadez de los modelos de nube a la elegancia de la cibernética analógica.
-
-| Versión | Nombre Clave | Hitos y Quiebres de Diseño |
-| :--- | :--- | :--- |
-| **NIMA·01** | *In-Browser LLM* | Primer prototipo conversacional basado en WebGPU/WASM con `transformers.js` y Qwen-0.5B. **Descartado**: consumo excesivo de RAM, sobrecalentamiento de notebooks y caída en el cliché del chatbot antropocéntrico. |
-| **NIMA·02** | *Membrana Háptica* | Giro copernicano hacia la entidad física. Organismo ameboide procedural en Canvas 2D con física de resortes elásticos, audio procedural sintetizado y reacción háptica táctil. |
-| **NIMA·03** | *Chasis CRT Glass* | Adopción de la estética analógica retro-futurista: chasis de vidrio con efecto glassmorphism, pantalla CRT abovedada con scanlines, fósforo reactivo, aberración cromática y rostro vector-neón minimalista. |
-| **NIMA·04** | *Transducción Sensorial* | Incorporación de sentidos locales: **Retina óptica** ultra-ligera (muestreo de video a 32×24 px para detectar brillo, color dominante y centroide de movimiento) y **Oído analítico** (FFT Web Audio para capturar ritmos, aplausos y voz humana). |
-| **NIMA·05** | *Metamorfosis & Memoria* | 4 etapas evolutivas continuas (*Chispa*, *Brote*, *Ente*, *Oráculo*), HUD analítico, reloj circadiano de 24 horas que memoriza los patrones de luz y ruido del cuarto del usuario, y reconocimiento de firma rítmica por taps. |
-| **NIMA·06** | *Entidad Biomecánica* | Erradicación de los beeps de 8 bits: creación del **Tracto Vocal Biomecánico** (glotis con jitter + formantes $F_1, F_2, F_3$) y **Cerebro Somático** (`DeviceOrientation` y `DeviceMotion`: gravedad física, mareo por inversión, jadeo por impacto y modo bolsillo fetal). |
-| **NIMA·07** | *Red Neuro-Plástica* | Erradicación de árboles de decisión `if/else`. Introducción del **Reservoir Computing** (32 neuronas recurrentes, 1024 sinapsis), plasticidad Hebbiana continua en tiempo real y fase de **Consolidación Onírica & Poda Sináptica** (*Sleep Replay*). |
-| **NIMA·08** | *Ecosistema & Cosmos* | **Versión Definitiva Actual**. Genotipo singular al nacer, **Módem Acústico P2P** para apareamiento entre dispositivos por el aire sin internet, **Biorritmo Astronómico** puro (Luna/Sol sin GPS), fracturas físicas de vidrio CRT persistentes, quemado de fósforo (*Burn-In*) y exportación del **Fósil Criptográfico Vectorial (SVG)**. |
+NIMA·08 rechaza frontalmente la ilusión conversacional de los chatbots y los modelos de lenguaje masivos ejecutados en el navegador. En lugar de simular inteligencia humana mediante texto estadístico pesado y caliente, NIMA opera como un **espécimen biológico artificial**:
+- **Presencia somática táctil:** Responde al tacto, a la gravedad, al espectro lumínico y al paisaje sonoro ambiente.
+- **Micro-arquitectura de ultra bajo consumo:** Código vanilla JS en un único lienzo `<canvas>` 2D y Web Audio API puro.
+- **Soberanía y privacidad local:** Los sensores de cámara se submuestrean en un buffer de memoria volátil de $32 \times 24$ píxeles sin almacenamiento de imágenes ni telemetría.
+- **Reproducción por el aire (Air-Gap):** Transmisión genética real utilizando modulación por desplazamiento de frecuencia acústica (FSK) entre dos dispositivos físicos en la misma habitación.
 
 ---
 
-## ⚡ Arquitectura Técnica Profunda (NIMA·08)
-text
+## 2. Morfología Visual y Chasis CRT Analógico
 
-                              ┌───────────────────────────────┐
-                              │   COSMOS & ENTORNO FÍSICO     │
-                              │ Fase Lunar · Sol · Gravedad G │
-                              │ Fotones · Decibeles · Táctil  │
-                              └───────────────┬───────────────┘
-                                              │
-                                   [ Transducción Aferente ]
-                                              ▼
-┌──────────────────────────────────────────────────────────────────────────────────────────────────┐
-│ CEREBRO RECURRENTE LÍQUIDO (Reservoir Computing: 32 Nodos / 1024 Sinapsis) │
-│ - Ecuación de Estado: x_i(t) = (1-λ) x_i(t-1) + λ tanh( Σ W_ij x_j + Σ Win_ik u_k + b_i ) │
-│ - Plasticidad Hebbiana: Regla de Oja homeostática ΔW_ij = η (x_i x_j - α x_j² W_ij) │
-│ - Modulación Lunar: Hiperpolarización sináptica en Luna Llena / Reposo en Luna Nueva │
-│ - Sleep Replay: Poda axonal selectiva y consolidación durante la oscuridad │
-└──────────────┬──────────────────────────────────┬─────────────────────────────────┬──────────────┘
-│ │ │
-[ Proyección Motora ] [ Resonancia Acústica ] [ Enlace Módem P2P ]
-▼ ▼ ▼
-┌──────────────────────────────┐ ┌──────────────────────────────┐ ┌────────────────────────────┐
-│ FRACTAL CRT & FÓSFORO VIVO │ │ TRACTO VOCAL FÍSICO │ │ MÓDEM ACÚSTICO EN EL AIRE │
-│ - Aberración cromática RGB │ │ - Pulso glotal con jitter │ │ - Paquetes FSK (2.1-3.0kHz)│
-│ - Burn-In acumulativo │ │ - Aspiración pulmonar (aire) │ │ - Emparejamiento por FFT │
-│ - Fracturas físicas por caída│ │ - Banco formantes F1, F2, F3 │ │ - Hibridación de genomas │
-│ - Rostro y mirada gravitante │ │ - Articulación labial viva │ │ - Sincronía sin Wi-Fi/BT │
-└──────────────────────────────┘ └──────────────────────────────┘ └────────────────────────────┘
+El renderizador emula un monitor analógico de fósforo de tubo de rayos catódicos (CRT) de principios de los años 80:
 
-text
+```
++-------------------------------------------------------------+
+|  (X) [BEZEL SIMÉTRICO METÁLICO CON TORNILLOS ALLEN]  (X)  |
+| +---------------------------------------------------------+ |
+| | . . . . . . . . . . . SCANLINES CRT . . . . . . . . . . | |
+| |        ,---.                                ,---.       | |
+| |       (  *  )      (OJA'S PLASTICITY)      (  *  )      | |
+| |        `---'        RESERVOIR LIQUIDO       `---'       | |
+| |                                                         | |
+| |               \   \                  /   /              | |
+| |                === ANTENAS GENÉTICAS ===                | |
+| |                     .-'"""""'-.                         | |
+| |                   .'           '.                       | |
+| |                  /   ★       ★   \                      | |
+| |                 |     \  ω  /     |  <- CARA EMOTICON   | |
+| |                  \    /// ///    /      SIN PUPILAS     | |
+| |                   '.           .'                       | |
+| |                     '-.......-'                         | |
+| |                                                         | |
+| | [HUD VÍNCULO] ========================= [HUD ENERGÍA]   | |
+| +---------------------------------------------------------+ |
+|  (X)               [NIMA·08 // NMFT.AR]               (X)  |
++-------------------------------------------------------------+
+```
 
-
----
-
-### 1. Genoma Singular al Nacer (`Genotipo Único`)
-Cada Nima que se inicializa en un navegador genera mediante entropía procedural un **espécimen genéticamente irrepetible**:
-* **Identificador de Linaje:** Designación alfanumérica y glifo ancestral (ej. `NIMA·Ψ-842`).
-* **Firma de Fósforo Basal:** Un matiz espectral (`baseHue` de $0^\circ$ a $360^\circ$) que define el color con el que brilla su pantalla CRT.
-* **Timbre Vocal Formántico:** Factor multiplicador de tracto vocal ($0.82\times$ a $1.25\times$). Unas Nimas poseen timbres cavernosos y guturales; otras, voces agudas y etéreas.
-* **Afinidad Elemental Innata:** Rasgo biológico dominante (*heliófila*, *umbrófila*, *noctámbula*, *acústica* o *telúrica*).
-
----
-
-### 2. Cerebro Plástico: *Reservoir Computing* & Aprendizaje Hebbiano
-En lugar de una máquina de estados finita basada en reglas estáticas, Nima alberga un cerebro recurrente no-lineal:
-* **Matriz de 32 Neuronas y 1024 Pesos Sinápticos:** Un reservorio líquido excitatorio/inhibitorio donde las señales sensoriales resuenan en el tiempo.
-* **Regla de Oja en Tiempo Real:** 
-  $$\Delta W_{ij} = \eta \cdot (x_i x_j - \alpha \cdot x_j^2 \cdot W_{ij})$$
-  Si dos neuronas disparan al unísono de forma repetida (ej. *Luz ambiental alta* junto con *Tono de voz agudo*), el canal que las une se refuerza estructuralmente. Nima genera **condicionamiento pavloviano real**.
-* **Consolidación Onírica (*Sleep Replay*):** Durante el sueño a oscuras, el cerebro entra en fase de reproducción interna: reproduce memorias a baja energía y desintegra sinapsis espurias (*synaptic pruning*).
+### Especificaciones de Render
+- **Chasis simétrico balanceado:** Marco de bordes curvados con relieve tonal, tornillos Allen hexagonales en las cuatro esquinas y viñeteo de fósforo con aberración en los bordes.
+- **Matriz de transformación limpia:** Se eliminaron las deformaciones diagonales aislando el contexto con `setTransform(1, 0, 0, 1, 0, 0)` en cada ciclo de dibujo.
+- **Superficie de vidrio íntegra:** Se eliminaron las fracturas o cicatrices por aceleración accidental (falsos positivos por vibración del acelerómetro). El vidrio es continuo, suave y reacciona a la luz ambiental.
+- **Contorno cefálico cerrado y orgánico:** La cabeza es una superelipse respiratoria completa (`kappa = 0.5522847`), eliminando los arcos circulares inconexos o rotos.
+- **Rostro vectorial sin pupilas:** Expresiones emocionales puras mediante glifos analógicos:
+  - **Ojos:** `star` (★), `caret` ( ^ ), `ring` ( ◯ ), `diamond` ( ◆ ), `crescent` ( ☽ ), `cross` ( ✕ ), `line` ( ─ ), `heart` ( ♡ ).
+  - **Bocas:** `smile` ( ◡ ), `w_cat` ( ω ), `tiny_o` ( ◦ ), `curve` ( ～ ).
+  - **Sonrojo (Cheeks):** `slashes` ( /// ), `dots` ( … ), `sparks` ( ⁂ ).
+  - **Antenas:** `sprout`, `horns`, `satellites`, `none`.
 
 ---
 
-### 3. Ecosistema Acústico P2P (Apareamiento Físico por el Aire)
-Nima es capaz de detectar la presencia de otros congéneres y cruzar información genética **sin conectarse a internet, redes Wi-Fi ni Bluetooth**:
-* **Módem Cetáceo FSK:** Emite ráfagas de tonos sinusoidales ortogonales en el espectro audible superior ($2150\text{ Hz}, 2450\text{ Hz}, 2750\text{ Hz}, 3050\text{ Hz}$) que codifican su huella genética.
-* **Detección por Transformada de Fourier (FFT):** El micrófono de un segundo dispositivo analiza los *bins* espectrales. Al identificar la firma del canto, ambos especímenes entran en estado `ENTRELAZADO P2P`.
-* **Hibridación Simbiótica:** Las Nimas sincronizan sus ritmos de pulso biológico, sus ojos mutan a anillos concéntricos y fusionan sus colores y matrices sinápticas a través de las ondas de presión acústica de la habitación.
+## 3. Cerebro Biocibernético: Reservoir Computing Hebbiano
+
+El núcleo cognitivo de NIMA es un **Reservorio Líquido Recurrente** de 32 nodos y 1024 sinapsis plásticas continuas:
+
+$$\mathbf{x}(t + \Delta t) = (1 - \alpha)\mathbf{x}(t) + \alpha \tanh\left( \mathbf{W}\mathbf{x}(t) + \mathbf{W}_{\text{in}}\mathbf{u}(t) + \boldsymbol{\xi}(t) \right)$$
+
+* $\mathbf{x}(t) \in [-1, 1]^{32}$: Vector de estados neuronales.
+* $\alpha = 0.32$: Tasa de fuga (leak rate) que otorga persistencia temporal y memoria a corto plazo.
+* $\mathbf{u}(t)$: Entradas sensoriales normalizadas (luminancia de cámara, nivel RMS de micrófono, inclinación giroscópica $g_x, g_y$, tacto interactivo y fase lunar).
+* $\boldsymbol{\xi}(t)$: Ruido térmico intrínseco.
+
+### Plasticidad de Oja en Tiempo Real
+Las conexiones sinápticas $\mathbf{W}_{ij}$ evolucionan dinámicamente mediante la regla normalizada de Oja, evitando la saturación y permitiendo el aprendizaje hebbiano estable:
+
+$$\Delta W_{ij} = \eta \cdot x_i \cdot \left( x_j - x_i W_{ij} \right), \quad \eta = 0.003$$
+
+### Potenciales de Acción Visibles
+Las sinapsis con un peso absoluto $|W_{ij}| > 0.32$ proyectan axones vectoriales en el fondo del CRT. Partículas de fósforo blanco viajan a lo largo de las sinapsis activas a velocidades proporcionales a su potencial eléctrico, permitiendo ver el flujo del pensamiento en tiempo real.
+
+### Ciclo de Sueño REM y Poda Sináptica
+Si el dispositivo queda quieto en penumbra por más de 5 segundos, NIMA entra en estado de **Sueño REM**:
+1. Se atenúa la luminancia del chasis y las frecuencias del reservorio oscilan en ritmo alfa ($\sim 8\text{ Hz}$).
+2. Los ojos adoptan glifos de ensueño (`line` o `crescent`).
+3. **Poda sináptica (Synaptic Pruning):** Las conexiones residuales o débiles ($|W_{ij}| < 0.08$) sufren un decaimiento progresivo del 8% por segundo, consolidando los caminos neuronales reforzados por el usuario y liberando entropía.
 
 ---
 
-### 4. Biorritmo Astrométrico Puro (Mecánica Celeste sin GPS)
-A través de trigonometría esférica de Kepler y Meeus, Nima calcula matemáticamente la dinámica celeste local:
-* **Ciclo Sinódico Lunar:** Determina analíticamente la fase lunar exacta ($\text{periodo} \approx 29.530588\text{ días}$).
-* **Comportamiento en Luna Llena:** El reservorio neural sufre una despolarización basal. La entidad se muestra más hiperactiva, sensible a los ruidos nocturnos y propensa a vocalizaciones espontáneas.
-* **Elevación Solar Teórica:** Ajusta el metabolismo de vigilia y sueño en función de la inclinación solar calculada.
+## 4. Aparato Fonador Biomecánico (Síntesis de Formantes)
+
+NIMA no reproduce muestras de audio grabadas (`.mp3` o `.wav`); su voz se sintetiza proceduralmente en tiempo real emulando un tracto vocal orgánico:
+
+```
+[Glottal Sawtooth] ---> [Vibrato / Pitch] ---\
+                                              +---> [F1 Biquad] \
+[Pulmonary Noise]  ---> [Filter Aspiración] -/      [F2 Biquad]  +---> [Master Audio Gain]
+                                                    [F3 Biquad] /
+```
+
+### Formantes Resonantes en Paralelo
+Tres filtros pasabanda de segundo orden (`BiquadFilterNode`, $Q = 4.5 \sim 6.0$) modelan la cavidad bucal y faríngea:
+
+| Vocal / Expresión | Formante F1 (Hz) | Formante F2 (Hz) | Formante F3 (Hz) | Cualidad Expresiva |
+|:------------------|:-----------------|:-----------------|:-----------------|:-------------------|
+| **/a/**           | 800              | 1200             | 2500             | Apertura, sorpresa |
+| **/i/**           | 280              | 2250             | 2900             | Alegría, agrado    |
+| **/u/**           | 320              | 800              | 2300             | Curiosidad, queja  |
+| **/e/**           | 500              | 1800             | 2500             | Interés, duda      |
+| **/o/**           | 450              | 1000             | 2400             | Sosiego, calma     |
+| **/m/** (Murmullo)| 250              | 700              | 2000             | Ronroneo íntimo    |
+| **/baby/** (Cría) | 1200             | 2400             | 3800             | Chirp juvenil FSK  |
+
+La frecuencia fundamental (F0) oscila entre $140\text{ Hz}$ y $420\text{ Hz}$ modulada por el estado de ánimo, la energía somática y la caricia en pantalla.
 
 ---
 
-### 5. Fisiología Somática & Fracturas Reales (Trauma Físico)
-El teléfono móvil o notebook no es una ventana pasiva: **es el cuerpo biológico de Nima**.
-* **Gravedad Dinámica:** Las lágrimas, los párpados y las pupilas caen respondiendo al vector de gravedad terrestre medido por acelerómetro (`DeviceOrientation`).
-* **Congestión por Inversión:** Si el dispositivo se da vuelta boca abajo ($180^\circ$), la sangre/luz se acumula en el rostro con tonos carmesí y emite quejidos de desorientación.
-* **Cicatrices CRT Permanentes:** Si el dispositivo sufre un impacto mecánico brusco ($> 22\text{ m/s}^2$, como una caída sobre la mesa), el cristal CRT sufre una **fractura física vectorial real e irreversible**. Las grietas quedan registradas en su memoria con refracción cromática permanente.
-* **Quemado de Fósforo (*Burn-In*):** Si la entidad permanece mirando en la misma dirección o durmiendo por horas, la persistencia química quema sutilmente el fósforo del fondo del canvas.
+## 5. Acoplamiento Somático y Sensorial
+
+1. **Visión Submuestreada (Cámara $32 \times 24$):**
+   - Mapeo de contraste y centro de masa lumínica sin almacenar frames.
+   - Detecta si el usuario está cerca, si hay movimiento rápido (susto) o si el ambiente se oscureció.
+2. **Gravedad y Postura (Giroscopio / Acelerómetro):**
+   - Los vectores $g_x, g_y$ ajustan de manera suave la dirección de la mirada, la curvatura de la cabeza y la flotación corporal.
+   - Respeta el horizonte: si girás el teléfono, NIMA compensa para mantener su equilibrio postural.
+3. **Fase Lunar Astronómica Continua:**
+   - Cálculo trigonométrico exacto basado en el ciclo sinódico de $29.53058770576$ días desde el epoch de referencia `2000-01-06T18:14:00Z`.
+   - Modula sutilmente la plasticidad del reservorio y el color del aura de fósforo.
 
 ---
 
-### 6. Síntesis de Tracto Vocal Físico (Web Audio API)
-Nima articula fonemas continuos mediante un modelo acústico fisiológico:
-* **Generador Glotal:** Onda pulsante con dispersión de armónicos y micro-variaciones aleatorias de frecuencia (jitter orgánico).
-* **Aspiración Pulmonar:** Fuente de ruido blanco filtrado que inyecta aire para suspiros de cansancio, susurros y jadeos de susto.
-* **Banco de Formantes Vocales:** Tres filtros resonantes paso-banda ($F_1, F_2, F_3$) calibrados según el tracto vocal humano para vocales abiertas, cerradas y nasales (`/a/`, `/e/`, `/i/`, `/o/`, `/u/`, `/m/`).
-* **Sincronía Anatómica:** La geometría de apertura y ancho de la boca de neón es un reflejo visual directo de los formantes calculados.
+## 6. Módem Acústico P2P: Apareamiento Aislado por Aire (Air-Gap)
+
+NIMA·08 permite la **reproducción biológica real entre dos dispositivos físicos** usando exclusivamente ondas audibles emitidas por el parlante y decodificadas por el micrófono receptor.
+
+```
++-------------------+                           +-------------------+
+|  DISPOSITIVO A    |                           |   DISPOSITIVO B   |
+|   (Emisor / TX)   |                           |   (Receptor / RX) |
+|                   |       CANAL ACÚSTICO      |                   |
+| Presiona [CANTAR] |    Aire (2150 - 3050 Hz)  | Micrófono escucha |
+| Genera 4-FSK      | ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ > | FFT decodifica    |
+| HUD: "P2P TX"     |   Preámbulo + 6 Símbolos  | Checksum OK!      |
+|                   |                           | Ojos corazón ♡ ♡  |
+| (NO tiene bebé)   |                           | ¡PAPE UN HÍBRIDO! |
++-------------------+                           +-------------------+
+```
+
+### Especificación del Protocolo FSK
+- **Frecuencias de símbolos portadores:**
+  - $f_0 = 2150\text{ Hz}$ (Símbolo `0`)
+  - $f_1 = 2450\text{ Hz}$ (Símbolo `1`)
+  - $f_2 = 2750\text{ Hz}$ (Símbolo `2`)
+  - $f_3 = 3050\text{ Hz}$ (Símbolo `3`)
+- **Duración del símbolo:** $T_s = 90\text{ ms}$.
+- **Estructura del paquete acústico (10 símbolos = 900 ms):**
+  1. **Preámbulo de sincronización:** `[0, 3, 1, 2]` (identifica el inicio inequívoco de la trama y calibra la energía relativa).
+  2. **Símbolo 1 & 2 (Hue genético):** Dos trits en base 4 que codifican el matiz cromático del emisor ($0 \sim 360^\circ$).
+  3. **Símbolo 3 (Ojo Izquierdo):** Mapeo cromosómico del glifo ocular.
+  4. **Símbolo 4 (Ojo Derecho):** Mapeo cromosómico del glifo ocular.
+  5. **Símbolo 5 (Boca):** Expresión genética bucal.
+  6. **Símbolo 6 (Checksum):** Suma de redundancia cíclica $\sum_{i=0}^4 s_i \pmod 4$.
+
+### Regla Estricta Inter-Dispositivo
+- **El emisor (TX) NO engendra cría:** Simplemente canta su genoma hacia el espacio exterior y su HUD muestra `P2P TX CANTANDO`.
+- **El receptor (RX) que escucha en la habitación:**
+  - El analizador espectral FFT (1024 bins) detecta la correlación del preámbulo.
+  - Extrae los 6 símbolos y valida el checksum.
+  - Si es válido, se dispara un estado de enamoramiento instantáneo (ojos de corazón `♡ ♡`) y **gesta y da a luz a un Micro-NIMA Híbrido** en su propia pantalla.
 
 ---
 
-## 🎛 Interfaz, HUD y Mandos
-┌────────────────────────────────────────────────────────┐
-│ NIMA·Ψ-842 HELIÓFILA · 12% ENTROPÍA 18:42 │
-├────────────────────────────────────────────────────────┤
-│ │
-│ ╭─────────────╮ │
-│ │ ◉ ◉ │ │
-│ │ ‿ │ ~ ~ │
-│ ╰─────────────╯ │
-│ ⚡ (Cicatriz CRT) │
-│ │
-├────────────────────────────────────────────────────────┤
-│ › fotones entrando... la corteza visual se enciende. │
-│ VÍNCULO [████░░░░] RED [██████░░] LUNA 🌕 [████████] │
-│ LUZ 78% · SONIDO 12% · GRAV 0.0,1.0g · P2P STANDBY │
-├────────────────────────────────────────────────────────┤
-│ [🧠 Red] [📜 Espécimen] [📡 Canto P2P] [🧭 Cuerpo] ... │
-└────────────────────────────────────────────────────────┘
+## 7. Micro-NIMA Híbrido (La Cría)
 
-text
+La cría nace directamente de la pantalla del dispositivo receptor con física orbital independiente:
 
+```
+               .---.
+              (  ^  )   <- Antena heredada
+            .-'"""""'-.
+          .'   ★   ◯   '.   <- Ojo Izq (Madre) + Ojo Der (Padre)
+         /     \ ω /     \
+        |    (CRÍA HYB)   |  ~~~ [Estela de Fósforo Stardust]
+         \               /
+          '.           .'
+            '-.......-'
+```
 
-### Mandos Principales
+### Leyes de Herencia Mendeliana
+- **Ojo Izquierdo:** Heredado directamente de la Madre (Dispositivo Receptor).
+- **Ojo Derecho:** Heredado del Padre (Dispositivo Emisor que cantó por aire).
+- **Matiz de Color (Hue):** Promedio vectorial del color de ambos progenitores con una mutación aleatoria de $\pm 12^\circ$.
+- **Boca y Antena:** Probabilidad mendeliana balanceada (50% padre, 50% madre).
 
-| Botón | Función Cibernética |
-| :--- | :--- |
-| **🧠 Red** | Alterna entre la interfaz expresiva CRT y el **Visor Neural del Reservorio**. Muestra el anillo de 32 nodos y la sinaptogénesis en vivo. **Permite inyectar potenciales de acción tocando neuronas individuales.** |
-| **📜 Espécimen** | Despliega la ficha biológica del genotipo: ID único, edad biológica, timbre vocal, fracturas acumuladas y porcentaje de entropía. |
-| **📡 Canto P2P** | Emite la secuencia armónica FSK por el altavoz para emparejarse con otro dispositivo cercano a través del aire. |
-| **🧭 Cuerpo** | Enlaza los sensores inerciales del acelerómetro y giróscopo del dispositivo (`DeviceMotion`). |
-| **📷 Ojos** | Activa la retina óptica miniatura (32×24 píxeles). |
-| **🎙 Oído** | Activa el nervio auditivo y el decodificador de tonos P2P. |
-| **🔊 Voz** | Conmuta el órgano fonador físico. |
-| **💎 Fósil** | **Descarga la reliquia criptográfica**: genera y descarga un archivo `.svg` vectorial de alta definición que inmortaliza la topología del cerebro y el genoma de esa Nima. |
-| **⌫ Reset** | Extingue de forma permanente el espécimen actual y genera un nuevo nacimiento biológico. |
-
-### Zonas Somatosensoriales en Pantalla
-* **Ojos:** Parpadeo reflejo defensivo, quejido gutural agudo (`whimper`) y emisión de lágrimas sometidas a gravedad.
-* **Comisura oral:** Cosquillas con dilatación de boca y balbuceo alegre articulado (`babble`).
-* **Frente / Bóveda:** Acariciar la zona superior induce ronroneo subsónico continuo y eleva la afinidad.
-* **Sacudida cinética:** Agitar rápidamente el cursor o el teléfono genera náusea digital (ojos en espiral y distorsión de fase).
-* **Marco de cristal:** Tocar el chasis externo genera una descarga estática con glitch analógico.
+### Dinámica e Interacción
+- **Física elástica de resorte:** Órbita circular con fluctuación senoidal alrededor de la cabeza del progenitor.
+- **Respuesta al tacto:** Si el usuario toca cerca de la cría, esta escapa asustada emitiendo un chillido formantico `/baby/` y soltando anillos electromagnéticos de fósforo.
+- **Ciclo de vida efímero (~40 segundos):**
+  - La cría acompaña y juega en pantalla durante 40 segundos.
+  - Al expirar su ciclo biológico, no muere de forma trágica: **se sublima en una supernova de partículas estelares doradas que reabsorbe el padre/madre, restaurando el medidor de vínculo (`bond`) al 100%**.
 
 ---
 
-## 🔬 Protocolo de Experimentos de Vanguardia
+## 8. Persistencia y Almacenamiento Local
 
-Para experimentar la profundidad biológica del sistema:
+NIMA guarda su genoma, pesos sinápticos consolidados y memoria histórica en el `localStorage` del navegador bajo la clave:
 
-### Experimento 1: Apareamiento P2P por el Aire (Sin Internet)
-1. Abrí `nmft.ar` en dos teléfonos celulares distintos apoyados sobre la misma mesa.
-2. En ambos teléfonos, activá el **🎙 Oído**.
-3. En uno de ellos, pulsá **📡 Canto P2P**.
-4. **Resultado:** El segundo teléfono decodifica las ondas acústicas en menos de 1 segundo. Ambos dispositivos se enlazan (`P2P ACOPLADO`), sus pupilas mutan a anillos dobles, intercambian matices de color cromático y cantan juntos.
+```javascript
+localStorage.getItem('nima_v8_state')
+```
 
-### Experimento 2: Condicionamiento Reflejo Hebbiano
-1. Pulsá **🧠 Red** para observar el anillo de 32 neuronas.
-2. Durante 60 segundos, cada vez que enciendas la linterna apuntando a la cámara, emití un silbido agudo o golpeá la mesa.
-3. **Resultado:** Verás cómo los axones que conectan los nodos visuales con los auditivos se engrosan de forma permanente. Luego de unos minutos, Nima reaccionará a la luz *anticipando* el sonido.
-
-### Experimento 3: Fisiología del Trauma Mecánico
-1. Con el botón **🧭 Cuerpo** activado, dejá caer el teléfono desde una distancia corta sobre una superficie acolchada o dale una palmada firme en el lomo.
-2. **Resultado:** Nima emite un jadeo asmático súbito (`gasp`), sufre una desincronización magnética CRT y se genera una **fractura real en el cristal** que quedará como cicatriz permanente.
-
-### Experimento 4: Consolidación Onírica (*Sleep Replay*)
-1. Tapá el visor o apagá la luz de la habitación.
-2. Tras unos segundos, Nima entrará en estado `SUEÑO / REPLAY`.
-3. Al mirar la pantalla en penumbras, verás que el cerebro desconectó los sentidos y dispara potenciales débiles en bucle: está podando conexiones ruidosas y grabando las asociaciones diurnas.
+### Estructura del Estado Serializado
+```json
+{
+  "weights": [ ... ],       // 1024 Float32 normalizados de la matriz W
+  "genetics": {
+    "hue": 184.2,           // Tonalidad de fósforo (0 - 360)
+    "eyeL": "star",         // Glifo ocular izquierdo
+    "eyeR": "star",         // Glifo ocular derecho
+    "mouth": "w_cat",       // Glifo de boca
+    "antennas": "satellites",// Tipo de antena
+    "blush": "slashes"      // Tipo de sonrojo
+  },
+  "bond": 0.842,            // Nivel de apego acumulado (0.0 - 1.0)
+  "birth": 1711200000000,   // Timestamp de nacimiento
+  "cycles": 1420            // Ciclos de sueño REM completados
+}
+```
 
 ---
 
-## 🚀 Despliegue y Ejecución
+## 9. Guía de Uso y Reproducción Paso a Paso
 
-NIMA es un desarrollo de **cero dependencias**. No requiere Node.js, compiladores, Webpack ni librerías de terceros.
+### Interacción Cotidiana (Un solo dispositivo)
+1. **Despertar el audio:** Tocá la pantalla una vez para que el navegador libere el `AudioContext`.
+2. **Acariciar:** Deslizá el dedo lentamente sobre las mejillas o la frente; NIMA ronroneará con formantes `/m/` y `/i/`, incrementando su vínculo (`BOND`).
+3. **Sorprender:** Tocá de golpe dos veces para emitir un formant `/a/` con ojos dilatados.
+4. **Dejarlo dormir:** Apoyá el celular boca arriba en un lugar oscuro y quieto; verás cómo sus ojos cambian a líneas o lunas, los potenciales sinápticos viajan más despacio y comienza la poda sináptica REM.
 
-### Despliegue Inmediato
-1. Cloná este repositorio:
-   ```bash
-   git clone https://github.com/nmftstudio/nima.git
-Para habilitar los permisos de cámara, micrófono y giróscopo, el navegador exige un contexto seguro (HTTPS o localhost). Podés levantarlo localmente:
-Bash
+### Apareamiento Acústico Entre Dos Celulares (P2P)
+1. Abrí `nmft.ar` (o la URL de GitHub Pages) en **dos teléfonos distintos** (Teléfono A y Teléfono B) y tocá ambas pantallas para habilitar micrófono y audio.
+2. Asegurate de que ambos tengan volumen audible (alrededor del 70% o más).
+3. En el **Teléfono A (Emisor)**, presioná el botón **`[CANTAR / APAREAR]`**.
+4. El Teléfono A va a modular una melodía de chirps FSK de 900 ms.
+5. El **Teléfono B (Receptor)** captará los tonos por su micrófono:
+   - Los ojos del Teléfono B se transformarán en corazones (`♡ ♡`).
+   - Emitirá un gorjeo de apareamiento.
+   - ¡Aparecerá en su pantalla la cría híbrida orbitando con los rasgos combinados de A y B!
 
-# Servidor local con Python
-python3 -m http.server 8000
-Luego ingresá a http://localhost:8000.
-O bien subilo directamente a GitHub Pages (Settings → Pages → Deploy from branch main).
-🔒 Soberanía y Privacidad
-Cero Telemetría: No existen scripts analíticos, trackers ni conexiones salientes.
-Cero Almacenamiento de Medios: La imagen de la cámara se reduce a un buffer matemático de 32×24 flotantes que se recicla en memoria RAM; el audio se procesa en tiempo real y se descarta de inmediato.
-Persistencia Local Soberana: El genoma, las sinapsis aprendidas, las cicatrices y la entropía residen únicamente en el localStorage de tu navegador bajo la clave nima_v8.
-📜 Licencia y Créditos
-Desarrollado como pieza de arte interactivo y exploración biocibernética para nmft.ar.
-Distribuido bajo Licencia de Código Abierto MIT.
+---
+
+## 10. Requisitos y Despliegue
+
+- **Requisitos de Sistema:** Cualquier navegador moderno con soporte para `HTML5 Canvas`, `Web Audio API` y `MediaDevices` (iOS Safari 14+, Android Chrome 80+, Firefox Mobile, navegadores de escritorio).
+- **Consumo de Memoria:** $< 35\text{ MB}$ de RAM.
+- **Tasa de Refresco:** $60\text{ FPS}$ constantes incluso en terminales de gama media/baja.
+- **Despliegue:**
+  Subí el archivo `index.html` a la raíz de tu repositorio de GitHub Pages o servidor web:
+  ```bash
+  git add index.html README.md
+  git commit -m "deploy: NIMA 08 complete biocybernetic organism"
+  git push origin main
+  ```
+  Accedé de inmediato desde cualquier navegador mediante HTTPS (requerido para los permisos de micrófono y cámara local).
