@@ -24,7 +24,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 16px;
+      padding: 10px 14px;
     }
 
     /* =======================================================================
@@ -32,13 +32,13 @@
        ======================================================================= */
     .top-bar {
       width: 100%;
-      max-width: 760px;
+      max-width: 740px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-size: 11px;
       letter-spacing: 2px;
-      padding: 4px 8px;
+      padding: 4px 6px;
     }
     .top-id {
       color: #38bdf8;
@@ -63,7 +63,7 @@
       justify-content: center;
       width: 100%;
       max-height: 52vh;
-      margin: 8px 0;
+      margin: 6px 0;
     }
     .crt-housing {
       position: relative;
@@ -133,7 +133,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
     }
     .terminal-line {
       font-size: 11px;
@@ -166,14 +166,15 @@
       display: flex;
       align-items: center;
       gap: 4px;
+      cursor: pointer;
+      transition: all 0.2s ease;
     }
     .sensor-pill.active {
       color: #38bdf8;
-      border-color: rgba(56, 189, 248, 0.45);
-      box-shadow: 0 0 8px rgba(56, 189, 248, 0.2);
+      border-color: rgba(56, 189, 248, 0.5);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.25);
     }
 
-    /* Barras de telemetría */
     .meter-row {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -250,7 +251,7 @@
       color: #475569;
       letter-spacing: 1px;
       text-align: center;
-      margin-top: 4px;
+      margin-top: 3px;
     }
 
     #cam-preview {
@@ -260,7 +261,7 @@
 </head>
 <body>
 
-  <!-- HEADER -->
+  <!-- HEADER SUPERIOR -->
   <div class="top-bar">
     <div class="top-id" id="sys-id">NIMA·Q-852</div>
     <div class="top-state" id="sys-cycle">NOCTÁMBULA</div>
@@ -280,23 +281,1047 @@
 
   <!-- DASHBOARD DE CONTROL INFERIOR -->
   <div class="dashboard">
-    <!-- Log de Terminal -->
+    <!-- Log de Terminal en Tiempo Real -->
     <div class="terminal-line" id="term-log">> organismo acoplado. genotipo asignado: NIMA·Q-852 (noctámbula).</div>
 
-    <!-- Pastillas de Sensores -->
+    <!-- Pastillas de Sensores Interactivas -->
     <div class="pill-strip">
-      <div class="sensor-pill" id="pill-lux">LUZ -</div>
+      <div class="sensor-pill" id="pill-lux" title="Tocar para activar sensor óptico">LUZ: OFF</div>
       <div class="sensor-pill" id="pill-snd">SONIDO -</div>
       <div class="sensor-pill" id="pill-grav">GRAV 0.0, 1.0g</div>
       <div class="sensor-pill active" id="pill-moon">🌕 GIBOSA</div>
       <div class="sensor-pill" id="pill-p2p">P2P STANDBY</div>
     </div>
 
-    <!-- Telemetría: 4 Barras -->
+    <!-- Telemetría: 4 Barras de Progreso -->
     <div class="meter-row">
       <div class="meter-col">
         <span class="meter-label">VÍNCULO</span>
         <div class="meter-track"><div class="meter-fill" id="fill-bond" style="width: 55%;"></div></div>
       </div>
       <div class="meter-col">
-        <span 
+        <span class="meter-label">RED ACTIVA</span>
+        <div class="meter-track"><div class="meter-fill" id="fill-net" style="width: 72%;"></div></div>
+      </div>
+      <div class="meter-col">
+        <span class="meter-label">ÁNIMO</span>
+        <div class="meter-track"><div class="meter-fill" id="fill-mood" style="width: 60%;"></div></div>
+      </div>
+      <div class="meter-col">
+        <span class="meter-label">ENTROPÍA</span>
+        <div class="meter-track"><div class="meter-fill" id="fill-entropy" style="width: 18%;"></div></div>
+      </div>
+    </div>
+
+    <!-- Botones Principales -->
+    <div class="btn-row">
+      <button class="dash-btn" id="btn-net">🧠 Red</button>
+      <button class="dash-btn" id="btn-p2p">🐬 Canto P2P</button>
+      <button class="dash-btn" id="btn-body">👁 Cuerpo</button>
+      <button class="dash-btn" id="btn-eyes">✨ Ojos</button>
+      <button class="dash-btn" id="btn-ear">👂 Oído</button>
+      <button class="dash-btn" id="btn-voice">🔊 Voz</button>
+    </div>
+
+    <!-- Botones de Sistema -->
+    <div class="btn-row">
+      <button class="dash-btn" id="btn-fossil" style="font-size: 10px; padding: 4px 12px;">💎 Fósil</button>
+      <button class="dash-btn" id="btn-reset" style="font-size: 10px; padding: 4px 12px;">☣ Reset</button>
+    </div>
+
+    <div class="footer-credits">
+      NIMA-08 -- Hebbian Liquid Reservoir - Acoustic FSK P2P Modem - Formant Vocal Tract - Gravitational Somatics
+    </div>
+  </div>
+
+  <video id="cam-preview" playsinline muted></video>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+     1. CONSTANTES, ESTADO, GENOMA Y FASE LUNAR
+     ========================================================================= */
+  const STORAGE_KEY = 'nima_v8_center_pod';
+  const P2P_FREQS = [2150, 2450, 2750, 3050];
+  const SYMBOL_MS = 90;
+  const PREAMBLE = [0, 3, 1, 2];
+
+  let genetics = {
+    id: 'Q-852',
+    hue: 198,
+    mouth: 'cat',
+    antenna: 'sprout',
+    showNet: true
+  };
+
+  let bond = 0.55;
+  let energy = 0.82;
+  let mood = 'calm';
+  let remSleep = false;
+  let idleTimer = 0;
+  let entropy = 0.18;
+
+  let tiltX = 0, tiltY = 0;
+  let gazeX = 0, gazeY = 0;
+  let targetGazeX = 0, targetGazeY = 0;
+  let touchActive = false;
+  let touchX = 0, touchY = 0;
+  let strokeDist = 0;
+
+  function setLog(text) {
+    document.getElementById('term-log').innerText = `> ${text}`;
+  }
+
+  // Cálculo astronómico exacto de la fase lunar sinódica (29.530588 días)
+  function getMoonPhase() {
+    const knownNewMoon = new Date('2000-01-06T18:14:00Z').getTime();
+    const cycle = 29.53058770576 * 86400000;
+    const diff = (Date.now() - knownNewMoon) % cycle;
+    const phase = diff / cycle;
+
+    let glyph = '🌑', name = 'NUEVA';
+    if (phase < 0.06 || phase > 0.94) { glyph = '🌑'; name = 'NUEVA'; }
+    else if (phase < 0.22) { glyph = '🌒'; name = 'CRECIENTE'; }
+    else if (phase < 0.28) { glyph = '🌓'; name = 'CUARTO CR.'; }
+    else if (phase < 0.44) { glyph = '🌔'; name = 'GIBOSA CR.'; }
+    else if (phase < 0.56) { glyph = '🌕'; name = 'LLENA'; }
+    else if (phase < 0.72) { glyph = '🌖'; name = 'GIBOSA MENG.'; }
+    else if (phase < 0.78) { glyph = '🌗'; name = 'CUARTO MENG.'; }
+    else { glyph = '🌘'; name = 'MENGUANTE'; }
+
+    return { phase: Math.round(phase * 100), glyph, name };
+  }
+
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const data = JSON.parse(saved);
+      if (data.genetics) genetics = Object.assign(genetics, data.genetics);
+      if (typeof data.bond === 'number') bond = data.bond;
+    }
+  } catch (e) {}
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ genetics, bond }));
+    } catch (e) {}
+  }
+
+  /* =========================================================================
+     2. RESERVORIO HEBBIANO LÍQUIDO (32 Nodos, 1024 Sinapsis, Oja y Poda REM)
+     ========================================================================= */
+  const NUM_NODES = 32;
+  const nodes = new Float32Array(NUM_NODES);
+  const weights = new Float32Array(NUM_NODES * NUM_NODES);
+  const pulses = [];
+
+  for (let i = 0; i < weights.length; i++) {
+    weights[i] = (Math.random() * 2 - 1) * 0.38;
+  }
+
+  function updateReservoir(dt, inputs) {
+    const leak = 0.32;
+    const eta = 0.003;
+    const newNodes = new Float32Array(NUM_NODES);
+
+    for (let i = 0; i < NUM_NODES; i++) {
+      let sum = 0;
+      const row = i * NUM_NODES;
+      for (let j = 0; j < NUM_NODES; j++) {
+        sum += weights[row + j] * nodes[j];
+      }
+      if (i < inputs.length) sum += inputs[i] * 1.3;
+      sum += (Math.random() * 2 - 1) * 0.04;
+
+      const act = Math.tanh(sum);
+      newNodes[i] = (1 - leak) * nodes[i] + leak * act;
+
+      if (Math.abs(act) > 0.65 && Math.random() < 0.09) {
+        pulses.push({
+          from: i,
+          to: Math.floor(Math.random() * NUM_NODES),
+          progress: 0,
+          speed: 1.2 + Math.random() * 1.6
+        });
+      }
+    }
+
+    for (let i = 0; i < NUM_NODES; i++) {
+      const row = i * NUM_NODES;
+      const xi = newNodes[i];
+      for (let j = 0; j < NUM_NODES; j++) {
+        const idx = row + j;
+        const xj = nodes[j];
+        if (remSleep) {
+          if (Math.abs(weights[idx]) < 0.09) weights[idx] *= 0.92;
+        } else {
+          const dw = eta * xi * (xj - xi * weights[idx]);
+          weights[idx] = Math.max(-1, Math.min(1, weights[idx] + dw));
+        }
+      }
+    }
+
+    nodes.set(newNodes);
+
+    for (let p = pulses.length - 1; p >= 0; p--) {
+      pulses[p].progress += dt * pulses[p].speed;
+      if (pulses[p].progress >= 1) pulses.splice(p, 1);
+    }
+  }
+
+  /* =========================================================================
+     3. TRACTO VOCAL BIOMECÁNICO (Web Audio API)
+     ========================================================================= */
+  let audioCtx = null;
+  let masterGain = null;
+  let glottalOsc = null;
+  let f1Filter = null, f2Filter = null, f3Filter = null;
+  let vocalGain = null;
+  let micStream = null;
+  let micAnalyser = null;
+  let micBuffer = null;
+  let isSingingP2P = false;
+
+  const FORMANT_TABLE = {
+    a: [800, 1200, 2500],
+    i: [280, 2250, 2900],
+    u: [320, 800, 2300],
+    e: [500, 1800, 2500],
+    o: [450, 1000, 2400],
+    purr: [240, 650, 1900],
+    baby: [1200, 2400, 3800]
+  };
+
+  function initAudio() {
+    if (audioCtx) return;
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AudioContext();
+
+    masterGain = audioCtx.createGain();
+    masterGain.gain.setValueAtTime(0.35, audioCtx.currentTime);
+    masterGain.connect(audioCtx.destination);
+
+    glottalOsc = audioCtx.createOscillator();
+    glottalOsc.type = 'sawtooth';
+    glottalOsc.frequency.setValueAtTime(220, audioCtx.currentTime);
+
+    const lfo = audioCtx.createOscillator();
+    lfo.frequency.setValueAtTime(5.2, audioCtx.currentTime);
+    const lfoGain = audioCtx.createGain();
+    lfoGain.gain.setValueAtTime(4.5, audioCtx.currentTime);
+    lfo.connect(lfoGain);
+    lfoGain.connect(glottalOsc.frequency);
+    lfo.start();
+
+    f1Filter = audioCtx.createBiquadFilter(); f1Filter.type = 'bandpass'; f1Filter.Q.value = 5.0;
+    f2Filter = audioCtx.createBiquadFilter(); f2Filter.type = 'bandpass'; f2Filter.Q.value = 5.5;
+    f3Filter = audioCtx.createBiquadFilter(); f3Filter.type = 'bandpass'; f3Filter.Q.value = 6.0;
+
+    vocalGain = audioCtx.createGain();
+    vocalGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+
+    glottalOsc.connect(f1Filter);
+    glottalOsc.connect(f2Filter);
+    glottalOsc.connect(f3Filter);
+
+    f1Filter.connect(vocalGain);
+    f2Filter.connect(vocalGain);
+    f3Filter.connect(vocalGain);
+
+    vocalGain.connect(masterGain);
+    glottalOsc.start();
+
+    document.getElementById('btn-voice').classList.add('active');
+    setLog('canal fonador acoplado (Web Audio sintetizado)');
+  }
+
+  function vocalize(vowel = 'a', baseFreq = 220, duration = 0.35, volume = 0.28) {
+    if (!audioCtx || isSingingP2P) return;
+    const now = audioCtx.currentTime;
+    const [f1, f2, f3] = FORMANT_TABLE[vowel] || FORMANT_TABLE.a;
+
+    glottalOsc.frequency.cancelScheduledValues(now);
+    glottalOsc.frequency.setValueAtTime(baseFreq * (0.95 + Math.random() * 0.1), now);
+    glottalOsc.frequency.exponentialRampToValueAtTime(baseFreq * 1.15, now + duration * 0.5);
+    glottalOsc.frequency.exponentialRampToValueAtTime(baseFreq * 0.9, now + duration);
+
+    f1Filter.frequency.setValueAtTime(f1, now);
+    f2Filter.frequency.setValueAtTime(f2, now);
+    f3Filter.frequency.setValueAtTime(f3, now);
+
+    vocalGain.gain.cancelScheduledValues(now);
+    vocalGain.gain.setValueAtTime(0.0001, now);
+    vocalGain.gain.linearRampToValueAtTime(volume, now + 0.05);
+    vocalGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+  }
+
+  /* =========================================================================
+     4. MÓDEM ACÚSTICO P2P 4-FSK POR AIRE
+     ========================================================================= */
+  function transmitP2PChirp() {
+    if (!audioCtx) initAudio();
+    if (isSingingP2P) return;
+    isSingingP2P = true;
+
+    document.getElementById('pill-p2p').innerText = 'P2P TX CANTANDO';
+    document.getElementById('pill-p2p').classList.add('active');
+    setLog('modulando genotipo 4-FSK por aire (emisión acústica)...');
+
+    const sHue1 = Math.floor((genetics.hue / 360) * 4) % 4;
+    const sHue2 = Math.floor(((genetics.hue % 90) / 90) * 4) % 4;
+    const sEye = 1;
+    const sMouth = genetics.mouth === 'cat' ? 0 : 1;
+    const sAntenna = genetics.antenna === 'sprout' ? 0 : 2;
+    const checksum = (sHue1 + sHue2 + sEye + sMouth + sAntenna) % 4;
+
+    const packet = [...PREAMBLE, sHue1, sHue2, sEye, sMouth, sAntenna, checksum];
+    const startTime = audioCtx.currentTime + 0.05;
+
+    packet.forEach((sym, idx) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(P2P_FREQS[sym], startTime + idx * (SYMBOL_MS / 1000));
+
+      const t = startTime + idx * (SYMBOL_MS / 1000);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(0.4, t + 0.01);
+      gain.gain.setValueAtTime(0.4, t + (SYMBOL_MS / 1000) - 0.015);
+      gain.gain.linearRampToValueAtTime(0.0001, t + (SYMBOL_MS / 1000));
+
+      osc.connect(gain);
+      gain.connect(masterGain);
+
+      osc.start(t);
+      osc.stop(t + (SYMBOL_MS / 1000));
+    });
+
+    mood = 'happy';
+    setTimeout(() => {
+      isSingingP2P = false;
+      document.getElementById('pill-p2p').innerText = 'P2P STANDBY';
+      document.getElementById('pill-p2p').classList.remove('active');
+      setLog('emisión P2P completada. en espera de resonancia.');
+    }, (packet.length * SYMBOL_MS) + 140);
+  }
+
+  async function toggleMicListener() {
+    initAudio();
+    const btnEar = document.getElementById('btn-ear');
+    if (micStream) {
+      micStream.getTracks().forEach(t => t.stop());
+      micStream = null;
+      btnEar.classList.remove('active');
+      document.getElementById('pill-snd').innerText = 'SONIDO -';
+      setLog('oído espectral desactivado');
+      return;
+    }
+
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      const micSource = audioCtx.createMediaStreamSource(micStream);
+      micAnalyser = audioCtx.createAnalyser();
+      micAnalyser.fftSize = 1024;
+      micSource.connect(micAnalyser);
+      micBuffer = new Float32Array(micAnalyser.frequencyBinCount);
+      btnEar.classList.add('active');
+      document.getElementById('pill-snd').innerText = 'SONIDO ACTIVO';
+      setLog('oído espectral en línea (escuchando tonos FSK)');
+      detectP2PTones();
+    } catch (err) {
+      setLog('micrófono denegado o no disponible');
+    }
+  }
+
+  const rxHistory = [];
+  let isReadingGenome = false;
+
+  function detectP2PTones() {
+    if (!micAnalyser) return;
+    requestAnimationFrame(detectP2PTones);
+    if (isSingingP2P) return;
+
+    micAnalyser.getFloatFrequencyData(micBuffer);
+    const binSize = audioCtx.sampleRate / micAnalyser.fftSize;
+
+    let maxPower = -120;
+    let detectedSymbol = -1;
+
+    P2P_FREQS.forEach((freq, symIdx) => {
+      const bin = Math.round(freq / binSize);
+      const power = (micBuffer[bin - 1] + micBuffer[bin] + micBuffer[bin + 1]) / 3;
+      if (power > maxPower && power > -52) {
+        maxPower = power;
+        detectedSymbol = symIdx;
+      }
+    });
+
+    if (detectedSymbol !== -1) {
+      rxHistory.push(detectedSymbol);
+      if (rxHistory.length > 4) rxHistory.shift();
+
+      if (rxHistory.length === 4 && rxHistory.every((v, i) => v === PREAMBLE[i])) {
+        readIncomingGenome();
+      }
+    }
+  }
+
+  function readIncomingGenome() {
+    if (isReadingGenome) return;
+    isReadingGenome = true;
+    setLog('¡preámbulo FSK detectado! decodificando genoma...');
+    const incoming = [];
+
+    const interval = setInterval(() => {
+      if (rxHistory.length > 0) incoming.push(rxHistory[rxHistory.length - 1]);
+      if (incoming.length >= 6) {
+        clearInterval(interval);
+        isReadingGenome = false;
+        const [sHue1, sHue2, sEye, sMouth, sAntenna, checksum] = incoming;
+        const calculated = (sHue1 + sHue2 + sEye + sMouth + sAntenna) % 4;
+        if (calculated === checksum) {
+          const fatherHue = (sHue1 * 90) + (sHue2 * 22.5);
+          spawnBabyGhost(fatherHue);
+        } else {
+          setLog('error de checksum en paquete acústico');
+        }
+      }
+    }, SYMBOL_MS);
+  }
+
+  /* =========================================================================
+     5. BEBÉ HÍBRIDO P2P
+     ========================================================================= */
+  let babyGhost = null;
+
+  function spawnBabyGhost(fatherHue) {
+    mood = 'love';
+    vocalize('i', 340, 0.6, 0.35);
+    const babyHue = Math.round((genetics.hue + fatherHue) / 2 + (Math.random() * 20 - 10)) % 360;
+
+    babyGhost = {
+      x: canvas.width / 2 + 50,
+      y: canvas.height / 2 - 40,
+      angle: 0,
+      hue: babyHue,
+      lifespan: 40,
+      age: 0,
+      particles: [],
+      fleeing: false
+    };
+
+    bond = Math.min(1.0, bond + 0.35);
+    setLog(`¡fecundación exitosa! nace cría híbrida (matiz: ${babyHue}°)`);
+  }
+
+  function updateAndDrawBabyGhost(ctx, dt, time) {
+    if (!babyGhost) return;
+    babyGhost.age += dt;
+
+    if (babyGhost.age >= babyGhost.lifespan) {
+      for (let i = 0; i < 30; i++) {
+        babyGhost.particles.push({
+          x: babyGhost.x, y: babyGhost.y,
+          vx: (Math.random() * 2 - 1) * 80,
+          vy: (Math.random() * 2 - 1) * 80,
+          alpha: 1.0, color: '#ffd700'
+        });
+      }
+      babyGhost = null;
+      bond = 1.0;
+      setLog('cría sublimada en supernova estelar. vínculo recargado al 100%.');
+      return;
+    }
+
+    babyGhost.angle += dt * 1.4;
+    const orbitRadius = 75 + Math.sin(time * 2.5) * 15;
+    const targetX = (canvas.width / 2) + Math.cos(babyGhost.angle) * orbitRadius;
+    const targetY = (canvas.height / 2) + Math.sin(babyGhost.angle) * (orbitRadius * 0.6);
+
+    babyGhost.x += (targetX - babyGhost.x) * (dt * 3.5);
+    babyGhost.y += (targetY - babyGhost.y) * (dt * 3.5);
+
+    if (touchActive) {
+      const dTouch = Math.hypot(touchX - babyGhost.x, touchY - babyGhost.y);
+      if (dTouch < 45) {
+        babyGhost.x += (babyGhost.x - touchX) * 0.18;
+        babyGhost.y += (babyGhost.y - touchY) * 0.18;
+        if (!babyGhost.fleeing) {
+          babyGhost.fleeing = true;
+          vocalize('baby', 480, 0.22, 0.2);
+          setTimeout(() => { if (babyGhost) babyGhost.fleeing = false; }, 800);
+        }
+      }
+    }
+
+    if (Math.random() < 0.3) {
+      babyGhost.particles.push({
+        x: babyGhost.x + (Math.random() * 6 - 3),
+        y: babyGhost.y + 8,
+        vx: (Math.random() * 2 - 1) * 8,
+        vy: 12 + Math.random() * 15,
+        alpha: 0.8,
+        color: `hsl(${babyGhost.hue}, 90%, 75%)`
+      });
+    }
+
+    for (let i = babyGhost.particles.length - 1; i >= 0; i--) {
+      const p = babyGhost.particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.alpha -= dt * 0.9;
+      if (p.alpha <= 0) { babyGhost.particles.splice(i, 1); continue; }
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = p.alpha;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.save();
+    ctx.translate(babyGhost.x, babyGhost.y + Math.sin(time * 4) * 3);
+    ctx.globalAlpha = 0.92;
+
+    ctx.fillStyle = `hsla(${babyGhost.hue}, 85%, 72%, 0.82)`;
+    ctx.shadowBlur = 10;
+    ctx.shadowColor = `hsl(${babyGhost.hue}, 90%, 60%)`;
+
+    ctx.beginPath();
+    ctx.moveTo(-12, 6);
+    ctx.bezierCurveTo(-12, -15, 12, -15, 12, 6);
+    ctx.bezierCurveTo(8, 10, 4, 8, 0, 11);
+    ctx.bezierCurveTo(-4, 8, -8, 10, -12, 6);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#060a12';
+    ctx.beginPath();
+    ctx.ellipse(-5, -1.5, 2, 2.8, 0, 0, Math.PI * 2);
+    ctx.ellipse(5, -1.5, 2, 2.8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(-5.8, -2.5, 0.9, 0, Math.PI * 2);
+    ctx.arc(4.2, -2.5, 0.9, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  /* =========================================================================
+     6. SENSOR ÓPTICO AMBIENTAL SUBMUESTREADO (32x24)
+     ========================================================================= */
+  let camVideo = document.getElementById('cam-preview');
+  let camCanvas = document.createElement('canvas');
+  camCanvas.width = 32;
+  camCanvas.height = 24;
+  let camCtx = camCanvas.getContext('2d');
+  let camActive = false;
+  let ambientLightLevel = 0.5;
+
+  async function toggleCamera() {
+    const pillLux = document.getElementById('pill-lux');
+    if (!camActive) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+        camVideo.srcObject = stream;
+        await camVideo.play();
+        camActive = true;
+        pillLux.classList.add('active');
+        pillLux.innerText = 'LUZ: ON';
+        setLog('sensor óptico acoplado (buffer volátil 32x24 sin guardado)');
+      } catch (e) {
+        setLog('acceso óptico no disponible');
+      }
+    } else {
+      if (camVideo.srcObject) camVideo.srcObject.getTracks().forEach(t => t.stop());
+      camActive = false;
+      pillLux.classList.remove('active');
+      pillLux.innerText = 'LUZ: OFF';
+      setLog('sensor óptico desactivado');
+    }
+  }
+
+  function sampleAmbientLight() {
+    if (!camActive || camVideo.readyState < 2) return;
+    camCtx.drawImage(camVideo, 0, 0, 32, 24);
+    const imgData = camCtx.getImageData(0, 0, 32, 24).data;
+    let sum = 0;
+    for (let i = 0; i < imgData.length; i += 4) {
+      sum += (imgData[i] + imgData[i + 1] + imgData[i + 2]) / 3;
+    }
+    ambientLightLevel = (sum / (32 * 24)) / 255;
+    document.getElementById('pill-lux').innerText = `LUZ: ${ambientLightLevel.toFixed(2)}`;
+
+    if (ambientLightLevel < 0.12 && idleTimer > 6 && !remSleep) {
+      remSleep = true;
+      mood = 'sleep';
+      setLog('penumbra detectada: inducción a sueño REM y poda');
+    }
+  }
+
+  document.getElementById('pill-lux').addEventListener('click', toggleCamera);
+
+  /* =========================================================================
+     7. CANVAS Y RECEPTOR DE INTERACCIÓN TÁCTIL DIRECTA SOBRE LA PANTALLA
+     ========================================================================= */
+  const canvas = document.getElementById('view');
+  const ctx = canvas.getContext('2d');
+
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = Math.round(rect.width);
+    canvas.height = Math.round(rect.height);
+  }
+  window.addEventListener('resize', resizeCanvas);
+  setTimeout(resizeCanvas, 50);
+
+  function getLocalCoords(e) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return {
+      x: clientX - rect.left,
+      y: clientY - rect.top
+    };
+  }
+
+  function handleDirectTouchStart(e) {
+    e.preventDefault();
+    initAudio();
+    const p = getLocalCoords(e);
+    touchActive = true;
+    touchX = p.x;
+    touchY = p.y;
+    idleTimer = 0;
+
+    targetGazeX = Math.max(-1, Math.min(1, (touchX - canvas.width / 2) / (canvas.width * 0.35)));
+    targetGazeY = Math.max(-1, Math.min(1, (touchY - canvas.height / 2) / (canvas.height * 0.35)));
+
+    if (remSleep) {
+      remSleep = false;
+      mood = 'curious';
+      vocalize('e', 240, 0.25, 0.2);
+      setLog('despertar somático por contacto táctil directo');
+    } else {
+      vocalize('i', 260 + Math.random() * 40, 0.22, 0.22);
+      setLog('interacción directa: tacto en cápsula (+vínculo)');
+      bond = Math.min(1.0, bond + 0.02);
+    }
+  }
+
+  function handleDirectTouchMove(e) {
+    if (!touchActive) return;
+    e.preventDefault();
+    const p = getLocalCoords(e);
+    const dist = Math.hypot(p.x - touchX, p.y - touchY);
+    strokeDist += dist;
+    touchX = p.x;
+    touchY = p.y;
+    idleTimer = 0;
+
+    targetGazeX = Math.max(-1, Math.min(1, (touchX - canvas.width / 2) / (canvas.width * 0.35)));
+    targetGazeY = Math.max(-1, Math.min(1, (touchY - canvas.height / 2) / (canvas.height * 0.35)));
+
+    if (strokeDist > 45) {
+      strokeDist = 0;
+      bond = Math.min(1.0, bond + 0.015);
+      mood = 'happy';
+      vocalize('purr', 180 + Math.random() * 40, 0.26, 0.22);
+      setLog('caricia detectada: modulación ronroneo');
+    }
+  }
+
+  function handleDirectTouchEnd(e) {
+    touchActive = false;
+    strokeDist = 0;
+    targetGazeX = 0;
+    targetGazeY = 0;
+    setTimeout(() => { if (!touchActive && mood === 'happy') mood = 'calm'; }, 1000);
+  }
+
+  canvas.addEventListener('mousedown', handleDirectTouchStart);
+  window.addEventListener('mousemove', handleDirectTouchMove);
+  window.addEventListener('mouseup', handleDirectTouchEnd);
+
+  canvas.addEventListener('touchstart', handleDirectTouchStart, { passive: false });
+  canvas.addEventListener('touchmove', handleDirectTouchMove, { passive: false });
+  canvas.addEventListener('touchend', handleDirectTouchEnd);
+
+  window.addEventListener('deviceorientation', (e) => {
+    if (e.gamma !== null && e.beta !== null) {
+      tiltX = Math.max(-1, Math.min(1, e.gamma / 45));
+      tiltY = Math.max(-1, Math.min(1, e.beta / 45));
+      document.getElementById('pill-grav').innerText = `GRAV ${tiltX.toFixed(1)}, ${tiltY.toFixed(1)}g`;
+    }
+  });
+
+  /* =========================================================================
+     8. DIBUJO DEL FANTASMITA KAWAII & GLIFOS EN LA PANTALLA
+     ========================================================================= */
+  let blinkTimer = 0;
+  let isBlinking = false;
+
+  function drawKawaiiGhostInPod(ctx, cx, cy, time, vocalLevel) {
+    const scale = Math.min(canvas.width, canvas.height) / 320;
+    const levitateY = Math.sin(time * 2.2) * (8 * scale);
+    const swayX = Math.sin(time * 1.4) * (5 * scale) + tiltX * (12 * scale);
+    const ghostX = cx + swayX;
+    const ghostY = cy + levitateY + tiltY * (8 * scale);
+
+    const width = 118 * scale;
+    const height = 145 * scale;
+
+    ctx.save();
+    ctx.translate(ghostX, ghostY);
+
+    // Aura de fósforo
+    const auraGrad = ctx.createRadialGradient(0, -6 * scale, 20 * scale, 0, 0, 110 * scale);
+    auraGrad.addColorStop(0, `hsla(${genetics.hue}, 95%, 65%, 0.32)`);
+    auraGrad.addColorStop(1, 'transparent');
+    ctx.fillStyle = auraGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, 110 * scale, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Silueta Bézier cerrada continua
+    ctx.beginPath();
+    ctx.moveTo(-width / 2, 18 * scale);
+    ctx.bezierCurveTo(-width / 2, -height / 2 - (12 * scale), width / 2, -height / 2 - (12 * scale), width / 2, 18 * scale);
+    ctx.bezierCurveTo(width / 2 + (4 * scale), 45 * scale, width / 2 - (6 * scale), 70 * scale, width / 2 - (10 * scale), 88 * scale);
+
+    const w1 = Math.sin(time * 4.2) * (5 * scale);
+    const w2 = Math.cos(time * 3.8) * (6 * scale);
+    const w3 = Math.sin(time * 4.5 + 1) * (5 * scale);
+
+    ctx.bezierCurveTo(width * 0.25, 98 * scale + w1, width * 0.15, 80 * scale, 0, 94 * scale + w2);
+    ctx.bezierCurveTo(-width * 0.15, 80 * scale, -width * 0.25, 98 * scale + w3, -width / 2 + (10 * scale), 88 * scale);
+    ctx.bezierCurveTo(-width / 2 + (6 * scale), 70 * scale, -width / 2 - (4 * scale), 45 * scale, -width / 2, 18 * scale);
+    ctx.closePath();
+
+    const bodyGrad = ctx.createLinearGradient(0, -height / 2, 0, height / 2);
+    bodyGrad.addColorStop(0, `hsla(${genetics.hue}, 88%, 80%, 0.92)`);
+    bodyGrad.addColorStop(0.7, `hsla(${genetics.hue}, 82%, 65%, 0.85)`);
+    bodyGrad.addColorStop(1, `hsla(${genetics.hue}, 85%, 55%, 0.6)`);
+    ctx.fillStyle = bodyGrad;
+    ctx.shadowColor = `hsl(${genetics.hue}, 95%, 65%)`;
+    ctx.shadowBlur = 20 * scale;
+    ctx.fill();
+
+    ctx.lineWidth = 2.2 * scale;
+    ctx.strokeStyle = `hsla(${genetics.hue}, 100%, 92%, 0.85)`;
+    ctx.stroke();
+
+    // Aletas/Manos laterales
+    const armL = Math.sin(time * 2.8) * (3 * scale);
+    const armR = Math.sin(time * 2.8 + Math.PI) * (3 * scale);
+    ctx.fillStyle = `hsla(${genetics.hue}, 85%, 78%, 0.92)`;
+
+    ctx.beginPath();
+    ctx.ellipse(-width / 2 + (2 * scale), (20 * scale) + armL, 10 * scale, 15 * scale, -0.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.ellipse(width / 2 - (2 * scale), (20 * scale) + armR, 10 * scale, 15 * scale, 0.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Rubor
+    const blushAlpha = 0.35 + Math.sin(time * 2.5) * 0.15 + (mood === 'happy' || mood === 'love' ? 0.35 : 0);
+    ctx.fillStyle = `rgba(255, 110, 160, ${blushAlpha})`;
+    ctx.beginPath();
+    ctx.ellipse(-30 * scale, 10 * scale, 10 * scale, 6 * scale, -0.08, 0, Math.PI * 2);
+    ctx.ellipse(30 * scale, 10 * scale, 10 * scale, 6 * scale, 0.08, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Ojos Kawaii clásicos con doble destello anime
+    const eyeSpacing = 28 * scale;
+    const eyeY = -6 * scale;
+    const eyeW = 13 * scale;
+    const eyeH = 18 * scale;
+
+    gazeX += (targetGazeX - gazeX) * 0.12;
+    gazeY += (targetGazeY - gazeY) * 0.12;
+
+    blinkTimer += 0.016;
+    if (blinkTimer > 3.6 && !isBlinking) {
+      isBlinking = true;
+      setTimeout(() => { isBlinking = false; blinkTimer = 0; }, 140);
+    }
+
+    if (mood === 'love') {
+      drawHeartEye(ctx, -eyeSpacing, eyeY, 11 * scale);
+      drawHeartEye(ctx, eyeSpacing, eyeY, 11 * scale);
+    } else if (remSleep) {
+      drawSleepyEye(ctx, -eyeSpacing, eyeY, scale);
+      drawSleepyEye(ctx, eyeSpacing, eyeY, scale);
+      ctx.fillStyle = `hsla(${genetics.hue}, 90%, 85%, 0.75)`;
+      ctx.font = `bold ${Math.round(11 * scale)}px monospace`;
+      ctx.fillText('z', 22 * scale + Math.sin(time * 2) * 3, -35 * scale - (time * 12) % 20);
+    } else if (mood === 'happy' || isBlinking) {
+      drawHappyEye(ctx, -eyeSpacing, eyeY, scale);
+      drawHappyEye(ctx, eyeSpacing, eyeY, scale);
+    } else {
+      drawGlossyEye(ctx, -eyeSpacing, eyeY, eyeW, eyeH, gazeX, gazeY, scale);
+      drawGlossyEye(ctx, eyeSpacing, eyeY, eyeW, eyeH, gazeX, gazeY, scale);
+    }
+
+    // Boquita 'ω'
+    ctx.strokeStyle = '#060a12';
+    ctx.lineWidth = 2.4 * scale;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+
+    const mouthY = 18 * scale;
+    const mouthOpen = vocalLevel * (12 * scale);
+
+    if (mouthOpen > 2) {
+      ctx.fillStyle = '#ff6b8b';
+      ctx.beginPath();
+      ctx.ellipse(0, mouthY, 6 * scale, (4 * scale) + mouthOpen, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.arc(-3.5 * scale, mouthY - (1.5 * scale), 3.5 * scale, 0.1 * Math.PI, 0.9 * Math.PI);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(3.5 * scale, mouthY - (1.5 * scale), 3.5 * scale, 0.1 * Math.PI, 0.9 * Math.PI);
+      ctx.stroke();
+    }
+
+    // Broto superior
+    ctx.strokeStyle = `hsla(${genetics.hue}, 95%, 70%, 0.9)`;
+    ctx.lineWidth = 2 * scale;
+    ctx.beginPath();
+    ctx.moveTo(0, -height / 2 + (4 * scale));
+    ctx.quadraticCurveTo(0, -height / 2 - (12 * scale), 6 * scale, -height / 2 - (15 * scale));
+    ctx.stroke();
+
+    ctx.fillStyle = `hsla(${genetics.hue}, 95%, 75%, 0.95)`;
+    ctx.beginPath();
+    ctx.ellipse(7 * scale, -height / 2 - (16 * scale), 5 * scale, 3 * scale, 0.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawGlossyEye(ctx, x, y, w, h, gx, gy, scale) {
+    ctx.save();
+    ctx.translate(x, y);
+
+    ctx.fillStyle = '#060a12';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, w / 2, h / 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = `hsla(${genetics.hue}, 80%, 55%, 0.35)`;
+    ctx.beginPath();
+    ctx.ellipse(0, h * 0.22, w * 0.38, h * 0.22, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const glintX = -w * 0.15 + gx * (2.2 * scale);
+    const glintY = -h * 0.2 + gy * (2.2 * scale);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(glintX, glintY, 3.8 * scale, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(w * 0.2 + gx * (1.5 * scale), h * 0.18 + gy * (1.5 * scale), 1.8 * scale, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawHappyEye(ctx, x, y, scale) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.strokeStyle = '#060a12';
+    ctx.lineWidth = 2.8 * scale;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(0, 2 * scale, 7 * scale, 1.15 * Math.PI, 1.85 * Math.PI);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawSleepyEye(ctx, x, y, scale) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.strokeStyle = '#060a12';
+    ctx.lineWidth = 2.2 * scale;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(0, -2 * scale, 6.5 * scale, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawHeartEye(ctx, x, y, size) {
+    ctx.save();
+    ctx.translate(x, y - size / 4);
+    ctx.fillStyle = '#ff4d79';
+    ctx.shadowColor = '#ff2b60';
+    ctx.shadowBlur = 8;
+    ctx.beginPath();
+    ctx.moveTo(0, size * 0.35);
+    ctx.bezierCurveTo(-size, -size * 0.4, -size * 0.5, -size, 0, -size * 0.45);
+    ctx.bezierCurveTo(size * 0.5, -size, size, -size * 0.4, 0, size * 0.35);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  /* =========================================================================
+     9. BUCLE DE RENDER Y TELEMETRÍA CONTINUA (60 FPS)
+     ========================================================================= */
+  let lastTime = performance.now();
+  let clockTimer = 0;
+
+  function updateClockAndMoon() {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    document.getElementById('sys-clock').innerText = `${hh}:${mm}`;
+
+    const isNight = now.getHours() >= 20 || now.getHours() < 7;
+    document.getElementById('sys-cycle').innerText = isNight ? 'NOCTÁMBULA' : 'DIURNA';
+
+    const moon = getMoonPhase();
+    document.getElementById('pill-moon').innerText = `${moon.glyph} ${moon.name}`;
+  }
+  updateClockAndMoon();
+
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const dt = Math.min((now - lastTime) / 1000, 0.1);
+    lastTime = now;
+    const time = now * 0.001;
+
+    idleTimer += dt;
+    if (idleTimer > 8 && !remSleep) {
+      remSleep = true;
+      setLog('inactividad prolongada: entrando en sueño REM');
+    }
+
+    const sensoryInputs = [tiltX, tiltY, touchActive ? 0.8 : 0.0, bond, energy];
+    updateReservoir(dt, sensoryInputs);
+    sampleAmbientLight();
+
+    // Frame Canvas
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#060a12';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+
+    // Red sináptica Hebbiana y potenciales de acción en el fondo
+    if (genetics.showNet) {
+      ctx.save();
+      const netRadius = Math.min(canvas.width, canvas.height) * 0.42;
+      for (let p = 0; p < pulses.length; p++) {
+        const pulse = pulses[p];
+        const a1 = (pulse.from / NUM_NODES) * Math.PI * 2;
+        const a2 = (pulse.to / NUM_NODES) * Math.PI * 2;
+
+        const x1 = cx + Math.cos(a1) * netRadius;
+        const y1 = cy + Math.sin(a1) * netRadius;
+        const x2 = cx + Math.cos(a2) * netRadius;
+        const y2 = cy + Math.sin(a2) * netRadius;
+
+        const px = x1 + (x2 - x1) * pulse.progress;
+        const py = y1 + (y2 - y1) * pulse.progress;
+
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowBlur = 6;
+        ctx.shadowColor = `hsl(${genetics.hue}, 90%, 65%)`;
+        ctx.beginPath();
+        ctx.arc(px, py, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Fantasmita Kawaii en el pod
+    const vocalLevel = vocalGain ? vocalGain.gain.value : 0;
+    drawKawaiiGhostInPod(ctx, cx, cy, time, vocalLevel);
+
+    // Cría P2P
+    updateAndDrawBabyGhost(ctx, dt, time);
+
+    // Barras de telemetría
+    document.getElementById('fill-bond').style.width = `${Math.round(bond * 100)}%`;
+    document.getElementById('fill-net').style.width = `${Math.round(energy * 100)}%`;
+    document.getElementById('fill-mood').style.width = `${mood === 'happy' || mood === 'love' ? 88 : mood === 'curious' ? 65 : 50}%`;
+    document.getElementById('fill-entropy').style.width = `${Math.round(entropy * 100)}%`;
+
+    clockTimer += dt;
+    if (clockTimer > 2) {
+      clockTimer = 0;
+      updateClockAndMoon();
+    }
+  }
+
+  requestAnimationFrame(loop);
+
+  /* =========================================================================
+     10. ENLACES DEL DASHBOARD
+     ========================================================================= */
+  document.getElementById('btn-net').addEventListener('click', () => {
+    genetics.showNet = !genetics.showNet;
+    document.getElementById('btn-net').classList.toggle('active', genetics.showNet);
+    setLog(`red axónica: ${genetics.showNet ? 'VISUALIZANDO' : 'OCULTA'}`);
+  });
+  document.getElementById('btn-net').classList.add('active');
+
+  document.getElementById('btn-p2p').addEventListener('click', () => {
+    transmitP2PChirp();
+  });
+
+  document.getElementById('btn-body').addEventListener('click', () => {
+    genetics.hue = (genetics.hue + 45) % 360;
+    setLog(`cuerpo reconfigurado: nuevo matiz espectral (${genetics.hue}°)`);
+    vocalize('a', 280, 0.25, 0.2);
+  });
+
+  document.getElementById('btn-eyes').addEventListener('click', () => {
+    mood = (mood === 'calm') ? 'happy' : (mood === 'happy') ? 'love' : 'calm';
+    setLog(`expresión ocular modulada: estado ${mood.toUpperCase()}`);
+    vocalize('i', 310, 0.25, 0.2);
+  });
+
+  document.getElementById('btn-ear').addEventListener('click', () => {
+    toggleMicListener();
+  });
+
+  document.getElementById('btn-voice').addEventListener('click', () => {
+    initAudio();
+    vocalize('o', 210, 0.35, 0.25);
+    setLog('vocalización manual forzada');
+  });
+
+  document.getElementById('btn-fossil').addEventListener('click', () => {
+    saveState();
+    setLog('genotipo consolidado en almacenamiento local (FÓSIL OK)');
+  });
+
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    localStorage.removeItem(STORAGE_KEY);
+    genetics.hue = 198;
+    bond = 0.5;
+    mood = 'calm';
+    remSleep = false;
+    setLog('organismo reiniciado a genoma primordial NIMA·Q-852');
+  });
+
+  setInterval(saveState, 12000);
+
+})();
+</script>
+</body>
+</html>
