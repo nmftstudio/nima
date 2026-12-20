@@ -3,14 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-  <title>Nima — organismo reactivo</title>
+  <title>NIMA · CRT Glass Entity</title>
   <link rel="icon" href="data:,">
+
   <style>
     :root {
-      color-scheme: dark;
-      --bg: #05070d;
-      --text: #e2e8f5;
-      --muted: #6b7796;
+      --bg: #04060a;
+      --glass-base: rgba(18, 24, 38, 0.45);
+      --glass-border: rgba(140, 180, 255, 0.22);
+      --neon-cyan: #00f3ff;
+      --neon-pink: #ff2a85;
+      --neon-amber: #ffb834;
+      --neon-green: #05ffa1;
+      --phosphor: var(--neon-cyan);
     }
 
     * {
@@ -26,258 +31,350 @@
       width: 100vw;
       height: 100vh;
       overflow: hidden;
-      background: radial-gradient(circle at center, #0e1424 0%, var(--bg) 100%);
-      font-family: system-ui, -apple-system, sans-serif;
-      color: var(--text);
+      background: radial-gradient(circle at center, #0b111e 0%, var(--bg) 100%);
+      font-family: ui-monospace, "SF Mono", "Fira Code", monospace;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Fondo ambiental con rejilla cibernética sutil */
+    .bg-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+    }
+
+    /* Chasis exterior Glassmorphism */
+    .chassis {
+      position: relative;
+      width: min(90vw, 380px);
+      height: min(85vw, 360px);
+      background: var(--glass-base);
+      border: 1px solid var(--glass-border);
+      border-radius: 44px;
+      padding: 16px;
+      box-shadow:
+        0 30px 80px rgba(0, 0, 0, 0.7),
+        inset 0 1px 2px rgba(255, 255, 255, 0.3),
+        inset 0 -10px 25px rgba(0, 0, 0, 0.5),
+        0 0 30px rgba(0, 243, 255, 0.12);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease-out, box-shadow 0.4s ease;
+      cursor: grab;
+    }
+
+    .chassis:active {
+      cursor: grabbing;
+      transform: scale(0.985);
+    }
+
+    /* Pantalla CRT encapsulada */
+    .crt-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #020408;
+      border-radius: 32px;
+      overflow: hidden;
+      box-shadow:
+        inset 0 0 40px rgba(0, 0, 0, 0.95),
+        inset 0 0 10px rgba(0, 243, 255, 0.25),
+        0 0 15px rgba(0, 0, 0, 0.8);
+      border: 2px solid rgba(255, 255, 255, 0.05);
     }
 
     canvas {
-      position: absolute;
-      top: 0;
-      left: 0;
       width: 100%;
       height: 100%;
       display: block;
     }
 
-    .ui {
+    /* Efectos analógicos CRT: Scanlines y destello convexo */
+    .crt-overlay {
       position: absolute;
-      top: 20px;
-      left: 20px;
-      right: 20px;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.4) 50%),
+        radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.12) 0%, transparent 65%);
+      background-size: 100% 4px, 100% 100%;
+      z-index: 5;
+      mix-blend-mode: overlay;
+    }
+
+    /* Reflejo curvado de vidrio analógico */
+    .glass-specular {
+      position: absolute;
+      top: 6px;
+      left: 12px;
+      right: 12px;
+      height: 45%;
+      border-radius: 26px 26px 120px 120px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.01) 100%);
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    /* Luz de encendido / LED */
+    .power-led {
+      position: absolute;
+      bottom: 8px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--phosphor);
+      box-shadow: 0 0 8px var(--phosphor);
+      transition: background 0.5s, box-shadow 0.5s;
+    }
+
+    /* Interfaz de telemetría mínima */
+    .hud {
+      margin-top: 22px;
+      width: min(90vw, 380px);
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      pointer-events: none;
-      z-index: 10;
-    }
-
-    .brand {
+      align-items: center;
       font-size: 11px;
-      letter-spacing: .2em;
-      text-transform: uppercase;
-      color: var(--muted);
+      letter-spacing: 0.1em;
+      color: #64748b;
+      padding: 0 10px;
     }
 
-    .state-panel {
-      text-align: right;
+    .hud-val {
+      color: #cbd5e1;
+      font-weight: bold;
+    }
+
+    .help-hint {
+      margin-top: 14px;
       font-size: 11px;
-      color: var(--muted);
-      line-height: 1.5;
-    }
-
-    .state-val {
-      color: var(--text);
-      font-weight: 600;
-    }
-
-    .instructions {
-      position: absolute;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 12px;
-      color: var(--muted);
-      pointer-events: none;
+      color: #475569;
+      letter-spacing: 0.05em;
       text-align: center;
-      transition: opacity 1s ease;
-      letter-spacing: .04em;
-    }
-
-    .instructions.fade {
-      opacity: 0.15;
     }
   </style>
 </head>
 <body>
 
-  <div class="ui">
-    <div class="brand">NMFT · NIMA 0.2</div>
-    <div class="state-panel">
-      Estado: <span id="mood-label" class="state-val">Inerte</span><br>
-      Afinidad: <span id="affinity-val" class="state-val">0%</span><br>
-      Pulso: <span id="tempo-val" class="state-val">--</span>
+  <div class="bg-grid"></div>
+
+  <!-- Carcasa de cristal esmerilado -->
+  <div class="chassis" id="chassis">
+    <div class="crt-screen">
+      <canvas id="crt"></canvas>
+      <div class="crt-overlay"></div>
+      <div class="glass-specular"></div>
     </div>
+    <div class="power-led" id="led"></div>
   </div>
 
-  <div class="instructions" id="hint">
-    Tocá, acariciá suavemente o marcá un ritmo constante.
+  <div class="hud">
+    <div>NIMA·03 // <span id="mood-label" class="hud-val">TRANQUILO</span></div>
+    <div>AFINIDAD: <span id="affinity-val" class="hud-val">0%</span></div>
+    <div>SYNC: <span id="bpm-val" class="hud-val">--</span></div>
   </div>
 
-  <canvas id="stage"></canvas>
+  <div class="help-hint">
+    Acariciá suave para calmar · Tocá con ritmo · Clic/Tap rápido para llamar su atención
+  </div>
 
   <script>
-    const canvas = document.getElementById('stage');
+    const canvas = document.getElementById('crt');
     const ctx = canvas.getContext('2d');
+    const chassis = document.getElementById('chassis');
     const moodLabel = document.getElementById('mood-label');
     const affinityVal = document.getElementById('affinity-val');
-    const tempoVal = document.getElementById('tempo-val');
-    const hint = document.getElementById('hint');
+    const bpmVal = document.getElementById('bpm-val');
+    const led = document.getElementById('led');
 
-    // --- Redimensión dinámica ---
-    let width, height, cx, cy;
+    // Ajuste de resolución de la pantalla CRT virtual
+    let cw, ch;
     function resize() {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-      cx = width / 2;
-      cy = height / 2;
+      const rect = canvas.getBoundingClientRect();
+      cw = canvas.width = rect.width;
+      ch = canvas.height = rect.height;
     }
     window.addEventListener('resize', resize);
     resize();
 
-    // --- Audio Procedural (Web Audio API) ---
-    // Genera sonido vivo sin archivos externos ni latencia
+    // --- SINTETIZADOR DE AUDIO ANALÓGICO (Web Audio API) ---
     let audioCtx = null;
-    let osc = null;
-    let gainNode = null;
-    let filterNode = null;
 
     function initAudio() {
-      if (audioCtx) return;
-      try {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AudioContext();
-
-        osc = audioCtx.createOscillator();
-        gainNode = audioCtx.createGain();
-        filterNode = audioCtx.createBiquadFilter();
-
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(65, audioCtx.currentTime); // Tono basal bajo (ronroneo)
-
-        filterNode.type = 'lowpass';
-        filterNode.frequency.setValueAtTime(220, audioCtx.currentTime);
-
-        gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
-
-        osc.connect(filterNode);
-        filterNode.connect(gainNode);
-        gainNode.connect(audioCtx.destination);
-        osc.start();
-      } catch (e) {
-        console.warn("Audio no disponible:", e);
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
       }
     }
 
-    function updateAudio(freq, volume, filterFreq) {
+    // Beep / Chiptune procedural al interactuar
+    function playChirp(freq1, freq2, duration = 0.08, type = 'sine') {
       if (!audioCtx) return;
       const t = audioCtx.currentTime;
-      osc.frequency.setTargetAtTime(freq, t, 0.05);
-      gainNode.gain.setTargetAtTime(volume, t, 0.05);
-      filterNode.frequency.setTargetAtTime(filterFreq, t, 0.08);
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq1, t);
+      osc.frequency.exponentialRampToValueAtTime(freq2, t + duration);
+
+      gain.gain.setValueAtTime(0.08, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(t);
+      osc.stop(t + duration);
     }
 
-    // --- Estado interno y modelo adaptativo de Nima ---
+    // Ronroneo analógico grave al acariciar
+    let purrGain = null;
+    let purrOsc = null;
+
+    function setPurr(active, intensity = 0) {
+      if (!audioCtx) return;
+      const t = audioCtx.currentTime;
+
+      if (!purrOsc) {
+        purrOsc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        purrGain = audioCtx.createGain();
+
+        purrOsc.type = 'triangle';
+        purrOsc.frequency.setValueAtTime(55, t); // Sub-bass
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(140, t);
+
+        purrGain.gain.setValueAtTime(0, t);
+
+        purrOsc.connect(filter);
+        filter.connect(purrGain);
+        purrGain.connect(audioCtx.destination);
+        purrOsc.start();
+      }
+
+      const targetVol = active ? Math.min(0.12, intensity * 0.12) : 0;
+      purrGain.gain.setTargetAtTime(targetVol, t, 0.1);
+    }
+
+    // --- ESTADO Y PERSONALIDAD DE NIMA ---
+    const STORAGE_KEY = 'nima_tamagotchi_state';
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+
     const entity = {
-      x: cx,
-      y: cy,
-      vx: 0,
-      vy: 0,
-      baseRadius: 70,
-      nodes: 24,
-      points: [],
-      hue: 200,
-      affinity: 0,       // 0 a 100: nivel de apego aprendido
-      trust: 0.2,        // Confianza acumulada
-      energy: 0.5,       // Agitación vs calma
-      heartbeatTimer: 0,
-      userTapIntervals: [], // Memoria rítmica aprendida del usuario
-      learnedTempo: 1.2,    // Segundos por latido aprendido
+      affinity: saved.affinity || 10,  // 0 a 100
+      trust: (saved.affinity || 10) / 100,
+      mood: 'calm',                    // calm, happy, alert, dizzy, sleeping
+      targetGazeX: 0,
+      targetGazeY: 0,
+      gazeX: 0,
+      gazeY: 0,
+      blinkProgress: 0,                // 0 abierto, 1 cerrado
+      blinkTimer: 0,
+      mouthForm: 'flat',               // smile, flat, open, cat, pout
+      blush: 0,                        // Sonrojo neón (0 a 1)
+      bounceY: 0,
+      energy: 0.2,
+      tapHistory: [],
+      tempoBpm: 0,
+      color: '#00f3ff'
     };
 
-    // Inicializar puntos de la membrana física
-    for (let i = 0; i < entity.nodes; i++) {
-      const angle = (i / entity.nodes) * Math.PI * 2;
-      entity.points.push({
-        angle,
-        distance: entity.baseRadius,
-        targetDistance: entity.baseRadius,
-        velocity: 0
-      });
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ affinity: entity.affinity }));
     }
 
-    // --- Entrada háptica y sensorial ---
+    // --- GESTIÓN DE ENTRADA Y TACTO ---
     let isTouching = false;
-    let lastX = 0;
-    let lastY = 0;
+    let lastX = 0, lastY = 0;
     let lastTapTime = 0;
-    let strokeSpeed = 0;
 
     function handleStart(x, y) {
       initAudio();
-      hint.classList.add('fade');
       isTouching = true;
       lastX = x;
       lastY = y;
 
       const now = performance.now() / 1000;
-      if (lastTapTime > 0) {
-        const interval = now - lastTapTime;
-        // Si el usuario da toques con ritmo (entre 0.2s y 2s)
-        if (interval > 0.2 && interval < 2.0) {
-          entity.userTapIntervals.push(interval);
-          if (entity.userTapIntervals.length > 5) entity.userTapIntervals.shift();
+      const interval = now - lastTapTime;
 
-          // Aprender el tempo promedio del usuario
-          const avg = entity.userTapIntervals.reduce((a, b) => a + b) / entity.userTapIntervals.length;
-          entity.learnedTempo = avg;
-          entity.trust = Math.min(1, entity.trust + 0.08);
-          tempoVal.textContent = Math.round(60 / avg) + " bpm";
-        }
+      // Detección de ritmo (Tapping / Metrónomo)
+      if (interval > 0.2 && interval < 1.6) {
+        entity.tapHistory.push(interval);
+        if (entity.tapHistory.length > 4) entity.tapHistory.shift();
+
+        const avg = entity.tapHistory.reduce((a, b) => a + b) / entity.tapHistory.length;
+        entity.tempoBpm = Math.round(60 / avg);
+        bpmVal.textContent = entity.tempoBpm + ' bpm';
+
+        // Recompensa de afinidad por ritmo compartido
+        entity.trust = Math.min(1, entity.trust + 0.04);
+        entity.bounceY = -12;
+        playChirp(320, 640, 0.06, 'triangle');
+      } else {
+        // Tap individual: llamar la atención
+        entity.bounceY = -6;
+        playChirp(440, 880, 0.05, 'sine');
       }
       lastTapTime = now;
-
-      // Deformación física al punto de contacto
-      deformNear(x, y, 25);
     }
 
     function handleMove(x, y) {
+      const rect = canvas.getBoundingClientRect();
+      const localX = x - rect.left;
+      const localY = y - rect.top;
+
+      // La mirada sigue al dedo/cursor (normalizado entre -1 y 1)
+      entity.targetGazeX = ((localX / cw) - 0.5) * 2;
+      entity.targetGazeY = ((localY / ch) - 0.5) * 2;
+
       if (!isTouching) return;
+
       const dx = x - lastX;
       const dy = y - lastY;
-      strokeSpeed = Math.sqrt(dx * dx + dy * dy);
-
+      const speed = Math.hypot(dx, dy);
       lastX = x;
       lastY = y;
 
-      // Adaptación al estilo de caricia:
-      if (strokeSpeed < 8) {
-        // Caricia lenta, suave -> Aumenta confianza, calma
-        entity.trust = Math.min(1, entity.trust + 0.003);
-        entity.energy = Math.max(0.1, entity.energy - 0.008);
-      } else if (strokeSpeed > 35) {
-        // Movimiento brusco / violento -> Se asusta, sube energía
+      if (speed > 0.5 && speed < 14) {
+        // Caricia suave (mimos) -> Se pone feliz, ronronea
+        entity.trust = Math.min(1, entity.trust + 0.002);
+        entity.energy = Math.max(0.1, entity.energy - 0.005);
+        entity.blush = Math.min(1, entity.blush + 0.02);
+        setPurr(true, 1 - entity.energy);
+      } else if (speed >= 30) {
+        // Sacudón / Movimiento brusco -> Se marea / asusta
+        entity.energy = Math.min(1, entity.energy + 0.05);
         entity.trust = Math.max(0, entity.trust - 0.01);
-        entity.energy = Math.min(1, entity.energy + 0.03);
+        entity.mood = 'dizzy';
+        playChirp(200, 100, 0.09, 'sawtooth');
       }
-
-      // El cuerpo sigue sutilmente al dedo
-      entity.vx += (x - entity.x) * 0.02;
-      entity.vy += (y - entity.y) * 0.02;
-
-      deformNear(x, y, strokeSpeed < 10 ? 12 : -18);
     }
 
     function handleEnd() {
       isTouching = false;
+      setPurr(false);
+      entity.targetGazeX = 0;
+      entity.targetGazeY = 0;
     }
 
-    function deformNear(px, py, force) {
-      const dx = px - entity.x;
-      const dy = py - entity.y;
-      const touchAngle = Math.atan2(dy, dx);
-
-      entity.points.forEach(pt => {
-        let diff = Math.abs(pt.angle - touchAngle);
-        if (diff > Math.PI) diff = Math.PI * 2 - diff;
-        if (diff < 0.8) {
-          const impact = (1 - diff / 0.8) * force;
-          pt.velocity += impact;
-        }
-      });
-    }
-
-    // Eventos Mouse y Touch
+    // Listeners mouse y touch
     window.addEventListener('mousedown', e => handleStart(e.clientX, e.clientY));
     window.addEventListener('mousemove', e => handleMove(e.clientX, e.clientY));
     window.addEventListener('mouseup', handleEnd);
@@ -294,148 +391,222 @@
 
     window.addEventListener('touchend', handleEnd);
 
-    // --- Ciclo principal de actualización física y render ---
+    // --- RENDER CRT CON GLOW NEÓN & ABERRACIÓN CROMÁTICA ---
+
+    function drawPhosphorLine(drawFn, color, glowRadius = 14) {
+      // Aberración cromática sutil (típica de tubo CRT: separación rojo/azul en los bordes)
+      ctx.save();
+      ctx.translate(-1.5, 0);
+      ctx.strokeStyle = 'rgba(255, 0, 80, 0.45)';
+      ctx.lineWidth = 4;
+      drawFn();
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(1.5, 0);
+      ctx.strokeStyle = 'rgba(0, 243, 255, 0.45)';
+      ctx.lineWidth = 4;
+      drawFn();
+      ctx.restore();
+
+      // Trazo principal brillante con halo neón
+      ctx.save();
+      ctx.strokeStyle = '#ffffff';
+      ctx.shadowColor = color;
+      ctx.shadowBlur = glowRadius;
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      drawFn();
+      ctx.restore();
+    }
+
+    // Dibujado de ojos emotivos tipo emoticón
+    function drawEye(x, y, type, size = 18) {
+      const lookX = entity.gazeX * 9;
+      const lookY = entity.gazeY * 6;
+      const currentX = x + lookX;
+      const currentY = y + lookY;
+
+      drawPhosphorLine(() => {
+        ctx.beginPath();
+
+        if (entity.blinkProgress > 0.6) {
+          // Pestañeo: línea plana horizontal
+          ctx.moveTo(currentX - size, currentY);
+          ctx.lineTo(currentX + size, currentY);
+        } else if (type === 'happy') {
+          // ^  ^  (Ojos felices de arco)
+          ctx.arc(currentX, currentY + 4, size, Math.PI * 1.15, Math.PI * 1.85);
+        } else if (type === 'dizzy') {
+          // X  X  (Mareado / glitches)
+          ctx.moveTo(currentX - size * 0.7, currentY - size * 0.7);
+          ctx.lineTo(currentX + size * 0.7, currentY + size * 0.7);
+          ctx.moveTo(currentX + size * 0.7, currentY - size * 0.7);
+          ctx.lineTo(currentX - size * 0.7, currentY + size * 0.7);
+        } else if (type === 'sleepy') {
+          // -  -  (Relajado / meditando)
+          ctx.moveTo(currentX - size * 0.8, currentY);
+          ctx.lineTo(currentX + size * 0.8, currentY);
+        } else {
+          // •  •  (Ojo redondo abierto con brillo)
+          ctx.arc(currentX, currentY, size * 0.75, 0, Math.PI * 2);
+        }
+        ctx.stroke();
+      }, entity.color, 16);
+    }
+
+    // Dibujado de la boca neón
+    function drawMouth(cx, cy, type) {
+      const lookX = entity.gazeX * 4;
+      const lookY = entity.gazeY * 3;
+      const x = cx + lookX;
+      const y = cy + lookY;
+
+      drawPhosphorLine(() => {
+        ctx.beginPath();
+
+        if (type === 'smile') {
+          // Sonrisa suave curva ( u )
+          ctx.arc(x, y - 6, 16, Math.PI * 0.2, Math.PI * 0.8);
+        } else if (type === 'cat') {
+          // Boquita tipo animé / gato ( :3 o w )
+          ctx.arc(x - 7, y - 4, 7, Math.PI * 0.1, Math.PI * 0.9);
+          ctx.moveTo(x, y);
+          ctx.arc(x + 7, y - 4, 7, Math.PI * 0.1, Math.PI * 0.9);
+        } else if (type === 'open') {
+          // Sorpresa ( o )
+          ctx.ellipse(x, y, 7, 10, 0, 0, Math.PI * 2);
+        } else if (type === 'pout') {
+          // Puchero / Enfadado invertido ( n )
+          ctx.arc(x, y + 10, 12, Math.PI * 1.25, Math.PI * 1.75);
+        } else {
+          // Neutro / línea plana ( _ )
+          ctx.moveTo(x - 10, y);
+          ctx.lineTo(x + 10, y);
+        }
+        ctx.stroke();
+      }, entity.color, 12);
+    }
+
+    // Mejillas sonrojadas neón
+    function drawBlush(cx, cy, alpha) {
+      if (alpha <= 0.05) return;
+      ctx.save();
+      ctx.fillStyle = `rgba(255, 42, 133, ${alpha * 0.65})`;
+      ctx.shadowColor = '#ff2a85';
+      ctx.shadowBlur = 18;
+
+      // Tres pequeñas barritas neón a cada lado /// ///
+      [-1, 1].forEach(side => {
+        const bx = cx + side * 62;
+        const by = cy + 12;
+        for (let i = -1; i <= 1; i++) {
+          ctx.fillRect(bx + i * 5, by, 2, 7);
+        }
+      });
+      ctx.restore();
+    }
+
+    // --- BUCLE PRINCIPAL DE ANIMACIÓN Y FÍSICA ---
     let lastTime = performance.now();
 
     function loop(now) {
       const dt = (now - lastTime) / 1000;
       lastTime = now;
 
-      // 1. Metabolismo y evolución de afinidad
+      // 1. Suavizado de la mirada
+      entity.gazeX += (entity.targetGazeX - entity.gazeX) * 0.1;
+      entity.gazeY += (entity.targetGazeY - entity.gazeY) * 0.1;
+
+      // 2. Física del rebote
+      entity.bounceY *= 0.88;
+
+      // 3. Sistema de pestañeo procedural orgánico
+      entity.blinkTimer += dt;
+      if (entity.blinkTimer > 3.8) {
+        entity.blinkProgress += dt * 8;
+        if (entity.blinkProgress >= 1.2) {
+          entity.blinkTimer = Math.random() * -1.5; // Intervalo aleatorio
+          entity.blinkProgress = 0;
+        }
+      }
+
+      // 4. Decaimiento del sonrojo y la energía
+      if (!isTouching) {
+        entity.blush = Math.max(0, entity.blush - dt * 0.12);
+      }
+      entity.energy = Math.max(0.1, entity.energy - dt * 0.03);
+
+      // 5. Máquina de estados / Estado de ánimo
       entity.affinity = Math.round(entity.trust * 100);
-      affinityVal.textContent = entity.affinity + "%";
+      affinityVal.textContent = entity.affinity + '%';
 
-      // Color evolutivo: de frío (azul apagado) a cálido/luminoso (turquesa/esmeralda/violeta)
-      entity.hue = 190 + entity.affinity * 0.9 - entity.energy * 50;
+      let eyeType = 'open';
+      let mouthType = 'flat';
 
-      // 2. Latido adaptado al tempo aprendido
-      entity.heartbeatTimer += dt;
-      const beatPeriod = Math.max(0.4, entity.learnedTempo * (1.2 - entity.energy * 0.5));
-      const beatPhase = (entity.heartbeatTimer % beatPeriod) / beatPeriod;
-      const pulse = Math.sin(beatPhase * Math.PI * 2);
-
-      // Sonido reactivo según latido y contacto
-      if (isTouching) {
-        const audioFreq = 50 + entity.affinity * 0.8 + Math.max(0, pulse) * 20;
-        const audioGain = 0.05 + (1 - entity.energy) * 0.12;
-        const filterCutoff = 180 + entity.affinity * 4 + (pulse > 0 ? 120 : 0);
-        updateAudio(audioFreq, audioGain, filterCutoff);
+      if (entity.mood === 'dizzy' && entity.energy > 0.4) {
+        eyeType = 'dizzy';
+        mouthType = 'pout';
+        moodLabel.textContent = "MAREADO";
+        entity.color = '#ff2a85'; // Neón fucsia alerta
+      } else if (entity.blush > 0.35 || entity.trust > 0.65) {
+        eyeType = 'happy';
+        mouthType = entity.affinity > 75 ? 'cat' : 'smile';
+        moodLabel.textContent = "ENCARIÑADO";
+        entity.color = '#05ffa1'; // Neón verde esmeralda cálido
+      } else if (isTouching) {
+        eyeType = 'happy';
+        mouthType = 'smile';
+        moodLabel.textContent = "RONRONEANDO";
+        entity.color = '#00f3ff';
+      } else if (entity.energy < 0.15) {
+        eyeType = 'sleepy';
+        mouthType = 'flat';
+        moodLabel.textContent = "REPOSO";
+        entity.color = '#7289da';
       } else {
-        updateAudio(40, 0.01, 120); // Susurro tenue de fondo
+        eyeType = 'open';
+        mouthType = 'flat';
+        moodLabel.textContent = "CURIOSO";
+        entity.color = '#00f3ff';
       }
 
-      // 3. Física de la membrana elástica (resortes)
-      entity.points.forEach((pt, i) => {
-        // Ondulación orgánica basal
-        const noise = Math.sin(now * 0.002 + pt.angle * 3) * (6 * entity.energy);
-        const heartExpansion = Math.max(0, pulse) * (entity.affinity * 0.18 + 6);
-        const target = entity.baseRadius + noise + heartExpansion;
+      // Actualizar LED del chasis
+      led.style.setProperty('--phosphor', entity.color);
 
-        // Física Hooke + fricción
-        const force = (target - pt.distance) * 0.12;
-        pt.velocity = (pt.velocity + force) * 0.88;
-        pt.distance += pt.velocity;
-      });
+      // Guardar periódicamente
+      if (Math.random() < 0.01) save();
 
-      // Suavizado de tensión superficial entre nodos vecinos
-      for (let i = 0; i < entity.nodes; i++) {
-        const prev = entity.points[(i - 1 + entity.nodes) % entity.nodes];
-        const next = entity.points[(i + 1) % entity.nodes];
-        const curr = entity.points[i];
-        curr.distance = (prev.distance + next.distance + curr.distance * 2) / 4;
-      }
+      // --- DIBUJADO EN PANTALLA ---
+      ctx.clearRect(0, 0, cw, ch);
 
-      // 4. Inercia y retorno al centro
-      entity.x += entity.vx;
-      entity.y += entity.vy;
-      entity.vx += (cx - entity.x) * 0.03;
-      entity.vy += (cy - entity.y) * 0.03;
-      entity.vx *= 0.92;
-      entity.vy *= 0.92;
+      // Resplandor de fondo de tubo CRT encendido
+      const centerGrad = ctx.createRadialGradient(cw / 2, ch / 2, 10, cw / 2, ch / 2, cw * 0.6);
+      centerGrad.addColorStop(0, 'rgba(10, 25, 45, 0.4)');
+      centerGrad.addColorStop(1, 'rgba(2, 4, 8, 0.95)');
+      ctx.fillStyle = centerGrad;
+      ctx.fillRect(0, 0, cw, ch);
 
-      // Estado textual
-      if (entity.trust > 0.7) moodLabel.textContent = "Sintonizado / Ronroneando";
-      else if (entity.energy > 0.6) moodLabel.textContent = "Alerta / Nervioso";
-      else if (isTouching) moodLabel.textContent = "Receptivo";
-      else moodLabel.textContent = "En reposo";
+      // Parpadeo casi imperceptible del fósforo analógico (50/60Hz feeling)
+      const flicker = (Math.sin(now * 0.05) + Math.cos(now * 0.02)) * 0.015;
+      ctx.fillStyle = `rgba(0, 243, 255, ${0.02 + flicker})`;
+      ctx.fillRect(0, 0, cw, ch);
 
-      // --- DIBUJADO EN CANVAS ---
-      ctx.clearRect(0, 0, width, height);
+      // Posición de la cara en el centro del CRT
+      const faceCenterX = cw / 2;
+      const faceCenterY = (ch / 2) + entity.bounceY;
+      const eyeSpacing = 42;
 
-      // Núcleo brillante interno
-      const glowGrad = ctx.createRadialGradient(
-        entity.x, entity.y, 5,
-        entity.x, entity.y, entity.baseRadius * 1.8
-      );
-      glowGrad.addColorStop(0, `hsla(${entity.hue}, 100%, 85%, 0.85)`);
-      glowGrad.addColorStop(0.3, `hsla(${entity.hue}, 85%, 60%, ${0.25 + entity.affinity * 0.003})`);
-      glowGrad.addColorStop(1, 'transparent');
+      // Ojo izquierdo y derecho
+      drawEye(faceCenterX - eyeSpacing, faceCenterY - 14, eyeType);
+      drawEye(faceCenterX + eyeSpacing, faceCenterY - 14, eyeType);
 
-      ctx.fillStyle = glowGrad;
-      ctx.beginPath();
-      ctx.arc(entity.x, entity.y, entity.baseRadius * 1.8, 0, Math.PI * 2);
-      ctx.fill();
+      // Sonrojo
+      drawBlush(faceCenterX, faceCenterY, entity.blush);
 
-      // Membrana deformable continua (Curvas Bezier)
-      ctx.beginPath();
-      const firstX = entity.x + Math.cos(entity.points[0].angle) * entity.points[0].distance;
-      const firstY = entity.y + Math.sin(entity.points[0].angle) * entity.points[0].distance;
-      ctx.moveTo(firstX, firstY);
-
-      for (let i = 0; i < entity.nodes; i++) {
-        const nextIdx = (i + 1) % entity.nodes;
-        const p1 = entity.points[i];
-        const p2 = entity.points[nextIdx];
-
-        const x1 = entity.x + Math.cos(p1.angle) * p1.distance;
-        const y1 = entity.y + Math.sin(p1.angle) * p1.distance;
-        const x2 = entity.x + Math.cos(p2.angle) * p2.distance;
-        const y2 = entity.y + Math.sin(p2.angle) * p2.distance;
-
-        const midX = (x1 + x2) / 2;
-        const midY = (y1 + y2) / 2;
-
-        ctx.quadraticCurveTo(x1, y1, midX, midY);
-      }
-      ctx.closePath();
-
-      // Relleno de la criatura
-      const bodyGrad = ctx.createRadialGradient(
-        entity.x - 15, entity.y - 15, 10,
-        entity.x, entity.y, entity.baseRadius
-      );
-      bodyGrad.addColorStop(0, `hsla(${entity.hue + 20}, 90%, 75%, 0.9)`);
-      bodyGrad.addColorStop(0.7, `hsla(${entity.hue}, 80%, 40%, 0.75)`);
-      bodyGrad.addColorStop(1, `hsla(${entity.hue - 20}, 90%, 15%, 0.85)`);
-
-      ctx.fillStyle = bodyGrad;
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = `hsla(${entity.hue}, 100%, 85%, 0.6)`;
-      ctx.stroke();
-
-      // Ojos/Sensores que miran al cursor o al centro
-      const lookTargetX = isTouching ? lastX : cx;
-      const lookTargetY = isTouching ? lastY : cy;
-      const lookAngle = Math.atan2(lookTargetY - entity.y, lookTargetX - entity.x);
-      const lookDist = Math.min(12, Math.hypot(lookTargetX - entity.x, lookTargetY - entity.y) * 0.05);
-
-      const eyeOffsetX = Math.cos(lookAngle) * lookDist;
-      const eyeOffsetY = Math.sin(lookAngle) * lookDist;
-
-      // Dibujar dos focos oculares mínimos
-      ctx.fillStyle = '#070b14';
-      ctx.beginPath();
-      ctx.arc(entity.x - 14 + eyeOffsetX, entity.y - 4 + eyeOffsetY, 4.5, 0, Math.PI * 2);
-      ctx.arc(entity.x + 14 + eyeOffsetX, entity.y - 4 + eyeOffsetY, 4.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Brillo en los ojos
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(entity.x - 15 + eyeOffsetX, entity.y - 6 + eyeOffsetY, 1.5, 0, Math.PI * 2);
-      ctx.arc(entity.x + 13 + eyeOffsetX, entity.y - 6 + eyeOffsetY, 1.5, 0, Math.PI * 2);
-      ctx.fill();
+      // Boca
+      drawMouth(faceCenterX, faceCenterY + 28, mouthType);
 
       requestAnimationFrame(loop);
     }
