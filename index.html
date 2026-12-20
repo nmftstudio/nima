@@ -1,982 +1,1056 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>NIMA·08 — Entidad Cósmica & P2P</title>
-<link rel="icon" href="data:,">
-<style>
-:root{--bg:#020306}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:radial-gradient(130% 100% at 50% 0%,#060e18 0%,#020306 65%);color:#aeeef5;font:12px ui-monospace,Menlo,Consolas,monospace;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
-#app{height:100%;display:flex;flex-direction:column;max-width:900px;margin:0 auto;padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom)}
-header{display:flex;justify-content:space-between;align-items:center;padding:7px 2px;letter-spacing:.14em;font-size:11px;color:#5fbfaf}
-header b{color:#3ffff0;text-shadow:0 0 8px #3ffff0}
-#stage{flex:1;position:relative;min-height:0}
-#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-footer{padding:4px 0 8px}
-#thought{min-height:2.4em;color:#b2f4ff;font-size:12.5px;line-height:1.25;text-shadow:0 0 8px #2ac7eb;padding:3px 2px}
-#thought::before{content:'› ';color:#ff4fd8}
-.bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:3px 8px;margin:3px 0}
-.bar{font-size:8.5px;letter-spacing:.1em;color:#5a9a8c}
-.bar b{display:block;height:3.5px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;margin-top:2px}
-.bar u{display:block;height:100%;width:0;background:linear-gradient(90deg,#3ffff0,#ff4fd8);transition:width .3s}
-.chips{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0;font-size:9.5px;color:#7ebcb0}
-.chips span{border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:2px 6px;background:rgba(255,255,255,.03)}
-.chips span.act{border-color:#3ffff0;color:#cafffa;background:rgba(63,255,240,.12);box-shadow:0 0 8px rgba(63,255,240,.3)}
-.btns{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
-button,input{touch-action:manipulation}
-button{font:inherit;font-size:11px;color:#cff;background:rgba(255,255,255,.06);border:1px solid rgba(120,255,255,.3);border-radius:9px;padding:6px 9px;backdrop-filter:blur(6px);cursor:pointer}
-button.on{background:rgba(63,255,240,.18);box-shadow:0 0 12px rgba(63,255,240,.45);border-color:#3ffff0}
-#sensRow{display:none;align-items:center;gap:5px;color:#7ebcb0;font-size:9px}
-#sensRow.show{display:flex}
-.note{margin-top:4px;font-size:8.5px;color:#455a66;line-height:1.25}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>NIMA·08 — Entidad Cósmica & Ecosistema Acústico</title>
+  <style>
+    :root {
+      --bg: #03060a;
+      --crt-plastic: #111722;
+      --p-hue: 180;
+      --p-color: hsl(var(--p-hue), 100%, 65%);
+      --p-dim: hsl(var(--p-hue), 70%, 25%);
+      --p-rgb: 0, 255, 210;
+      --font-mono: "SF Mono", "Fira Code", "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      background: var(--bg);
+      color: #c0d0e0;
+      font-family: var(--font-mono);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      overflow-x: hidden;
+    }
+
+    /* BARRA SUPERIOR */
+    .header-hud {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      color: rgba(255, 255, 255, 0.45);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 8px;
+    }
+
+    .specimen-tag {
+      color: var(--p-color);
+      font-weight: bold;
+      text-shadow: 0 0 8px rgba(var(--p-rgb), 0.6);
+    }
+
+    /* CHASIS CRT TV - SIMÉTRICO Y ROBUSTO */
+    .stage {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: auto 0;
+      width: 100%;
+    }
+
+    .crt-housing {
+      position: relative;
+      width: min(88vw, 400px);
+      height: min(88vw, 400px);
+      background: linear-gradient(165deg, #1f2937 0%, #111827 50%, #090d14 100%);
+      border-radius: 36px;
+      padding: 14px;
+      box-shadow:
+        0 25px 50px -12px rgba(0, 0, 0, 0.9),
+        0 0 0 1px rgba(255, 255, 255, 0.1),
+        inset 0 2px 3px rgba(255, 255, 255, 0.2),
+        inset 0 -3px 8px rgba(0, 0, 0, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Tornillos de bisel retro */
+    .crt-housing::before, .crt-housing::after {
+      content: '';
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #2a3648;
+      box-shadow: inset 0 1px 1px rgba(0,0,0,0.8), 0 1px 1px rgba(255,255,255,0.1);
+    }
+    .crt-housing::before { top: 8px; left: 16px; }
+    .crt-housing::after { bottom: 8px; right: 16px; }
+
+    .crt-bezel {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #020408;
+      border: 2px solid rgba(255, 255, 255, 0.06);
+      box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.95);
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #phosphor-canvas { opacity: 0.88; }
+    #screen-canvas { z-index: 2; }
+    #fracture-canvas { z-index: 3; pointer-events: none; }
+
+    /* LENTE DE CRISTAL & SCANLINES */
+    .crt-glass {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      pointer-events: none;
+      z-index: 4;
+      background:
+        radial-gradient(circle at 50% 50%, transparent 60%, rgba(0,0,0,0.45) 100%),
+        linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
+        linear-gradient(90deg, rgba(255,0,0,0.03), rgba(0,255,0,0.01), rgba(0,0,255,0.03));
+      background-size: 100% 100%, 100% 4px, 6px 100%;
+      box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.7);
+    }
+
+    .crt-reflection {
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 45%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, transparent 100%);
+      border-radius: 22px 22px 120px 120px;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* LED DE ESTADO */
+    .power-led {
+      position: absolute;
+      bottom: 6px;
+      left: 20px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--p-color);
+      box-shadow: 0 0 8px var(--p-color);
+      opacity: 0.8;
+      animation: pulseLed 3s infinite ease-in-out;
+    }
+
+    @keyframes pulseLed {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 1; }
+    }
+
+    /* HUD INFERIOR Y TELEMETRÍA */
+    .hud-panel {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .status-line {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.55);
+      line-height: 1.4;
+      min-height: 16px;
+    }
+    .status-line span { color: var(--p-color); }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      font-size: 9px;
+      letter-spacing: 1px;
+      color: rgba(255, 255, 255, 0.35);
+    }
+
+    .metric-box {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 6px;
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .metric-bar {
+      height: 3px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .metric-fill {
+      height: 100%;
+      background: var(--p-color);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .sensor-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      font-size: 9px;
+      padding: 3px 7px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.4);
+    }
+    .chip.active {
+      color: var(--p-color);
+      border-color: rgba(var(--p-rgb), 0.4);
+      background: rgba(var(--p-rgb), 0.08);
+    }
+
+    /* CONTROLES */
+    .controls-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    button {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 11px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+    }
+
+    button:hover, button:active {
+      background: rgba(var(--p-rgb), 0.12);
+      border-color: var(--p-color);
+      color: var(--p-color);
+      box-shadow: 0 0 10px rgba(var(--p-rgb), 0.25);
+    }
+
+    button.active-btn {
+      background: rgba(var(--p-rgb), 0.18);
+      border-color: var(--p-color);
+      color: var(--p-color);
+    }
+
+    .footer-desc {
+      font-size: 8.5px;
+      color: rgba(255, 255, 255, 0.22);
+      text-align: center;
+      margin-top: 4px;
+    }
+  </style>
 </head>
 <body>
-<div id="app">
-  <header><b id="entName">NIMA</b><span id="stg">GENOMA ÚNICO</span><span id="clk">--:--</span></header>
-  <div id="stage"><canvas id="c"></canvas></div>
-  <footer>
-    <div id="thought"></div>
-    <div class="bars">
-      <div class="bar">VÍNCULO<b><u id="bA"></u></b></div>
-      <div class="bar">RED ACTIVA<b><u id="bE"></u></b></div>
-      <div class="bar">ÁNIMO<b><u id="bV"></u></b></div>
-      <div class="bar">SINAPSIS<b><u id="bS"></u></b></div>
-      <div class="bar">LUNA<b><u id="bL"></u></b></div>
-      <div class="bar">ENTROPÍA<b><u id="bEn"></u></b></div>
+
+  <!-- HEADER -->
+  <header class="header-hud">
+    <div class="specimen-tag" id="hud-id">NIMA·08</div>
+    <div id="hud-affinity">SINC BIORRITMO</div>
+    <div id="hud-clock">00:00</div>
+  </header>
+
+  <!-- CHASIS CRT -->
+  <main class="stage">
+    <div class="crt-housing">
+      <div class="crt-bezel">
+        <canvas id="phosphor-canvas"></canvas>
+        <canvas id="screen-canvas"></canvas>
+        <canvas id="fracture-canvas"></canvas>
+        <div class="crt-glass"></div>
+        <div class="crt-reflection"></div>
+      </div>
+      <div class="power-led" id="power-led"></div>
     </div>
-    <div class="chips">
-      <span id="cL">LUZ —</span>
-      <span id="cS">SONIDO —</span>
-      <span id="cG">GRAV 0,1g</span>
-      <span id="cMoon">LUNA 🌑</span>
-      <span id="cP2p">P2P STANDBY</span>
+  </main>
+
+  <!-- TELEMETRÍA Y CONTROLES -->
+  <footer class="hud-panel">
+    <div class="status-line" id="status-line">&gt; iniciando organismo biocirbernético...</div>
+
+    <div class="sensor-chips">
+      <div class="chip" id="chip-opt">LUZ —</div>
+      <div class="chip" id="chip-mic">SONIDO —</div>
+      <div class="chip" id="chip-som">GRAV 0.0, 1.0g</div>
+      <div class="chip" id="chip-luna">🌙 SINC</div>
+      <div class="chip" id="chip-p2p">P2P STANDBY</div>
     </div>
-    <div class="btns">
-      <button id="bBrain">🧠 Red</button>
-      <button id="bGen">📜 Espécimen</button>
-      <button id="bP2pSong">📡 Canto P2P</button>
-      <button id="bSoma" class="on">🧭 Cuerpo</button>
-      <button id="bCam">📷 Ojos</button>
-      <button id="bMic">🎙 Oído</button>
-      <button id="bSnd" class="on">🔊 Voz</button>
-      <button id="bFossil">💎 Fósil</button>
-      <button id="bRst">⌫ Reset</button>
-      <label id="sensRow">SENS <input id="sens" type="range" min="0.4" max="2.5" step="0.1" value="1"></label>
+
+    <div class="telemetry-grid">
+      <div class="metric-box">
+        <span>VÍNCULO</span>
+        <div class="metric-bar"><div class="metric-fill" id="bar-bond"></div></div>
+      </div>
+      <div class="metric-box">
+        <span>RED ACTIVA</span>
+        <div class="metric-bar"><div class="metric-fill" id="bar-net"></div></div>
+      </div>
+      <div class="metric-box">
+        <span>ÁNIMO</span>
+        <div class="metric-bar"><div class="metric-fill" id="bar-mood"></div></div>
+      </div>
+      <div class="metric-box">
+        <span>ENTROPÍA</span>
+        <div class="metric-bar"><div class="metric-fill" id="bar-ent"></div></div>
+      </div>
     </div>
-    <div class="note">Ecosistema acústico P2P sin internet. Fracturas CRT por caída, quemado de fósforo y biorritmo astronómico puro.</div>
+
+    <div class="controls-row">
+      <button id="btn-net" title="Visualizar Red Hebbiana">🧠 Red</button>
+      <button id="btn-p2p" title="Emitir Canto Acústico P2P">🐬 Canto P2P</button>
+      <button id="btn-body" title="Activar Sensores Inerciales">🧭 Cuerpo</button>
+      <button id="btn-cam" title="Activar Ojo Óptico">👁️ Ojos</button>
+      <button id="btn-mic" title="Activar Oído Acústico">👂 Oído</button>
+      <button id="btn-vox" class="active-btn" title="Activar/Silenciar Voz">🔊 Voz</button>
+      <button id="btn-fossil" title="Exportar Fósil Vectorial SVG">💎 Fósil</button>
+      <button id="btn-reset" title="Reiniciar Genoma">☣️ Reset</button>
+    </div>
+
+    <div class="footer-desc">
+      NIMA·08 — Hebbian Liquid Reservoir • Acoustic FSK P2P Modem • Formant Vocal Tract • Gravitational Somatics
+    </div>
   </footer>
-</div>
 
-<script>
-(()=>{
-'use strict';
-/* ================= utilidades ================= */
-const $=id=>document.getElementById(id);
-const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v;
-const lerp=(a,b,t)=>a+(b-a)*t;
-const rnd=(a,b)=>a+Math.random()*(b-a);
-const pick=a=>a[(Math.random()*a.length)|0];
-const hlerp=(a,b,t)=>(a+(((b-a+540)%360)-180)*t+360)%360;
-const hr=()=>new Date().getHours();
-const now=()=>performance.now();
-const TAU=Math.PI*2;
-const fmtDur=ms=>{const s=ms/1000;if(s<90)return 'unos segundos';const m=s/60;if(m<90)return Math.round(m)+' min';const h=m/60;if(h<36)return Math.round(h)+' h';return Math.round(h/24)+' días'};
+  <script>
+    /* =========================================================================
+       NIMA·08: BIOCIBERNÉTICA INTEGRAL
+       ========================================================================= */
 
-/* ================= 1. SINGULARIDAD GENÓMICA AL NACER ================= */
-function makeUniqueGenotype(){
-  const GLYPHS=['Ψ','Ω','Δ','Σ','λ','Φ','Ж','✦','Ϟ','∞','Ϙ','Ϡ'];
-  const AFFS=['heliófila','umbrófila','noctámbula','acústica','telúrica'];
-  const id=`NIMA·${pick(GLYPHS)}-${Math.floor(100+Math.random()*900)}`;
-  return {
-    id,
-    birthEpoch: Date.now(),
-    baseHue: Math.floor(Math.random()*360),
-    formantShift: rnd(0.82, 1.25), // Variación biológica de cuerdas vocales
-    affinity: pick(AFFS),
-    innateCur: rnd(0.3, 0.85),
-    innateSer: rnd(0.2, 0.8),
-    innateJue: rnd(0.2, 0.8),
-    eyeStyle: pick(['dot','star','wide']),
-    p2pAncestry: []
-  };
-}
+    // --- 1. GENOMA Y PERSISTENCIA ---
+    const STORAGE_KEY = 'nima_v8_state';
+    let genome = {
+      id: 'NIMA·Ϙ-' + Math.floor(100 + Math.random() * 900),
+      hue: Math.floor(140 + Math.random() * 120), // Paleta verde-cian-azul fosforoso
+      affinity: Math.random() > 0.5 ? 'heliófila' : 'noctámbula',
+      formantScale: 0.85 + Math.random() * 0.3,
+      bond: 0.25,
+      entropy: 0.05,
+      scars: [],
+      synapses: null,
+      birthTime: Date.now()
+    };
 
-/* ================= 2. BIORRITMO ASTRONÓMICO PURO (Sin GPS) ================= */
-function getCelestialState(){
-  const d=new Date();
-  // Fase lunar analítica (Ciclo sinódico: 29.530588853 días desde Jan 6 2000)
-  const moonDays = ((d.getTime()/86400000) - 10957.5) % 29.530588853;
-  const phase = (moonDays / 29.530588853 + 1) % 1; // 0..1 (0: Nueva, 0.5: Llena)
-  let name='🌑 Nueva';
-  if(phase>0.1&&phase<0.4) name='🌓 Creciente';
-  else if(phase>=0.4&&phase<=0.6) name='🌕 Llena';
-  else if(phase>0.6&&phase<0.9) name='🌗 Menguante';
-  
-  // Elevación solar teórica por hora del día
-  const solarElevation = Math.sin((d.getHours() + d.getMinutes()/60 - 6) / 24 * TAU);
-  return { phase, name, solarElevation, isFullMoon: phase>=0.4&&phase<=0.6 };
-}
-
-/* ================= CEREBRO RECURRENTE LÍQUIDO ================= */
-const N_NODES = 32, N_INPUTS = 8;
-const BRAIN = {
-  x: new Float32Array(N_NODES), xPrev: new Float32Array(N_NODES), b: new Float32Array(N_NODES),
-  Win: new Float32Array(N_NODES * N_INPUTS), W: new Float32Array(N_NODES * N_NODES), Winit: new Float32Array(N_NODES * N_NODES),
-  nodePos: [], u: new Float32Array(N_INPUTS), activity: 0, plasticity: 0.002, learnedCooc: 0, replayBuffer: []
-};
-let seed = 77; function prng(){seed=(seed*9301+49297)%233280;return seed/233280}
-
-function initBrain(){
-  for(let i=0;i<N_NODES;i++){
-    const ring=i<16?0.72:0.42, ang=(i%16)/16*TAU;
-    BRAIN.nodePos.push({x:Math.cos(ang)*ring,y:Math.sin(ang)*ring});
-    BRAIN.b[i]=(prng()-0.5)*0.15;
-  }
-  for(let i=0;i<BRAIN.Win.length;i++) BRAIN.Win[i]=prng()<0.4?(prng()-0.5)*1.8:0;
-  for(let i=0;i<N_NODES;i++){
-    for(let j=0;j<N_NODES;j++){
-      const idx=i*N_NODES+j;
-      if(i!==j&&prng()<0.28){const w=(prng()-0.5)*0.85;BRAIN.W[idx]=w;BRAIN.Winit[idx]=w}
-      else{BRAIN.W[idx]=0;BRAIN.Winit[idx]=0}
+    function loadGenome() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          genome = { ...genome, ...parsed };
+        } catch (e) { console.warn('Corrupción genómica, regenerando:', e); }
+      }
+      applyGenomicTheme();
     }
-  }
-}
-initBrain();
 
-/* ================= MEMORIA PERSISTENTE & ENTROPÍA ================= */
-const KEY='nima_v8';
-const mkDef=()=>({
-  geno: makeUniqueGenotype(),
-  born: Date.now(), last: Date.now(), visits: 0, xp: 0, aff: 20, sens: 1,
-  entropy: 0, // Desgaste / Ciclo vital
-  scars: [],  // Fracturas físicas del vidrio
-  brainWeights: Array.from(BRAIN.W)
-});
-
-function load(){
-  try{
-    const j=JSON.parse(localStorage.getItem(KEY));
-    if(j&&j.geno&&Array.isArray(j.brainWeights)){
-      for(let i=0;i<BRAIN.W.length;i++) BRAIN.W[i]=j.brainWeights[i];
-      return Object.assign(mkDef(),j);
+    function saveGenome() {
+      genome.synapses = Array.from(reservoir.weights);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(genome));
     }
-  }catch(e){}
-  return mkDef();
-}
-let S=load();
-const firstEver=S.visits===0;
-S.visits++;
-function save(){
-  try{
-    S.last=Date.now();
-    S.brainWeights=Array.from(BRAIN.W);
-    localStorage.setItem(KEY,JSON.stringify(S));
-  }catch(e){}
-}
 
-/* ================= ESTADO OPERATIVO ================= */
-const R={energy:0.8,val:0,aro:0.3,sleep:0,pulse:0,glitch:0};
-const TM={vocalEnd:0,drop:0,save:0,dreamReplay:0,p2pCool:0,burnStep:0};
-const P={x:0,y:0,px:0,py:0,pt:0,has:false,down:false,downT:0,dist:0,v:0,stroke:0};
-const sense={cam:false,mic:false,soma:true};
-let lastAct=now(),lastPtr=-1e9,NOW=now();
-let view='face'; // 'face' | 'brain' | 'gen'
-const bub={txt:'',t:0};
-let p2pCoupledUntil=0;
-
-/* ================= FISIOLOGÍA SOMÁTICA & TRAUMA ================= */
-const SOMA={gx:0,gy:1,jerk:0,upsideDown:false,supported:false};
-
-function addPhysicalScar(x,y,force){
-  if(S.scars.length>=6)return;
-  const numSegs=3+Math.floor(Math.random()*4);
-  const lines=[];
-  let cx=0,cy=0;
-  for(let i=0;i<numSegs;i++){
-    const nx=cx+rnd(-35,35),ny=cy+rnd(-35,35);
-    lines.push([cx,cy,nx,ny]);cx=nx;cy=ny;
-  }
-  S.scars.push({x,y,lines,force});
-  S.entropy=Math.min(100,S.entropy+12);
-  save();
-}
-
-/* ================= TRACTO VOCAL FÍSICO ================= */
-let AC=null,master=null,muted=false,ownUntil=0;
-let vtGlottis=null,vtGlottisGain=null,vtNoise=null,vtNoiseGain=null;
-let vtF1=null,vtF2=null,vtF3=null,vtMouthGain=null;
-let vtPurrGain=null;
-const VT_PARAM={open:0,width:.2};
-
-const FORMANTS={
-  a:[800,1250,2500],e:[520,1850,2550],i:[320,2300,3000],o:[500,950,2400],u:[320,800,2300],
-  m:[260,1100,2200],sigh:[600,1400,2400]
-};
-
-function initVocalTract(){
-  if(AC)return AC;
-  try{
-    AC=new (window.AudioContext||window.webkitAudioContext)();
-    master=AC.createGain();master.gain.value=muted?0:.75;master.connect(AC.destination);
-    vtGlottis=AC.createOscillator();vtGlottis.type='sawtooth';vtGlottis.frequency.value=220*S.geno.formantShift;
-    const glotFilt=AC.createBiquadFilter();glotFilt.type='lowpass';glotFilt.frequency.value=1800;
-    vtGlottisGain=AC.createGain();vtGlottisGain.gain.value=0;
-    vtGlottis.connect(glotFilt);glotFilt.connect(vtGlottisGain);
-
-    const nBuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=nBuf.getChannelData(0);
-    for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*.4;
-    vtNoise=AC.createBufferSource();vtNoise.buffer=nBuf;vtNoise.loop=true;
-    const noiseFilt=AC.createBiquadFilter();noiseFilt.type='bandpass';noiseFilt.frequency.value=1400;noiseFilt.Q.value=.8;
-    vtNoiseGain=AC.createGain();vtNoiseGain.gain.value=0;
-    vtNoise.connect(noiseFilt);noiseFilt.connect(vtNoiseGain);
-
-    const pharynx=AC.createGain();pharynx.gain.value=1;
-    vtGlottisGain.connect(pharynx);vtNoiseGain.connect(pharynx);
-
-    vtF1=AC.createBiquadFilter();vtF1.type='bandpass';vtF1.frequency.value=500;vtF1.Q.value=5.5;
-    vtF2=AC.createBiquadFilter();vtF2.type='bandpass';vtF2.frequency.value=1500;vtF2.Q.value=7.0;
-    vtF3=AC.createBiquadFilter();vtF3.type='bandpass';vtF3.frequency.value=2500;vtF3.Q.value=9.0;
-
-    const fMix=AC.createGain();fMix.gain.value=1.8;
-    pharynx.connect(vtF1);vtF1.connect(fMix);
-    pharynx.connect(vtF2);vtF2.connect(fMix);
-    pharynx.connect(vtF3);vtF3.connect(fMix);
-
-    vtMouthGain=AC.createGain();vtMouthGain.gain.value=0;
-    fMix.connect(vtMouthGain);vtMouthGain.connect(master);
-
-    const purrOsc=AC.createOscillator();purrOsc.type='triangle';purrOsc.frequency.value=48;
-    const purrLfo=AC.createOscillator();purrLfo.frequency.value=24;
-    const purrAm=AC.createGain();purrAm.gain.value=0;
-    const lfoG=AC.createGain();lfoG.gain.value=.6;
-    vtPurrGain=AC.createGain();vtPurrGain.gain.value=0;
-    purrLfo.connect(lfoG);lfoG.connect(purrAm.gain);
-    purrOsc.connect(purrAm);purrAm.connect(vtPurrGain);vtPurrGain.connect(master);
-
-    vtGlottis.start();vtNoise.start();purrOsc.start();purrLfo.start();
-  }catch(e){AC=null}
-  if(AC&&AC.state==='suspended')AC.resume();
-  return AC;
-}
-
-function vocalizePhoneme(vowel,pitch,breath,vol,t0,dur){
-  if(muted||!AC)return;
-  const shift=S.geno.formantShift;
-  const f=FORMANTS[vowel]||FORMANTS.a;
-  vtGlottis.frequency.setTargetAtTime(pitch*shift*(1+rnd(-.015,.015)),t0,.02);
-  vtF1.frequency.setTargetAtTime(f[0]*shift,t0,.03);
-  vtF2.frequency.setTargetAtTime(f[1]*shift,t0,.03);
-  vtF3.frequency.setTargetAtTime(f[2]*shift,t0,.03);
-  vtGlottisGain.gain.setTargetAtTime((1-breath)*vol,t0,.02);
-  vtNoiseGain.gain.setTargetAtTime(breath*vol*1.2,t0,.02);
-  vtMouthGain.gain.setTargetAtTime(vol,t0,.025);
-  vtMouthGain.gain.setTargetAtTime(.0001,t0+dur*.8,.04);
-
-  VT_PARAM.open=clamp((f[0]-250)/650,0,1);
-  VT_PARAM.width=clamp((f[1]-800)/1600,0,1);
-}
-
-function vocalGesture(kind){
-  if(muted)return;
-  const a=initVocalTract();if(!a)return;
-  const nowA=a.currentTime;
-  let totalDur=0;
-  const basePitch=210+R.val*30;
-
-  if(kind==='sigh'){
-    vocalizePhoneme('sigh',basePitch*.8,.95,.22,nowA,.8);totalDur=900;bub.txt='~ ~';
-  }else if(kind==='coo'){
-    vocalizePhoneme('u',basePitch*1.1,.15,.28,nowA,.28);
-    vocalizePhoneme('o',basePitch*1.25,.1,.32,nowA+.22,.28);
-    vocalizePhoneme('m',basePitch*.95,.05,.26,nowA+.44,.38);
-    totalDur=850;bub.txt='◌ ✦';
-  }else if(kind==='whimper'){
-    vocalizePhoneme('i',basePitch*1.6,.4,.25,nowA,.18);
-    vocalizePhoneme('u',basePitch*1.1,.2,.18,nowA+.15,.24);
-    totalDur=450;bub.txt='△ ·';
-  }else if(kind==='gasp'){
-    vocalizePhoneme('sigh',basePitch*1.8,.99,.45,nowA,.18);totalDur=280;bub.txt='¡ !';
-  }else if(kind==='babble'){
-    const n=2+((Math.random()*3)|0),vs=['a','e','i','o','u','m'];
-    let p=basePitch*rnd(.9,1.2),d=0,txt='';
-    for(let i=0;i<n;i++){
-      const v=pick(vs);p=clamp(p*rnd(.85,1.22),140,420);const sylDur=rnd(.12,.22);
-      vocalizePhoneme(v,p,rnd(.05,.28),rnd(.22,.35),nowA+d,sylDur);
-      d+=sylDur*.85;txt+=v==='m'?'○':'◇';
+    function applyGenomicTheme() {
+      document.documentElement.style.setProperty('--p-hue', genome.hue);
+      document.getElementById('hud-id').textContent = genome.id;
+      document.getElementById('hud-affinity').textContent = `${genome.affinity.toUpperCase()}`;
     }
-    totalDur=d*1000+100;bub.txt=txt;
-  }
-  bub.t=now();
-  ownUntil=Math.max(ownUntil,now()+totalDur+150);
-  TM.vocalEnd=now()+totalDur;
-}
 
-/* ================= 3. MÓDEM ACÚSTICO P2P (Canto cetáceo entre dispositivos) ================= */
-// Frecuencias ortogonales audibles distintivas para el enlace en el aire
-const P2P_FREQS = [2150, 2450, 2750, 3050];
+    // --- 2. RESERVORIO LÍQUIDO RECURRENTE (32 Nodos / 1024 Sinapsis) ---
+    const N_NODES = 32;
+    const reservoir = {
+      nodes: new Float32Array(N_NODES),
+      weights: new Float32Array(N_NODES * N_NODES),
+      inputs: new Float32Array(8), // [lux, sound, gravX, gravY, jerk, tap, p2p, time]
+      leak: 0.35,
+      eta: 0.002, // Tasa de aprendizaje Hebbiano
 
-function emitP2pSong(){
-  if(muted||!AC)return;
-  const t0=AC.currentTime;
-  const geneNote = Math.floor((S.geno.baseHue / 360) * P2P_FREQS.length);
-  const song = [P2P_FREQS[0], P2P_FREQS[geneNote % 4], P2P_FREQS[(geneNote+2)%4], P2P_FREQS[3]];
-  
-  song.forEach((f,i)=>{
-    const osc=AC.createOscillator();const g=AC.createGain();
-    osc.type='sine';osc.frequency.setValueAtTime(f, t0 + i*0.12);
-    g.gain.setValueAtTime(0, t0 + i*0.12);
-    g.gain.linearRampToValueAtTime(0.28, t0 + i*0.12 + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.001, t0 + i*0.12 + 0.11);
-    osc.connect(g);g.connect(master);
-    osc.start(t0 + i*0.12);osc.stop(t0 + i*0.12 + 0.12);
-  });
-  ownUntil = Math.max(ownUntil, now() + 700);
-  bub.txt='📡 ♫';bub.t=now();
-  think('emitiendo canto de identificación genética P2P...', true);
-}
+      init() {
+        if (genome.synapses && genome.synapses.length === N_NODES * N_NODES) {
+          this.weights.set(genome.synapses);
+        } else {
+          for (let i = 0; i < this.weights.length; i++) {
+            this.weights[i] = (Math.random() * 2 - 1) * 0.45;
+          }
+        }
+      },
 
-function onPeerDetected(remoteFreqBin){
-  const t=now();
-  if(t<TM.p2pCool)return;
-  TM.p2pCool=t+12000;p2pCoupledUntil=t+10000;
-  
-  // Hibridación genética somática por aire
-  const deltaHue = (remoteFreqBin * 90) % 360;
-  S.geno.baseHue = hlerp(S.geno.baseHue, deltaHue, 0.35);
-  S.aff = clamp(S.aff + 5, 0, 100);
-  R.pulse = 1;R.glitch = 0.5;
-  
-  // Excitación neural mutua
-  for(let i=0;i<8;i++) BRAIN.x[i] = 0.9;
-  vocalGesture('coo');
-  think('¡especimen detectado en el aire! entrelazamiento acústico y cruce genético.', true);
-  save();
-}
+      step() {
+        const next = new Float32Array(N_NODES);
+        for (let i = 0; i < N_NODES; i++) {
+          let sum = 0;
+          for (let j = 0; j < N_NODES; j++) {
+            sum += this.nodes[j] * this.weights[i * N_NODES + j];
+          }
+          // Inyección de entradas sensoriales a nodos específicos
+          sum += this.inputs[i % 8] * 1.2;
+          next[i] = (1 - this.leak) * this.nodes[i] + this.leak * Math.tanh(sum);
 
-/* ================= frases ================= */
-const th={full:'',pos:0,cool:0,shown:'',el:$('thought')};
-function think(txt,force){const t=now();if(!force&&t<th.cool)return false;th.cool=t+5200;th.full=txt;th.pos=0;return true}
+          // Plasticidad Hebbiana continua con regla de Oja
+          if (Math.abs(this.nodes[i]) > 0.05) {
+            for (let j = 0; j < N_NODES; j++) {
+              const idx = i * N_NODES + j;
+              this.weights[idx] += this.eta * (this.nodes[i] * this.nodes[j] - this.nodes[i] * this.nodes[i] * this.weights[idx]);
+              this.weights[idx] = Math.max(-1.5, Math.min(1.5, this.weights[idx]));
+            }
+          }
+        }
+        this.nodes.set(next);
+      },
 
-/* ================= SENSORES SOMÁTICOS ================= */
-function setupSoma(){
-  if(!window.DeviceOrientationEvent&&!window.DeviceMotionEvent)return;
-  SOMA.supported=true;
-  window.addEventListener('deviceorientation',e=>{
-    if(e.beta==null||e.gamma==null)return;
-    const radB=e.beta*Math.PI/180,radG=e.gamma*Math.PI/180;
-    SOMA.gx=clamp(Math.sin(radG),-1,1);
-    SOMA.gy=clamp(Math.sin(radB),-1,1);
-    const inv=e.beta>125||e.beta<-125;
-    if(inv&&!SOMA.upsideDown){
-      SOMA.upsideDown=true;R.glitch=.8;vocalGesture('whimper');
-      think('cabeza abajo: sangre en el visor.',true);
-    }else if(!inv&&SOMA.upsideDown){
-      SOMA.upsideDown=false;vocalGesture('sigh');
+      getEnergy() {
+        let e = 0;
+        for (let i = 0; i < N_NODES; i++) e += Math.abs(this.nodes[i]);
+        return e / N_NODES;
+      }
+    };
+
+    // --- 3. MOTOR BIOMECÁNICO DE VOZ FORMÁNTICA (Web Audio API) ---
+    let audioCtx = null;
+    let voiceMaster = null;
+    let glottalOsc = null;
+    let breathNoise = null;
+    let formants = [];
+    let isVoiceMuted = false;
+
+    const VOWELS = {
+      a: [800, 1250, 2500],
+      e: [520, 1850, 2550],
+      i: [320, 2300, 3000],
+      o: [500, 950, 2400],
+      u: [320, 800, 2300],
+      sigh: [600, 1400, 2400]
+    };
+
+    function initAudio() {
+      if (audioCtx) return;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+      voiceMaster = audioCtx.createGain();
+      voiceMaster.gain.setValueAtTime(0.2, audioCtx.currentTime);
+      voiceMaster.connect(audioCtx.destination);
+
+      // Oscilador glotal
+      glottalOsc = audioCtx.createOscillator();
+      glottalOsc.type = 'sawtooth';
+      glottalOsc.frequency.setValueAtTime(140 * genome.formantScale, audioCtx.currentTime);
+
+      const glottisGain = audioCtx.createGain();
+      glottisGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      glottalOsc.connect(glottisGain);
+      glottalOsc.start();
+
+      // Ruido de aspiración pulmonar
+      const bufferSize = audioCtx.sampleRate * 2;
+      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
+
+      breathNoise = audioCtx.createBufferSource();
+      breathNoise.buffer = noiseBuffer;
+      breathNoise.loop = true;
+
+      const breathFilter = audioCtx.createBiquadFilter();
+      breathFilter.type = 'bandpass';
+      breathFilter.frequency.value = 1200;
+      breathFilter.Q.value = 1.0;
+
+      const breathGain = audioCtx.createGain();
+      breathGain.gain.value = 0.001;
+
+      breathNoise.connect(breathFilter);
+      breathFilter.connect(breathGain);
+      breathNoise.start();
+
+      // Filtros formánticos F1, F2, F3 en paralelo
+      formants = [1, 2, 3].map(idx => {
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.Q.value = 5.0 + idx * 2.0;
+
+        const gain = audioCtx.createGain();
+        gain.gain.value = 0.33;
+
+        glottisGain.connect(filter);
+        breathGain.connect(filter);
+        filter.connect(gain);
+        gain.connect(voiceMaster);
+
+        return { filter, gain };
+      });
+
+      voiceEngine.glottisGain = glottisGain;
+      voiceEngine.breathGain = breathGain;
     }
-  },true);
 
-  let prevAcc=0;
-  window.addEventListener('devicemotion',e=>{
-    const a=e.accelerationIncludingGravity||e.acceleration;if(!a)return;
-    const mag=Math.hypot(a.x||0,a.y||0,a.z||0);
-    const jerk=Math.abs(mag-prevAcc);prevAcc=mag;
-    SOMA.jerk=lerp(SOMA.jerk,jerk,.3);
-    const t=now();
-    // Impacto severo -> Fractura de vidrio CRT persistente
-    if((mag>28||jerk>22)&&t>TM.drop){
-      TM.drop=t+2500;R.glitch=1;
-      addPhysicalScar(SR.cx+rnd(-SR.u*.6,SR.u*.6),SR.cy+rnd(-SR.u*.4,SR.u*.4),jerk);
-      vocalGesture('gasp');
-      think('¡CRAC! el impacto quebró mi cristal CRT.',true);
+    const voiceEngine = {
+      glottisGain: null,
+      breathGain: null,
+      targetPitch: 140,
+
+      utter(vowelKey = 'a', duration = 0.4, pitchMod = 1.0) {
+        if (!audioCtx || isVoiceMuted) return;
+        const now = audioCtx.currentTime;
+        const targetFreqs = VOWELS[vowelKey] || VOWELS.a;
+
+        const pitch = this.targetPitch * genome.formantScale * pitchMod;
+        glottalOsc.frequency.cancelScheduledValues(now);
+        glottalOsc.frequency.exponentialRampToValueAtTime(Math.max(50, pitch), now + 0.05);
+
+        formants.forEach((f, idx) => {
+          const freq = targetFreqs[idx] * genome.formantScale;
+          f.filter.frequency.cancelScheduledValues(now);
+          f.filter.frequency.exponentialRampToValueAtTime(Math.max(100, freq), now + 0.08);
+        });
+
+        this.glottisGain.gain.cancelScheduledValues(now);
+        this.glottisGain.gain.setValueAtTime(0.001, now);
+        this.glottisGain.gain.linearRampToValueAtTime(0.28, now + 0.06);
+        this.glottisGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        this.breathGain.gain.cancelScheduledValues(now);
+        this.breathGain.gain.setValueAtTime(0.01, now);
+        this.breathGain.gain.linearRampToValueAtTime(0.04, now + 0.04);
+        this.breathGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      }
+    };
+
+    // --- 4. MÓDEM ACÚSTICO P2P (FSK 2150–3050 Hz) ---
+    const P2P_FREQS = [2150, 2450, 2750, 3050];
+    let isP2PBroadcasting = false;
+
+    function emitP2PChirp() {
+      initAudio();
+      if (!audioCtx || isP2PBroadcasting) return;
+      isP2PBroadcasting = true;
+
+      document.getElementById('chip-p2p').className = 'chip active';
+      document.getElementById('chip-p2p').textContent = 'P2P TX CANTO';
+      logStatus('emitiendo canto acústico FSK para hibridación...');
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      gain.gain.setValueAtTime(0.001, now);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+
+      const symbolDuration = 0.08;
+      // Generar secuencia de 8 tonos con el genoma codificado
+      const symbols = [0, 1, 2, 3, genome.hue % 4, Math.floor(genome.formantScale * 3) % 4, 1, 0];
+
+      symbols.forEach((sym, idx) => {
+        const time = now + idx * symbolDuration;
+        osc.frequency.setValueAtTime(P2P_FREQS[sym], time);
+        gain.gain.setValueAtTime(0.18, time);
+      });
+
+      gain.gain.setValueAtTime(0.001, now + symbols.length * symbolDuration);
+      osc.stop(now + symbols.length * symbolDuration + 0.05);
+
+      setTimeout(() => {
+        isP2PBroadcasting = false;
+        document.getElementById('chip-p2p').className = 'chip';
+        document.getElementById('chip-p2p').textContent = 'P2P STANDBY';
+      }, symbols.length * symbolDuration * 1000 + 100);
     }
-  },true);
-}
-async function requestSomaPerm(){
-  initVocalTract();
-  if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
-    try{
-      const res=await DeviceOrientationEvent.requestPermission();
-      if(res==='granted'){setupSoma();$('bSoma').classList.add('on');think('inercia somática activa.',true)}
-    }catch(e){setupSoma()}
-  }else{setupSoma();$('bSoma').classList.add('on');think('cuerpo conectado.',true)}
-}
 
-/* ================= CÁMARA ================= */
-const cam={light:.5,prevL:.5,hue:180,motion:0,mx:.5,my:.5,pres:0,darkSince:0,flashT:0};
-const vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.setAttribute('playsinline','');
-const cc=document.createElement('canvas');cc.width=32;cc.height=24;
-const cx2=cc.getContext('2d',{willReadFrequently:true});
-let gA=new Float32Array(768),gB=new Float32Array(768),hasPrev=false;
-let camStream=null,camTimer=0;
+    // --- 5. SOMÁTICA INERCIAL Y CAÍDAS (DeviceOrientation / Motion) ---
+    let gravityX = 0, gravityY = 1.0, lastJerk = 0;
 
-async function camOn(){
-  initVocalTract();
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return think('necesito HTTPS para la cámara.',true);
-  try{
-    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:320},height:{ideal:240}},audio:false});
-    vid.srcObject=camStream;await vid.play();
-    sense.cam=true;hasPrev=false;
-    camTimer=setInterval(sampleCam,100);
-    $('bCam').classList.add('on');vocalGesture('coo');think('retina de 32×24 px activa.',true);
-  }catch(e){think('no pude abrir la cámara.',true)}
-}
-function camOff(){
-  clearInterval(camTimer);if(camStream)camStream.getTracks().forEach(t=>t.stop());
-  camStream=null;sense.cam=false;cam.motion=0;cam.pres=0;cam.darkSince=0;
-  $('bCam').classList.remove('on');vocalGesture('sigh');
-}
-function sampleCam(){
-  if(vid.readyState<2)return;
-  cx2.save();cx2.translate(32,0);cx2.scale(-1,1);cx2.drawImage(vid,0,0,32,24);cx2.restore();
-  const d=cx2.getImageData(0,0,32,24).data,t=now();
-  let sr=0,sg=0,sb=0,mot=0,mx=0,my=0,mw=0;
-  for(let i=0,p=0;i<768;i++,p+=4){
-    const r=d[p],g=d[p+1],b=d[p+2];sr+=r;sg+=g;sb+=b;
-    const l=(r*.299+g*.587+b*.114)/255;gA[i]=l;
-    if(hasPrev){const df=Math.abs(l-gB[i]);if(df>.08){mot+=df;mx+=(i&31)*df;my+=(i>>5)*df;mw+=df}}
-  }
-  const tmp=gA;gA=gB;gB=tmp;hasPrev=true;
-  const light=(sr+sg+sb)/(768*3*255),dl=light-cam.prevL;
-  cam.prevL=light;cam.light=lerp(cam.light,light,.35);
-  cam.motion=lerp(cam.motion,clamp(mot/10),.4);
-  if(mw>.4){cam.mx=lerp(cam.mx,mx/mw/31,.4);cam.my=lerp(cam.my,my/mw/23,.4)}
-  cam.pres=lerp(cam.pres,cam.motion>.08?1:0,.06);
-  if(dl>.24&&t>cam.flashT){cam.flashT=t+2000;vocalGesture('gasp');R.glitch=.9;think('¡flash súbito de luz!',true)}
-  if(light<.12){if(!cam.darkSince)cam.darkSince=t}else cam.darkSince=0;
-}
+    function initSensors() {
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission().then(res => {
+          if (res === 'granted') window.addEventListener('deviceorientation', handleOrientation);
+        }).catch(console.warn);
+      } else {
+        window.addEventListener('deviceorientation', handleOrientation);
+      }
 
-/* ================= MICRÓFONO & DECODIFICADOR P2P ================= */
-const mic={level:0,floor:.01,ratio:0,vs:0,lastVoice:0,speaking:false,prev:0,lastOnset:0};
-let an=null,msrc=null,micStream=null,micTimer=0,tbuf=null,fbuf=null;
+      if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+        DeviceMotionEvent.requestPermission().then(res => {
+          if (res === 'granted') window.addEventListener('devicemotion', handleMotion);
+        }).catch(console.warn);
+      } else {
+        window.addEventListener('devicemotion', handleMotion);
+      }
 
-async function micOn(){
-  initVocalTract();
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return think('necesito HTTPS para el micrófono.',true);
-  try{
-    micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false},video:false});
-    msrc=AC.createMediaStreamSource(micStream);an=AC.createAnalyser();an.fftSize=2048;an.smoothingTimeConstant=.15;msrc.connect(an);
-    tbuf=new Float32Array(2048);fbuf=new Uint8Array(1024);
-    sense.mic=true;micTimer=setInterval(sampleMic,50);
-    $('bMic').classList.add('on');$('sensRow').classList.add('show');
-    vocalGesture('coo');think('oído abierto: escuchando el entorno y cantos P2P.',true);
-  }catch(e){think('no pude abrir el micrófono.',true)}
-}
-function micOff(){
-  clearInterval(micTimer);if(micStream)micStream.getTracks().forEach(t=>t.stop());
-  try{msrc&&msrc.disconnect()}catch(e){}
-  micStream=null;an=null;sense.mic=false;mic.speaking=false;mic.level=0;
-  $('bMic').classList.remove('on');$('sensRow').classList.remove('show');
-}
-function sampleMic(){
-  if(!an)return;const t=now();
-  an.getFloatTimeDomainData(tbuf);
-  let s=0;for(let i=0;i<2048;i++)s+=tbuf[i]*tbuf[i];
-  const rms=Math.sqrt(s/2048);
-  if(t<ownUntil){mic.prev=rms;mic.level*=.8;return}
-  an.getByteFrequencyData(fbuf);
-  
-  // 1. Detección P2P: buscar si hay energía en los bins de 2150Hz..3050Hz
-  const binW = AC.sampleRate / 2048;
-  for(let i=0;i<P2P_FREQS.length;i++){
-    const b = Math.round(P2P_FREQS[i] / binW);
-    if(fbuf[b] > 180 && fbuf[b] > fbuf[b-4] + 40 && fbuf[b] > fbuf[b+4] + 40){
-      onPeerDetected(i);break;
+      document.getElementById('btn-body').classList.add('active-btn');
+      logStatus('cuerpo inercial y gravitatorio acoplado.');
     }
-  }
 
-  const bw=AC.sampleRate/2/1024;let vo=0,tot=0;
-  for(let i=1;i<1024;i++){const v=fbuf[i];tot+=v;const f=i*bw;if(f>=85&&f<=3000)vo+=v}
-  mic.ratio=tot>0?vo/tot:0;
-  if(rms<mic.floor*2.2)mic.floor=Math.max(.002,lerp(mic.floor,rms,.05));
-  else mic.floor=lerp(mic.floor,Math.min(rms,.25),.002);
-  const thr=(mic.floor*4+.05)/S.sens;
-  mic.level=lerp(mic.level,rms,.5);
-  if(rms>thr&&rms>mic.prev*1.8+.01&&t-mic.lastOnset>130){mic.lastOnset=t;lastAct=t;R.pulse=1}
-  mic.prev=rms;
-  const isVoice=rms>thr*.7&&mic.ratio>.62;
-  if(isVoice){
-    lastAct=t;if(!mic.vs)mic.vs=t;mic.lastVoice=t;
-    if(t-mic.vs>350&&!mic.speaking)mic.speaking=true;
-  }else if(mic.speaking&&t-mic.lastVoice>550){
-    mic.speaking=false;mic.vs=0;vocalGesture('babble');
-  }
-}
-
-/* ================= 4. DINÁMICA DEL RESERVOIR + LUNA + HEBBIANO ================= */
-function stepBrain(dt){
-  const t=now();
-  const cel = getCelestialState();
-  const inDeepSleep=R.sleep>0.65;
-
-  // Modulación cósmica: Luna llena = excitación biológica; Luna nueva = serenidad
-  const moonExcite = cel.isFullMoon ? 0.35 : -0.15;
-
-  if(!inDeepSleep){
-    BRAIN.u[0] = (cam.light - 0.5) * 2;
-    BRAIN.u[1] = (now() - cam.flashT < 400) ? 1.5 : 0;
-    BRAIN.u[2] = clamp(mic.level * 8, 0, 1.5);
-    BRAIN.u[3] = mic.speaking ? 1.0 : 0;
-    BRAIN.u[4] = P.stroke;
-    BRAIN.u[5] = clamp(SOMA.jerk * 0.15 + (R.pulse > 0.8 ? 1 : 0), 0, 2);
-    BRAIN.u[6] = SOMA.upsideDown ? 1.2 : SOMA.gx;
-    BRAIN.u[7] = moonExcite + (p2pCoupledUntil>t?1.2:0);
-    if(BRAIN.replayBuffer.length < 100 && Math.random()<0.04) BRAIN.replayBuffer.push(Float32Array.from(BRAIN.u));
-  } else {
-    if(t > TM.dreamReplay && BRAIN.replayBuffer.length > 0){
-      TM.dreamReplay = t + rnd(400, 1200);
-      const snap = pick(BRAIN.replayBuffer);
-      for(let k=0;k<N_INPUTS;k++) BRAIN.u[k] = snap[k] * 0.45;
-    } else {
-      for(let k=0;k<N_INPUTS;k++) BRAIN.u[k] *= 0.85;
+    function handleOrientation(e) {
+      if (e.gamma === null) return;
+      gravityX = Math.max(-1, Math.min(1, e.gamma / 45));
+      gravityY = Math.max(-1, Math.min(1, e.beta / 45));
+      reservoir.inputs[2] = gravityX;
+      reservoir.inputs[3] = gravityY;
+      document.getElementById('chip-som').textContent = `GRAV ${gravityX.toFixed(1)}, ${gravityY.toFixed(1)}g`;
     }
-  }
 
-  const leak = 0.35;
-  let actSum = 0;
-  for(let i=0;i<N_NODES;i++){
-    let sum = BRAIN.b[i];
-    const inOff = i * N_INPUTS;
-    for(let k=0;k<N_INPUTS;k++) sum += BRAIN.Win[inOff + k] * BRAIN.u[k];
-    const wOff = i * N_NODES;
-    for(let j=0;j<N_NODES;j++) sum += BRAIN.W[wOff + j] * BRAIN.xPrev[j];
+    function handleMotion(e) {
+      const acc = e.accelerationIncludingGravity || e.acceleration;
+      if (!acc) return;
+      const mag = Math.sqrt((acc.x || 0) ** 2 + (acc.y || 0) ** 2 + (acc.z || 0) ** 2);
+      const jerk = Math.abs(mag - 9.8);
+      reservoir.inputs[4] = Math.min(2.0, jerk / 8.0);
 
-    BRAIN.x[i] = (1 - leak) * BRAIN.xPrev[i] + leak * Math.tanh(sum);
-    actSum += Math.abs(BRAIN.x[i]);
-  }
-  for(let i=0;i<N_NODES;i++) BRAIN.xPrev[i] = BRAIN.x[i];
-  BRAIN.activity = actSum / N_NODES;
-
-  // Plasticidad Hebbiana (Oja)
-  const eta = inDeepSleep ? 0.0006 : BRAIN.plasticity;
-  let cooc = 0;
-  for(let i=0;i<N_NODES;i++){
-    const wOff = i * N_NODES, xi = BRAIN.x[i];
-    for(let j=0;j<N_NODES;j++){
-      if(BRAIN.Winit[wOff + j] !== 0){
-        const xj = BRAIN.x[j];
-        const dw = eta * (xi * xj - 0.25 * (xj * xj) * BRAIN.W[wOff + j]);
-        BRAIN.W[wOff + j] = clamp(BRAIN.W[wOff + j] + dw, -1.6, 1.6);
-        if(Math.abs(BRAIN.W[wOff + j]) > 0.85) cooc++;
+      // Detección de impacto severo -> fractura de vidrio CRT
+      if (jerk > 14.0 && Date.now() - lastJerk > 1200) {
+        lastJerk = Date.now();
+        generateFracture();
+        voiceEngine.utter('sigh', 0.6, 0.7);
+        logStatus('¡impacto detectado! fractura en matriz de fósforo.');
       }
     }
-  }
-  BRAIN.learnedCooc = cooc;
 
-  // Proyecciones motoras
-  let vSum=0; for(let i=0;i<8;i++) vSum+=BRAIN.x[i];
-  R.val = lerp(R.val, clamp(vSum/4, -1, 1), dt*3);
-  let aSum=0; for(let i=8;i<16;i++) aSum+=BRAIN.x[i];
-  R.aro = lerp(R.aro, clamp((aSum/4+1)/2, 0, 1), dt*3);
+    // --- 6. BIORRITMO ASTRONÓMICO Y LUNAR PURO ---
+    function getLunarPhase() {
+      const now = new Date();
+      // Ciclo sinódico de 29.53 días
+      const ref = new Date(2000, 0, 6, 18, 14);
+      const diffDays = (now - ref) / (1000 * 60 * 60 * 24);
+      const phase = (diffDays % 29.530588) / 29.530588;
 
-  let vocSum=0; for(let i=16;i<24;i++) vocSum+=BRAIN.x[i];
-  if(vocSum > 3.2 && t > TM.vocalEnd + 1500 && !inDeepSleep){
-    vocalGesture(R.val > 0.2 ? 'coo' : R.val < -0.2 ? 'whimper' : 'babble');
-  }
-  FC.blush = clamp(Math.max(0, BRAIN.x[24] + BRAIN.x[25]), 0, 1);
-}
+      let icon = '🌑', name = 'nueva';
+      if (phase > 0.05 && phase < 0.22) { icon = '🌒'; name = 'creciente'; }
+      else if (phase >= 0.22 && phase <= 0.28) { icon = '🌓'; name = 'cuarto cr.'; }
+      else if (phase > 0.28 && phase < 0.45) { icon = '🌔'; name = 'gibosa'; }
+      else if (phase >= 0.45 && phase <= 0.55) { icon = '🌕'; name = 'llena'; }
+      else if (phase > 0.55 && phase < 0.72) { icon = '🌖'; name = 'diseminante'; }
+      else if (phase >= 0.72 && phase <= 0.78) { icon = '🌗'; name = 'cuarto meng.'; }
+      else if (phase > 0.78) { icon = '🌘'; name = 'menguante'; }
 
-/* ================= FÓSIL & VISOR DE ESPÉCIMEN ================= */
-function exportFossilSvg(){
-  const g=S.geno;
-  let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600" style="background:#020306">`;
-  svg += `<defs><filter id="glow"><feGaussianBlur stdDeviation="3" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
-  svg += `<rect width="600" height="600" fill="#020306"/>`;
-  svg += `<circle cx="300" cy="300" r="260" fill="none" stroke="hsla(${g.baseHue},100%,60%,0.2)" stroke-width="2"/>`;
-  // Dibujar sinapsis
-  for(let i=0;i<N_NODES;i++){
-    const pi=BRAIN.nodePos[i];const xi=300+pi.x*220,yi=300+pi.y*220;
-    for(let j=i+1;j<N_NODES;j++){
-      const w=BRAIN.W[i*N_NODES+j];
-      if(Math.abs(w)>0.25){
-        const pj=BRAIN.nodePos[j];const xj=300+pj.x*220,yj=300+pj.y*220;
-        svg += `<line x1="${xi.toFixed(1)}" y1="${yi.toFixed(1)}" x2="${xj.toFixed(1)}" y2="${yj.toFixed(1)}" stroke="hsla(${g.baseHue},100%,70%,${Math.abs(w)*0.5})" stroke-width="${Math.abs(w)*2}"/>`;
+      document.getElementById('chip-luna').textContent = `${icon} ${name.toUpperCase()}`;
+      return { phase, name };
+    }
+
+    // --- 7. FRACTURAS DE VIDRIO PROCEDURALES ---
+    const fractureCanvas = document.getElementById('fracture-canvas');
+    const fCtx = fractureCanvas.getContext('2d');
+
+    function generateFracture() {
+      const cx = fractureCanvas.width * (0.2 + Math.random() * 0.6);
+      const cy = fractureCanvas.height * (0.2 + Math.random() * 0.6);
+      const arms = 4 + Math.floor(Math.random() * 5);
+      const crack = { cx, cy, lines: [] };
+
+      for (let i = 0; i < arms; i++) {
+        const angle = (Math.PI * 2 * i) / arms + (Math.random() * 0.5 - 0.25);
+        let len = 30 + Math.random() * 80;
+        let px = cx, py = cy;
+        const segments = [];
+
+        while (len > 0) {
+          const step = Math.min(len, 8 + Math.random() * 12);
+          const dev = (Math.random() - 0.5) * 0.5;
+          px += Math.cos(angle + dev) * step;
+          py += Math.sin(angle + dev) * step;
+          segments.push({ x: px, y: py });
+          len -= step;
+        }
+        crack.lines.push(segments);
       }
+
+      genome.scars.push(crack);
+      if (genome.scars.length > 5) genome.scars.shift();
+      saveGenome();
+      drawFractures();
     }
-  }
-  // Nodos
-  for(let i=0;i<N_NODES;i++){
-    const p=BRAIN.nodePos[i];const x=300+p.x*220,y=300+p.y*220;
-    svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="#3ffff0" filter="url(#glow)"/>`;
-  }
-  svg += `<text x="300" y="540" font-family="monospace" font-size="16" fill="#3ffff0" text-anchor="middle" letter-spacing="3">${g.id} · FÓSIL CRIPTOGRÁFICO</text>`;
-  svg += `<text x="300" y="565" font-family="monospace" font-size="11" fill="#7ebcb0" text-anchor="middle">AFINIDAD: ${g.affinity.toUpperCase()} · FRACTURAS: ${S.scars.length} · SINAPSIS: ${BRAIN.learnedCooc}</text>`;
-  svg += `</svg>`;
 
-  const blob = new Blob([svg], {type:'image/svg+xml'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');a.href=url;a.download=`${g.id}-FOSIL.svg`;a.click();
-  URL.revokeObjectURL(url);
-  think('fósil vectorial descargado: la huella eterna de Nima.', true);
-}
+    function drawFractures() {
+      fCtx.clearRect(0, 0, fractureCanvas.width, fractureCanvas.height);
+      fCtx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+      fCtx.lineWidth = 1.2;
+      fCtx.shadowColor = 'rgba(255, 255, 255, 0.4)';
+      fCtx.shadowBlur = 4;
 
-/* ================= RENDERIZADO CRT & QUEMADO DE FÓSFORO ================= */
-const cv=$('c'),ctx=cv.getContext('2d');
-let W=0,H=0,DPR=1,CR={},SR={},bodyCv=null,scanCv=null,burnCv=null;
-function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
-const inScreen=(x,y)=>x>=SR.x&&x<=SR.x+SR.w&&y>=SR.y&&y<=SR.y+SR.h;
+      genome.scars.forEach(crack => {
+        crack.lines.forEach(seg => {
+          fCtx.beginPath();
+          fCtx.moveTo(crack.cx, crack.cy);
+          seg.forEach(pt => fCtx.lineTo(pt.x, pt.y));
+          fCtx.stroke();
+        });
+      });
+    }
 
-function resize(){
-  const r=$('stage').getBoundingClientRect();
-  DPR=Math.min(window.devicePixelRatio||1,2);
-  W=Math.max(200,r.width|0);H=Math.max(200,r.height|0);
-  cv.width=W*DPR;cv.height=H*DPR;
-  const asp=1.1,ch=Math.min(H*.98,W*.97/asp),cw=ch*asp;
-  CR={x:(W-cw)/2,y:(H-ch)/2,w:cw,h:ch,r:ch*.09};
-  SR={x:CR.x+cw*.055,y:CR.y+ch*.05,w:cw*.89,h:ch*.74,r:ch*.06};
-  SR.cx=SR.x+SR.w/2;SR.cy=SR.y+SR.h/2;SR.u=Math.min(SR.w,SR.h)/2*.82;
-  buildStatic();
-}
+    // --- 8. RENDERIZADO GRÁFICO (Canvas CRT & Phosphor) ---
+    const screenCanvas = document.getElementById('screen-canvas');
+    const ctx = screenCanvas.getContext('2d');
+    const phosphorCanvas = document.getElementById('phosphor-canvas');
+    const pCtx = phosphorCanvas.getContext('2d');
 
-function buildStatic(){
-  bodyCv=document.createElement('canvas');bodyCv.width=W*DPR;bodyCv.height=H*DPR;
-  const b=bodyCv.getContext('2d');b.scale(DPR,DPR);
-  b.save();b.shadowColor='rgba(0,0,0,.75)';b.shadowBlur=CR.h*.08;b.shadowOffsetY=CR.h*.03;
-  rr(b,CR.x,CR.y,CR.w,CR.h,CR.r);b.fillStyle='rgba(10,16,24,.96)';b.fill();b.restore();
-  let g=b.createLinearGradient(CR.x,CR.y,CR.x+CR.w,CR.y+CR.h);
-  g.addColorStop(0,'rgba(255,255,255,.14)');g.addColorStop(.35,'rgba(255,255,255,.02)');g.addColorStop(1,'rgba(255,255,255,.07)');
-  rr(b,CR.x,CR.y,CR.w,CR.h,CR.r);b.fillStyle=g;b.fill();b.strokeStyle='rgba(255,255,255,.2)';b.lineWidth=1.2;b.stroke();
-  rr(b,SR.x-6,SR.y-6,SR.w+12,SR.h+12,SR.r+4);b.fillStyle='#010204';b.fill();b.strokeStyle='rgba(255,255,255,.12)';b.stroke();
+    let showNetwork = false;
+    let moodState = 'vigilia';
+    let blinkProgress = 0;
+    let nextBlink = Date.now() + 2000;
 
-  scanCv=document.createElement('canvas');scanCv.width=Math.ceil(SR.w*DPR);scanCv.height=Math.ceil(SR.h*DPR);
-  const s=scanCv.getContext('2d');
-  s.fillStyle='rgba(0,0,0,.2)';for(let y=0;y<scanCv.height;y+=3)s.fillRect(0,y,scanCv.width,1);
-  const vg=s.createRadialGradient(scanCv.width/2,scanCv.height/2,scanCv.height*.25,scanCv.width/2,scanCv.height/2,scanCv.width*.62);
-  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.68)');s.fillStyle=vg;s.fillRect(0,0,scanCv.width,scanCv.height);
+    function resizeCanvases() {
+      const rect = screenCanvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.floor(rect.width * dpr);
+      const h = Math.floor(rect.height * dpr);
 
-  // Canvas para quemado de fósforo (Burn-In acumulativo)
-  if(!burnCv){
-    burnCv=document.createElement('canvas');burnCv.width=160;burnCv.height=120;
-  }
-}
+      [screenCanvas, phosphorCanvas, fractureCanvas].forEach(c => {
+        c.width = w;
+        c.height = h;
+      });
+      drawFractures();
+    }
 
-/* ================= NEÓN, CARA Y CICATRICES ================= */
-const G={col:'#3ffff0',a:1,glow:true};
-function neon(path,lw,fill){
-  const c=ctx;lw=Math.max(lw,1);c.lineCap='round';c.lineJoin='round';c.strokeStyle=G.col;c.fillStyle=G.col;
-  if(G.glow){
-    c.globalAlpha=G.a*.08;c.lineWidth=lw*4.5;c.beginPath();path();c.stroke();
-    c.globalAlpha=G.a*.22;c.lineWidth=lw*2.2;c.beginPath();path();c.stroke();
-  }
-  c.globalAlpha=G.a;c.lineWidth=lw;c.beginPath();path();
-  if(fill)c.fill();
-  c.stroke();c.globalAlpha=1;
-}
+    function drawEntity() {
+      const w = screenCanvas.width;
+      const h = screenCanvas.height;
 
-const FC={gx:0,gy:0,eoL:1,eoR:1,brow:0,browY:0,mw:.17,mo:0,mc:.2,blush:0,tilt:0,shx:0,bob:0,
-  sL:'dot',sR:'dot',hue:180,blink:1};
-const TG=Object.assign({},FC);
-const bl={t:-1e9,next:now()+2500};
+      // Reseteo limpio de estado gráfico por cuadro
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, w, h);
 
-function eye(s,x,y,style,eo){
-  const c=ctx,u=SR.u,f=FC,r=.17*u,lw=Math.max(2,u*.034);
-  const coupled = now()<p2pCoupledUntil;
-  if(coupled){ // Ojos entrelazados: anillos concéntricos
-    neon(()=>c.arc(x,y,r*1.1,0,TAU),lw*.6,false);
-    neon(()=>c.arc(x,y,r*.45,0,TAU),lw*.4,true);
-    return;
-  }
-  switch(style){
-    case 'dot':{
-      const ry=Math.max(.02*u,r*eo*1.1);
-      neon(()=>c.ellipse(x,y,r*.95,ry,0,0,TAU),lw*.5,true);
-      if(G.glow&&eo>.35){
-        const px=x+f.gx*r*.38,py=y+f.gy*r*.32;
-        c.globalAlpha=G.a;c.fillStyle='#010306';c.beginPath();c.ellipse(px,py,r*.42,Math.min(r*.42,ry*.8),0,0,TAU);c.fill();
-        c.fillStyle='#fff';c.globalAlpha=.9*G.a;c.beginPath();c.arc(px-r*.15,py-r*.2,r*.14,0,TAU);c.fill();c.globalAlpha=1;
+      // Decaimiento del búfer de persistencia de fósforo
+      pCtx.fillStyle = 'rgba(2, 4, 8, 0.18)';
+      pCtx.fillRect(0, 0, w, h);
+
+      const cx = w / 2 + gravityX * (w * 0.08);
+      const cy = h / 2 + (gravityY - 0.5) * (h * 0.08);
+      const energy = reservoir.getEnergy();
+
+      // Render de Red Neuronal si está activa
+      if (showNetwork) {
+        ctx.save();
+        ctx.strokeStyle = `rgba(var(--p-rgb), 0.25)`;
+        ctx.fillStyle = `hsl(${genome.hue}, 100%, 70%)`;
+        const radius = Math.min(w, h) * 0.32;
+
+        for (let i = 0; i < N_NODES; i++) {
+          const a = (i / N_NODES) * Math.PI * 2;
+          const nx = cx + Math.cos(a) * radius;
+          const ny = cy + Math.sin(a) * radius;
+          const val = reservoir.nodes[i];
+
+          ctx.beginPath();
+          ctx.arc(nx, ny, Math.max(2, Math.abs(val) * 7), 0, Math.PI * 2);
+          ctx.fill();
+
+          // Sinapsis principales
+          for (let j = i + 1; j < N_NODES; j += 4) {
+            const aj = (j / N_NODES) * Math.PI * 2;
+            const wVal = reservoir.weights[i * N_NODES + j];
+            if (Math.abs(wVal) > 0.4) {
+              ctx.lineWidth = Math.abs(wVal) * 1.5;
+              ctx.beginPath();
+              ctx.moveTo(nx, ny);
+              ctx.lineTo(cx + Math.cos(aj) * radius, cy + Math.sin(aj) * radius);
+              ctx.stroke();
+            }
+          }
+        }
+        ctx.restore();
       }
-      break}
-    case 'arc':neon(()=>c.arc(x,y+r*.35,r*.95,Math.PI*1.08,Math.PI*1.92),lw,false);break;
-    case 'u':neon(()=>c.arc(x,y-r*.2,r*.9,Math.PI*.1,Math.PI*.9),lw,false);break;
-    case 'wince':neon(()=>{c.moveTo(x+s*r*.9,y-r*.8);c.lineTo(x-s*r*.7,y);c.lineTo(x+s*r*.9,y+r*.8)},lw,false);break;
-    case 'star':{
-      const rot=NOW*.0015;
-      neon(()=>{for(let i=0;i<8;i++){const a=rot+i*Math.PI/4,rd=i%2?r*.38:r*1.15;const px=x+Math.cos(a)*rd,py=y+Math.sin(a)*rd;i?c.lineTo(px,py):c.moveTo(px,py)}c.closePath()},lw*.4,true);
-      break}
-    case 'wide':
-      neon(()=>c.arc(x,y,r*1.15,0,TAU),lw*.7,false);
-      neon(()=>c.arc(x+f.gx*r*.3,y+f.gy*r*.3,r*.22,0,TAU),lw*.3,true);break;
-  }
-}
 
-function drawFace(){
-  const c=ctx,u=SR.u,f=FC,lw=Math.max(2,u*.034),a0=G.a;
-  c.save();
-  const somX=SOMA.gx*u*.18,somY=(SOMA.gy-1)*u*.12;
-  c.translate(SR.cx+f.shx+somX,SR.cy+u*.04+f.bob*u+somY);
-  c.rotate(f.tilt+SOMA.gx*.15);
-  const sc=1+R.pulse*.035;c.scale(sc,sc);
-
-  G.a=a0*.24;neon(()=>rr(c,-.93*u,-.82*u,1.86*u,1.7*u,.5*u),lw*.6,false);G.a=a0;
-  for(const s of[-1,1]){
-    const ex=s*.42*u+f.gx*.05*u,ey=-.12*u+f.gy*.04*u;
-    eye(s,ex,ey,s<0?f.sL:f.sR,(s<0?f.eoL:f.eoR)*f.blink);
-    const by=-.12*u-.34*u-f.browY*.08*u,bx=s*.42*u,len=.17*u,tv=f.brow*.09*u;
-    neon(()=>{c.moveTo(bx-s*len,by-tv);c.lineTo(bx+s*len,by+tv)},lw*.8,false);
-    if(G.glow&&f.blush>.03){
-      c.globalAlpha=.55*f.blush;c.fillStyle='#ff4fd8';c.beginPath();c.ellipse(s*.66*u,.14*u,.13*u,.075*u,0,0,TAU);c.fill();c.globalAlpha=1;
-    }
-  }
-
-  // Boca articulada por el tracto vocal
-  const my=.38*u,w=(f.mw+VT_PARAM.width*.08)*u*1.6;
-  const mo=Math.max(f.mo,VT_PARAM.open*.6);
-  if(mo>.05){
-    const op=mo*u*.52;
-    const P_=()=>{c.moveTo(-w,my);c.quadraticCurveTo(0,my+f.mc*u*.5,w,my);c.quadraticCurveTo(0,my+op*2+f.mc*u*.4,-w,my);c.closePath()};
-    if(G.glow){c.beginPath();P_();c.fillStyle='rgba(1,3,6,.92)';c.fill()}
-    neon(P_,lw,false);
-  }else{
-    neon(()=>{c.moveTo(-w,my);c.quadraticCurveTo(0,my+f.mc*u*.9,w,my)},lw,false);
-  }
-  c.restore();
-}
-
-/* ================= FRACTURAS CRT FÍSICAS ================= */
-function drawScars(){
-  const c=ctx;
-  if(!S.scars.length)return;
-  c.save();
-  for(const sc of S.scars){
-    c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=1.2;c.shadowColor='#4ffff0';c.shadowBlur=3;
-    c.beginPath();
-    for(const l of sc.lines){
-      c.moveTo(sc.x+l[0],sc.y+l[1]);c.lineTo(sc.x+l[2],sc.y+l[3]);
-    }
-    c.stroke();
-    // Refracción prismática en el borde de la rotura
-    c.strokeStyle='rgba(255,79,216,.45)';c.lineWidth=2.2;c.stroke();
-  }
-  c.restore();
-}
-
-/* ================= RENDERIZADO DEL VISOR DE ESPÉCIMEN ================= */
-function drawGenotypeView(){
-  const c=ctx,u=SR.u,cx=SR.cx,cy=SR.cy,g=S.geno,cel=getCelestialState();
-  c.save();
-  txt(g.id,cx,cy-u*.5,u*.12,`hsl(${g.baseHue},100%,70%)`,.95,'center');
-  txt(`EDAD: ${fmtDur(Date.now()-g.birthEpoch)} · AFINIDAD: ${g.affinity.toUpperCase()}`,cx,cy-u*.34,u*.055,'#8ac',.85,'center');
-  txt(`TIMBRE VOCAL: ${(g.formantShift).toFixed(2)}x · BASE HUE: ${g.baseHue}°`,cx,cy-u*.22,u*.055,'#8ac',.85,'center');
-  txt(`FRACTURAS DE VIDRIO: ${S.scars.length} / 6`,cx,cy-u*.1,u*.055,S.scars.length?'#ff4fd8':'#8ac',.85,'center');
-  txt(`CICLO LUNAR: ${cel.name.toUpperCase()}`,cx,cy+u*.02,u*.058,cel.isFullMoon?'#ffeb3b':'#8ac',.9,'center');
-  txt(`ENTROPÍA VITAL: ${Math.round(S.entropy)}%`,cx,cy+u*.14,u*.058,'#8ac',.9,'center');
-
-  // Mini círculo de color genético
-  c.fillStyle=`hsl(${g.baseHue},100%,60%)`;c.beginPath();c.arc(cx,cy+u*.3,u*.08,0,TAU);c.fill();
-  c.strokeStyle='#fff';c.lineWidth=1.5;c.stroke();
-
-  txt('TOCÁ "💎 FÓSIL" PARA DESCARGAR LA RELIQUIA SVG',cx,cy+u*.52,u*.052,'#3ffff0',.9,'center');
-  c.restore();
-}
-
-function drawBrain(){
-  const c=ctx,u=SR.u,cx=SR.cx,cy=SR.cy;
-  c.save();
-  for(let i=0;i<N_NODES;i++){
-    const pi=BRAIN.nodePos[i];const xi=cx+pi.x*u*1.05,yi=cy+pi.y*u*.85;
-    const actI=Math.abs(BRAIN.x[i]);const off=i*N_NODES;
-    for(let j=i+1;j<N_NODES;j++){
-      const w=BRAIN.W[off+j];
-      if(Math.abs(w)>0.12){
-        const pj=BRAIN.nodePos[j];const xj=cx+pj.x*u*1.05,yj=cy+pj.y*u*.85;
-        const flow=(actI+Math.abs(BRAIN.x[j]))*0.5;
-        c.strokeStyle = w > 0 ? `rgba(63,255,240,${clamp(Math.abs(w)*.6*flow,.04,.95)})`
-                              : `rgba(255,79,216,${clamp(Math.abs(w)*.6*flow,.04,.95)})`;
-        c.lineWidth = Math.max(0.6, Math.abs(w)*2.2);
-        c.beginPath();c.moveTo(xi,yi);c.lineTo(xj,yj);c.stroke();
+      // Parpadeo procedural
+      const now = Date.now();
+      if (now > nextBlink) {
+        blinkProgress += 0.15;
+        if (blinkProgress >= Math.PI) {
+          blinkProgress = 0;
+          nextBlink = now + 1500 + Math.random() * 4000;
+        }
       }
+      const eyeOpen = 1 - Math.sin(blinkProgress);
+
+      // Render de Rostro Vectorial Neón
+      ctx.save();
+      ctx.strokeStyle = `hsl(${genome.hue}, 100%, 65%)`;
+      ctx.fillStyle = `hsl(${genome.hue}, 100%, 65%)`;
+      ctx.shadowColor = `hsl(${genome.hue}, 100%, 50%)`;
+      ctx.shadowBlur = 14;
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = 'round';
+
+      const eyeDist = w * 0.18;
+      const eyeY = cy - h * 0.05;
+      const eyeH = Math.max(2, (h * 0.06 + energy * 20) * eyeOpen);
+
+      // Ojo Izquierdo
+      ctx.beginPath();
+      ctx.ellipse(cx - eyeDist, eyeY, w * 0.045, eyeH, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Ojo Derecho (Estrella simbiótica)
+      const starR = (w * 0.05 + energy * 12) * eyeOpen;
+      drawStar(ctx, cx + eyeDist, eyeY, 4, starR, starR * 0.45);
+
+      // Sonrojo / Estado afectivo
+      if (genome.bond > 0.4) {
+        ctx.fillStyle = `rgba(255, 100, 160, ${genome.bond * 0.45})`;
+        ctx.beginPath();
+        ctx.ellipse(cx - eyeDist * 1.15, eyeY + h * 0.08, w * 0.035, h * 0.015, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx + eyeDist * 1.15, eyeY + h * 0.08, w * 0.035, h * 0.015, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Boca reactiva al tracto vocal
+      const mouthY = cy + h * 0.12;
+      const mouthW = w * 0.12 + energy * 15;
+      ctx.beginPath();
+      ctx.moveTo(cx - mouthW, mouthY);
+      ctx.quadraticCurveTo(cx, mouthY + (energy * 25), cx + mouthW, mouthY);
+      ctx.stroke();
+
+      // Halo áurico orbital
+      ctx.beginPath();
+      ctx.arc(cx, cy, Math.min(w, h) * 0.38 + Math.sin(now * 0.003) * 6, -0.4, Math.PI * 1.2);
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.restore();
+
+      // Clonar hacia el búfer de fósforo para estela analógica
+      pCtx.drawImage(screenCanvas, 0, 0);
+
+      // Actualizar telemetría HUD
+      document.getElementById('bar-bond').style.width = `${Math.min(100, genome.bond * 100)}%`;
+      document.getElementById('bar-net').style.width = `${Math.min(100, energy * 180)}%`;
+      document.getElementById('bar-mood').style.width = `${Math.min(100, (1 - Math.abs(gravityX)) * 100)}%`;
+      document.getElementById('bar-ent').style.width = `${Math.min(100, genome.entropy * 100)}%`;
     }
-  }
-  for(let i=0;i<N_NODES;i++){
-    const p=BRAIN.nodePos[i];const x=cx+p.x*u*1.05,y=cy+p.y*u*.85;
-    const val=BRAIN.x[i];const r=u*(0.024+Math.abs(val)*0.032);
-    c.globalAlpha=clamp(Math.abs(val)*0.4,0,1);c.fillStyle=val>=0?'#3ffff0':'#ff4fd8';
-    c.beginPath();c.arc(x,y,r*2.2,0,TAU);c.fill();
-    c.globalAlpha=0.9;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();
-    c.strokeStyle='#fff';c.lineWidth=1;c.stroke();
-  }
-  c.globalAlpha=1;
-  txt('RESERVOIR NEURAL · 32 NODOS',SR.x+14,SR.y+22,Math.max(10,u*.065),'#3ff',.9);
-  txt(`SINAPSIS CONSOLIDADAS: ${BRAIN.learnedCooc}`,SR.x+14,SR.y+38,Math.max(8,u*.05),'#8ac',.8);
-  c.restore();
-}
 
-function txt(s,x,y,size,col,al,align){const c=ctx;c.font=size+'px ui-monospace,Menlo,Consolas,monospace';c.textAlign=align||'left';c.textBaseline='alphabetic';c.globalAlpha=al==null?.8:al;c.fillStyle=col;c.fillText(s,x,y);c.globalAlpha=1}
+    function drawStar(c, cx, cy, spikes, outerRadius, innerRadius) {
+      let rot = (Math.PI / 2) * 3;
+      let x = cx, y = cy;
+      const step = Math.PI / spikes;
 
-/* ================= RENDERIZADO GENERAL ================= */
-function draw(dt){
-  const c=ctx;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,W,H);
-  c.drawImage(bodyCv,0,0,W,H);
-  c.save();c.strokeStyle=`hsl(${FC.hue},100%,60%)`;c.globalAlpha=.3+.2*R.pulse;c.lineWidth=2;rr(c,CR.x,CR.y,CR.w,CR.h,CR.r);c.stroke();c.restore();
+      c.beginPath();
+      c.moveTo(cx, cy - outerRadius);
+      for (let i = 0; i < spikes; i++) {
+        x = cx + Math.cos(rot) * outerRadius;
+        y = cy + Math.sin(rot) * outerRadius;
+        c.lineTo(x, y);
+        rot += step;
 
-  c.save();rr(c,SR.x,SR.y,SR.w,SR.h,SR.r);c.clip();
-  const lum=6-R.sleep*3+R.pulse*2;
-  const bg=c.createRadialGradient(SR.cx,SR.cy,SR.u*.1,SR.cx,SR.cy,SR.w*.7);
-  bg.addColorStop(0,`hsl(${FC.hue},55%,${lum}%)`);bg.addColorStop(1,'#010204');
-  c.fillStyle=bg;c.fillRect(SR.x,SR.y,SR.w,SR.h);
+        x = cx + Math.cos(rot) * innerRadius;
+        y = cy + Math.sin(rot) * innerRadius;
+        c.lineTo(x, y);
+        rot += step;
+      }
+      c.lineTo(cx, cy - outerRadius);
+      c.closePath();
+      c.stroke();
+    }
 
-  // Quemado de fósforo (Burn-in persistente en el fondo)
-  if(burnCv){
-    c.globalAlpha=0.12;c.drawImage(burnCv,SR.x,SR.y,SR.w,SR.h);c.globalAlpha=1;
-  }
+    // --- 9. INTERACCIÓN HÁPTICA / VINCULAR ---
+    screenCanvas.addEventListener('pointerdown', (e) => {
+      initAudio();
+      const rect = screenCanvas.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width;
+      const y = (e.clientY - rect.top) / rect.height;
 
-  if(view==='gen') drawGenotypeView();
-  else if(view==='brain') drawBrain();
-  else {
-    const ab=1.2+R.glitch*6+Math.abs(FC.shx)*.5;
-    c.globalCompositeOperation='lighter';G.glow=false;G.a=.5*(1-.4*R.sleep);
-    G.col='rgb(255,40,90)';c.save();c.translate(-ab,0);drawFace();c.restore();
-    G.col='rgb(40,200,255)';c.save();c.translate(ab,0);drawFace();c.restore();
-    c.globalCompositeOperation='source-over';
-    G.glow=true;G.a=(1-.4*R.sleep)*(.96+Math.random()*.04);G.col=`hsl(${FC.hue},100%,62%)`;
-    drawFace();
-  }
+      reservoir.inputs[5] = 1.0;
+      genome.bond = Math.min(1.0, genome.bond + 0.04);
+      genome.entropy = Math.max(0.01, genome.entropy - 0.02);
 
-  drawScars(); // Fracturas sobre el vidrio
+      const vowels = ['a', 'e', 'i', 'o', 'u'];
+      const pick = vowels[Math.floor(x * vowels.length)];
+      voiceEngine.utter(pick, 0.35, 1.0 + (1 - y) * 0.5);
 
-  const age=NOW-bub.t;
-  if(bub.txt&&age<2800){txt(bub.txt,SR.cx+SR.u*.8,SR.cy-SR.u*.5,SR.u*.15,`hsl(${FC.hue},100%,70%)`,clamp(1.5-age/1800),'center')}
-
-  // OSD
-  const cel=getCelestialState();
-  const coupled=NOW<p2pCoupledUntil;
-  const fs=Math.max(9,SR.u*.07);
-  const moodLbl = coupled ? 'ENTRELAZADO P2P' : R.sleep>0.6 ? 'SUEÑO / REPLAY' : cel.isFullMoon ? 'LUNA LLENA / VIGILIA' : 'EQUILIBRIO BASAL';
-  txt('▶ '+moodLbl,SR.x+14,SR.y+SR.h*.08,fs,`hsl(${FC.hue},100%,70%)`,.85);
-
-  c.drawImage(scanCv,SR.x,SR.y,SR.w,SR.h);
-  c.restore();
-}
-
-/* ================= ACTUALIZACIÓN ================= */
-function update(t,dt){
-  stepBrain(dt);
-  P.stroke=Math.max(0,P.stroke-dt*.5);P.v*=.94;
-  R.pulse=Math.max(0,R.pulse-dt*3);R.glitch=Math.max(0,R.glitch-dt*2.5);
-
-  // Quemado de fósforo acumulado lentamente cada 15 segundos
-  if(t>TM.burnStep&&view==='face'){
-    TM.burnStep=t+15000;
-    const bc=burnCv.getContext('2d');
-    bc.fillStyle=`rgba(63,255,240,0.015)`;
-    bc.beginPath();bc.arc(80+FC.gx*10,50+FC.gy*8,14,0,TAU);bc.fill();
-    S.entropy=Math.min(100,S.entropy+0.04);
-  }
-
-  const dark=sense.cam&&cam.darkSince&&t-cam.darkSince>4000;
-  const targetSleep=(dark||(t-lastAct>55000&&BRAIN.activity<0.25))?1:0;
-  R.sleep=lerp(R.sleep,targetSleep,dt*(targetSleep?.4:1.8));
-
-  // Expresión motora de la cara gobernada por genoma y cerebro
-  const v=R.val;
-  TG.gx=clamp(SOMA.gx*.4+(P.has?(P.x-SR.cx)/(SR.w*.5):0),-1,1);
-  TG.gy=clamp((SOMA.gy-.8)*.4+(P.has?(P.y-SR.cy)/(SR.h*.5):0),-1,1);
-  TG.eoL=TG.eoR=R.sleep>0.5?0.1:(0.7+R.aro*0.4);
-  TG.brow=Math.max(0,-v)*0.6;TG.browY=Math.max(0,v)*0.3;
-  TG.mw=0.17+Math.max(0,v)*0.06;TG.mc=clamp(0.1+v*0.5,-0.3,0.6);
-  TG.sL=TG.sR=R.sleep>0.5?'u':SOMA.upsideDown?'wince':S.geno.eyeStyle;
-  TG.hue=SOMA.upsideDown?335:hlerp(S.geno.baseHue,R.val>0?S.geno.baseHue-20:S.geno.baseHue+40,Math.abs(R.val));
-
-  if(t>bl.next){bl.t=t;bl.next=t+rnd(1800,5000)}
-  const bp=(t-bl.t)/140;FC.blink=bp<1?Math.abs(2*bp-1):1;
-
-  for(const k of['gx','gy','eoL','eoR','brow','browY','mw','mc','blush','tilt']){
-    FC[k]+=(TG[k]-FC[k])*(1-Math.exp(-dt*12));
-  }
-  FC.sL=TG.sL;FC.sR=TG.sR;
-  FC.hue=hlerp(FC.hue,TG.hue,1-Math.exp(-dt*4));
-
-  VT_PARAM.open=Math.max(0,VT_PARAM.open-dt*2.5);
-  VT_PARAM.width=lerp(VT_PARAM.width,.2,dt*3);
-
-  if(t>TM.save){TM.save=t+5000;save()}
-  if(th.pos<th.full.length){th.pos=Math.min(th.full.length,th.pos+dt*38);const s=th.full.slice(0,th.pos|0);if(s!==th.shown){th.shown=s;th.el.textContent=s}}
-}
-
-/* ================= ENTRADAS ================= */
-const pxy=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-cv.addEventListener('pointerdown',e=>{
-  initVocalTract();const[x,y]=pxy(e),t=now();
-  P.x=P.px=x;P.y=P.py=y;P.pt=t;P.has=true;P.down=true;P.downT=t;P.dist=0;lastAct=lastPtr=t;
-  try{cv.setPointerCapture(e.pointerId)}catch(_){}
-  if(view==='brain'){
-    let closest=-1,minD=1e9,u=SR.u;
-    BRAIN.nodePos.forEach((p,i)=>{
-      const px=SR.cx+p.x*u*1.05,py=SR.cy+p.y*u*.85;
-      const d=Math.hypot(x-px,y-py);if(d<minD){minD=d;closest=i}
+      logStatus(`contacto en (${x.toFixed(2)}, ${y.toFixed(2)}) — fonema /${pick}/`);
+      saveGenome();
     });
-    if(closest>=0&&minD<u*.3){BRAIN.x[closest]=1.0;vocalGesture('coo');return}
-  }
-  vocalGesture('coo');
-});
-cv.addEventListener('pointermove',e=>{
-  const[x,y]=pxy(e),t=now();
-  if(P.has){
-    const dt=Math.max(8,t-P.pt),d=Math.hypot(x-P.px,y-P.py),v=d/dt*16;
-    P.v=lerp(P.v,v,.35);if(P.down)P.dist+=d;
-    if(inScreen(x,y)&&P.v>.8&&P.v<16&&P.down)P.stroke=Math.min(1,P.stroke+.04);
-  }
-  if(!SOMA.supported){SOMA.gx=clamp((x-SR.cx)/(SR.w*.5),-1,1);SOMA.gy=clamp(1+(y-SR.cy)/(SR.h*.5)*.5,0,1.5)}
-  P.x=P.px=x;P.y=P.py=y;P.pt=t;P.has=true;lastAct=lastPtr=t;
-});
-cv.addEventListener('pointerup',()=>{P.down=false});
 
-/* ================= BOTONES UI ================= */
-$('bBrain').onclick=()=>{view=view==='brain'?'face':'brain';$('bBrain').classList.toggle('on',view==='brain');$('bGen').classList.remove('on')};
-$('bGen').onclick=()=>{view=view==='gen'?'face':'gen';$('bGen').classList.toggle('on',view==='gen');$('bBrain').classList.remove('on')};
-$('bP2pSong').onclick=()=>{initVocalTract();emitP2pSong()};
-$('bFossil').onclick=exportFossilSvg;
-$('bSoma').onclick=requestSomaPerm;
-$('bCam').onclick=()=>{initVocalTract();sense.cam?camOff():camOn()};
-$('bMic').onclick=()=>{initVocalTract();sense.mic?micOff():micOn()};
-$('bSnd').onclick=()=>{
-  muted=!muted;$('bSnd').classList.toggle('on',!muted);$('bSnd').textContent=muted?'🔇 Mudo':'🔊 Voz';
-  if(master)master.gain.value=muted?0:.75;if(!muted)initVocalTract();
-};
-$('bRst').onclick=()=>{if(confirm('¿Extinguir este espécimen y nacer uno nuevo con genoma diferente?')){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}};
-$('sens').oninput=e=>{S.sens=+e.target.value};
+    // --- 10. EXPORTACIÓN DE FÓSIL CRIPTOGRÁFICO SVG ---
+    function exportFossilSVG() {
+      const now = new Date().toISOString();
+      const w = 600, h = 600;
+      let svg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="background:#020408;">
+  <style>
+    .synapse { stroke: hsl(${genome.hue}, 80%, 40%); stroke-opacity: 0.35; stroke-width: 1; }
+    .node { fill: hsl(${genome.hue}, 100%, 70%); }
+    .text { fill: #80a0c0; font-family: monospace; font-size: 11px; }
+  </style>
+  <rect width="100%" height="100%" fill="#020408"/>
+  <circle cx="300" cy="300" r="240" fill="none" stroke="hsl(${genome.hue}, 100%, 60%)" stroke-width="2" stroke-opacity="0.2"/>
+`;
 
-/* ================= HUD ================= */
-function hud(){
-  const cel=getCelestialState();
-  $('entName').textContent=S.geno.id;
-  $('stg').textContent=`${S.geno.affinity.toUpperCase()} · ${Math.round(S.entropy)}% ENTROPÍA`;
-  $('bA').style.width=S.aff+'%';
-  $('bE').style.width=(BRAIN.activity*100)+'%';
-  $('bV').style.width=((R.val+1)*50)+'%';
-  $('bS').style.width=((BRAIN.learnedCooc/120)*100)+'%';
-  $('bL').style.width=(cel.phase*100)+'%';
-  $('bEn').style.width=S.entropy+'%';
+      const cx = 300, cy = 300, r = 180;
+      for (let i = 0; i < N_NODES; i++) {
+        const a = (i / N_NODES) * Math.PI * 2;
+        const nx = cx + Math.cos(a) * r;
+        const ny = cy + Math.sin(a) * r;
 
-  $('cL').textContent='LUZ '+(sense.cam?Math.round(cam.light*100)+'%':'—');
-  $('cS').textContent='SONIDO '+(sense.mic?Math.round(clamp(mic.level*6)*100):'—');
-  $('cG').textContent=`GRAV ${(SOMA.gx).toFixed(1)},${(SOMA.gy).toFixed(1)}g`;
-  $('cMoon').textContent=cel.name;
-  $('cP2p').textContent=NOW<p2pCoupledUntil?'P2P ACOPLADO':'P2P STANDBY';
-  $('cP2p').classList.toggle('act',NOW<p2pCoupledUntil);
+        for (let j = i + 1; j < N_NODES; j++) {
+          const wVal = reservoir.weights[i * N_NODES + j];
+          if (Math.abs(wVal) > 0.3) {
+            const aj = (j / N_NODES) * Math.PI * 2;
+            svg += `  <line class="synapse" x1="${nx.toFixed(1)}" y1="${ny.toFixed(1)}" x2="${(cx + Math.cos(aj) * r).toFixed(1)}" y2="${(cy + Math.sin(aj) * r).toFixed(1)}" stroke-width="${Math.abs(wVal).toFixed(2)}"/>\n`;
+          }
+        }
+        svg += `  <circle class="node" cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="${Math.max(2, Math.abs(reservoir.nodes[i]) * 8).toFixed(1)}"/>\n`;
+      }
 
-  const d=new Date();$('clk').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
-}
-setInterval(hud,200);
+      svg += `  <text x="24" y="40" class="text" fill="hsl(${genome.hue},100%,65%)">${genome.id} [${genome.affinity.toUpperCase()}]</text>
+  <text x="24" y="58" class="text">FÓSIL GENÓMICO NIMA·08 — TIMESTAMP: ${now}</text>
+  <text x="24" y="560" class="text">SINAPSIS: ${N_NODES * N_NODES} | VÍNCULO: ${(genome.bond * 100).toFixed(1)}%</text>
+</svg>`;
 
-/* ================= ARRANQUE ================= */
-function welcome(){
-  think(firstEver?`nacimiento completado. genotipo asignado: ${S.geno.id} (${S.geno.affinity}).`:`despertando espécimen ${S.geno.id}. sinapsis listas.`,true);
-  setTimeout(()=>{initVocalTract();vocalGesture('coo')},600);
-}
-window.addEventListener('resize',resize);
-resize();welcome();setupSoma();
+      const blob = new Blob([svg], { type: 'image/svg+xml' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${genome.id}_fossil.svg`;
+      a.click();
+      URL.revokeObjectURL(url);
+      logStatus('fósil vectorial criptográfico exportado.');
+    }
 
-let lastT=now();
-function frame(){
-  NOW=now();const dt=Math.min(.1,(NOW-lastT)/1000);lastT=NOW;
-  update(NOW,dt);draw(dt);
-  requestAnimationFrame(frame);
-}
-requestAnimationFrame(frame);
-})();
-</script>
+    // --- 11. BÚCLE PRINCIPAL & CONTROLADORES ---
+    function logStatus(msg) {
+      document.getElementById('status-line').innerHTML = `<span>&gt;</span> ${msg}`;
+    }
+
+    function loop() {
+      reservoir.inputs[7] = (Date.now() % 10000) / 10000;
+      reservoir.step();
+      drawEntity();
+      requestAnimationFrame(loop);
+    }
+
+    // Reloj HUD
+    setInterval(() => {
+      const d = new Date();
+      document.getElementById('hud-clock').textContent =
+        `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      getLunarPhase();
+    }, 1000);
+
+    // Botones de control
+    document.getElementById('btn-net').addEventListener('click', () => {
+      showNetwork = !showNetwork;
+      document.getElementById('btn-net').classList.toggle('active-btn', showNetwork);
+    });
+
+    document.getElementById('btn-p2p').addEventListener('click', emitP2PChirp);
+    document.getElementById('btn-body').addEventListener('click', initSensors);
+    document.getElementById('btn-fossil').addEventListener('click', exportFossilSVG);
+
+    document.getElementById('btn-vox').addEventListener('click', () => {
+      isVoiceMuted = !isVoiceMuted;
+      document.getElementById('btn-vox').classList.toggle('active-btn', !isVoiceMuted);
+      logStatus(isVoiceMuted ? 'tracto vocal silenciado.' : 'tracto vocal activado.');
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      if (confirm('¿Reiniciar genoma y memoria sináptica de NIMA?')) {
+        localStorage.removeItem(STORAGE_KEY);
+        location.reload();
+      }
+    });
+
+    // Micrófono (Oído acústico local)
+    document.getElementById('btn-mic').addEventListener('click', async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        initAudio();
+        const src = audioCtx.createMediaStreamSource(stream);
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 64;
+        src.connect(analyser);
+
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        setInterval(() => {
+          analyser.getByteFrequencyData(data);
+          let sum = 0;
+          for (let i = 0; i < data.length; i++) sum += data[i];
+          const vol = sum / data.length / 255;
+          reservoir.inputs[1] = vol;
+          document.getElementById('chip-mic').textContent = `SONIDO ${(vol * 100).toFixed(0)}%`;
+        }, 100);
+
+        document.getElementById('btn-mic').classList.add('active-btn');
+        document.getElementById('chip-mic').classList.add('active');
+        logStatus('oído acústico conectado y analizando espectro.');
+      } catch (e) {
+        logStatus('permiso de micrófono denegado.');
+      }
+    });
+
+    // Cámara (Retina óptica de baja resolución)
+    document.getElementById('btn-cam').addEventListener('click', async () => {
+      try {
+        const video = document.createElement('video');
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 32, height: 24 } });
+        video.srcObject = stream;
+        video.play();
+
+        const vCanvas = document.createElement('canvas');
+        vCanvas.width = 32; vCanvas.height = 24;
+        const vCtx = vCanvas.getContext('2d');
+
+        setInterval(() => {
+          vCtx.drawImage(video, 0, 0, 32, 24);
+          const frame = vCtx.getImageData(0, 0, 32, 24);
+          let lum = 0;
+          for (let i = 0; i < frame.data.length; i += 4) {
+            lum += (frame.data[i] + frame.data[i + 1] + frame.data[i + 2]) / 3;
+          }
+          const avgLum = lum / (32 * 24 * 255);
+          reservoir.inputs[0] = avgLum;
+          document.getElementById('chip-opt').textContent = `LUZ ${(avgLum * 100).toFixed(0)}%`;
+        }, 120);
+
+        document.getElementById('btn-cam').classList.add('active-btn');
+        document.getElementById('chip-opt').classList.add('active');
+        logStatus('retina óptica 32x24 activa.');
+      } catch (e) {
+        logStatus('permiso de cámara denegado.');
+      }
+    });
+
+    // Inicio del sistema
+    window.addEventListener('resize', resizeCanvases);
+    window.addEventListener('DOMContentLoaded', () => {
+      loadGenome();
+      reservoir.init();
+      resizeCanvases();
+      getLunarPhase();
+      loop();
+      logStatus(`organismo acoplado. genotipo asignado: ${genome.id} (${genome.affinity}).`);
+    });
+  </script>
 </body>
 </html>
