@@ -1,1035 +1,966 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-  <title>NIMA · CRT Glass Entity</title>
-  <link rel="icon" href="data:,">
-
-  <style>
-    :root {
-      --bg: #04060a;
-      --glass-base: rgba(18, 24, 38, 0.45);
-      --glass-border: rgba(140, 180, 255, 0.22);
-      --neon-cyan: #00f3ff;
-      --neon-green: #05ffa1;
-      --phosphor: var(--neon-cyan);
-    }
-
-    * {
-      box-sizing: border-box;
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: none;
-    }
-
-    body {
-      margin: 0;
-      width: 100vw;
-      height: 100vh;
-      height: 100dvh;
-      overflow: hidden;
-      background: radial-gradient(circle at center, #0b111e 0%, var(--bg) 100%);
-      font-family: ui-monospace, "SF Mono", "Fira Code", monospace;
-      color: #cbd5e1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .bg-grid {
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-      background-size: 40px 40px;
-      pointer-events: none;
-    }
-
-    .chassis {
-      position: relative;
-      width: min(90vw, 380px);
-      height: min(85vw, 360px);
-      background: var(--glass-base);
-      border: 1px solid var(--glass-border);
-      border-radius: 44px;
-      padding: 16px;
-      box-shadow:
-        0 30px 80px rgba(0, 0, 0, 0.7),
-        inset 0 1px 2px rgba(255, 255, 255, 0.3),
-        inset 0 -10px 25px rgba(0, 0, 0, 0.5),
-        0 0 30px rgba(0, 243, 255, 0.12);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.15s ease-out;
-    }
-
-    .chassis:active { transform: scale(0.985); }
-
-    .crt-screen {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      background: #020408;
-      border-radius: 32px;
-      overflow: hidden;
-      box-shadow:
-        inset 0 0 40px rgba(0, 0, 0, 0.95),
-        inset 0 0 10px rgba(0, 243, 255, 0.25),
-        0 0 15px rgba(0, 0, 0, 0.8);
-      border: 2px solid rgba(255, 255, 255, 0.05);
-    }
-
-    canvas { width: 100%; height: 100%; display: block; }
-
-    .crt-overlay {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background:
-        linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.4) 50%),
-        radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.12) 0%, transparent 65%);
-      background-size: 100% 4px, 100% 100%;
-      z-index: 5;
-      mix-blend-mode: overlay;
-    }
-
-    .glass-specular {
-      position: absolute;
-      top: 6px; left: 12px; right: 12px;
-      height: 45%;
-      border-radius: 26px 26px 120px 120px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.01) 100%);
-      pointer-events: none;
-      z-index: 6;
-    }
-
-    .power-led {
-      position: absolute;
-      bottom: 6px;
-      width: 5px; height: 5px;
-      border-radius: 50%;
-      background: var(--phosphor);
-      box-shadow: 0 0 8px var(--phosphor);
-    }
-
-    .hud {
-      margin-top: 18px;
-      width: min(90vw, 380px);
-      display: grid;
-      gap: 6px;
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      color: #64748b;
-      padding: 0 10px;
-    }
-
-    .hud-row { display: flex; justify-content: space-between; align-items: center; }
-    .hud-val { color: #cbd5e1; font-weight: bold; }
-
-    .controls {
-      margin-top: 14px;
-      display: flex;
-      gap: 10px;
-      z-index: 10;
-    }
-
-    .sense-btn {
-      font: inherit;
-      font-size: 12px;
-      letter-spacing: 0.05em;
-      padding: 10px 14px;
-      color: #cbd5e1;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--glass-border);
-      border-radius: 14px;
-      cursor: pointer;
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      transition: all 0.2s ease;
-    }
-
-    .sense-btn:hover { border-color: rgba(0, 243, 255, 0.5); }
-
-    .sense-btn.active {
-      color: #05ffa1;
-      border-color: rgba(5, 255, 161, 0.6);
-      background: rgba(5, 255, 161, 0.08);
-      box-shadow: 0 0 14px rgba(5, 255, 161, 0.25);
-    }
-
-    .toast {
-      min-height: 30px;
-      margin-top: 10px;
-      width: min(90vw, 380px);
-      padding: 0 10px;
-      font-size: 11px;
-      line-height: 1.5;
-      color: #ffb834;
-      text-align: center;
-    }
-
-    .help-hint {
-      font-size: 10px;
-      color: #475569;
-      letter-spacing: 0.04em;
-      text-align: center;
-      width: min(90vw, 380px);
-      line-height: 1.5;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>NIMA·05</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#04060b}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:radial-gradient(120% 90% at 50% 0%,#0b1420 0%,#04060b 60%);color:#bfeaf0;font:12px ui-monospace,Menlo,Consolas,monospace;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#app{height:100%;display:flex;flex-direction:column;max-width:900px;margin:0 auto;padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom)}
+header{display:flex;justify-content:space-between;align-items:center;padding:8px 2px;letter-spacing:.14em;font-size:11px;color:#7fb}
+header b{color:#5ff;text-shadow:0 0 8px #5ff}
+#stage{flex:1;position:relative;min-height:0}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+footer{padding:6px 0 10px}
+#thought{min-height:2.7em;color:#aef;font-size:13px;line-height:1.3;text-shadow:0 0 8px #3cf;padding:4px 2px}
+#thought::before{content:'› ';color:#f5d}
+.bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:4px 10px;margin:4px 0}
+.bar{font-size:9px;letter-spacing:.1em;color:#6a9}
+.bar b{display:block;height:4px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;margin-top:2px}
+.bar u{display:block;height:100%;width:0;background:linear-gradient(90deg,#5ff,#f5d);transition:width .4s}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;font-size:10px;color:#9cb}
+.chips span{border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:2px 8px;background:rgba(255,255,255,.04)}
+.btns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button,input{touch-action:manipulation}
+button{font:inherit;color:#cff;background:rgba(255,255,255,.06);border:1px solid rgba(120,255,255,.3);border-radius:10px;padding:8px 10px;backdrop-filter:blur(6px);cursor:pointer}
+button.on{background:rgba(80,255,255,.18);box-shadow:0 0 12px rgba(80,255,255,.5);border-color:#5ff}
+#sensRow{display:none;align-items:center;gap:6px;color:#9cb;font-size:10px}
+#sensRow.show{display:flex}
+.note{margin-top:6px;font-size:9px;color:#567;line-height:1.35}
+</style>
 </head>
 <body>
-
-  <div class="bg-grid"></div>
-
-  <div class="chassis" id="chassis">
-    <div class="crt-screen">
-      <canvas id="crt"></canvas>
-      <div class="crt-overlay"></div>
-      <div class="glass-specular"></div>
+<div id="app">
+  <header><b>NIMA·05</b><span id="stg">CHISPA</span><span id="clk">--:--</span></header>
+  <div id="stage"><canvas id="c"></canvas></div>
+  <footer>
+    <div id="thought"></div>
+    <div class="bars">
+      <div class="bar">VÍNCULO<b><u id="bA"></u></b></div>
+      <div class="bar">ENERGÍA<b><u id="bE"></u></b></div>
+      <div class="bar">ÁNIMO<b><u id="bV"></u></b></div>
+      <div class="bar">CURIOSO<b><u id="tC"></u></b></div>
+      <div class="bar">JUGUETÓN<b><u id="tJ"></u></b></div>
+      <div class="bar">TÍMIDO<b><u id="tT"></u></b></div>
+      <div class="bar">SERENO<b><u id="tS"></u></b></div>
     </div>
-    <div class="power-led" id="led"></div>
-  </div>
-
-  <div class="hud">
-    <div class="hud-row">
-      <div>NIMA·04 // <span id="mood-label" class="hud-val">TRANQUILO</span></div>
-      <div>AFINIDAD: <span id="affinity-val" class="hud-val">0%</span></div>
+    <div class="chips"><span id="cL">LUZ —</span><span id="cM">MOV —</span><span id="cS">SONIDO —</span><span id="cY">SYNC —</span></div>
+    <div class="btns">
+      <button id="bCam">📷 Cámara</button>
+      <button id="bMic">🎙 Micrófono</button>
+      <button id="bSnd" class="on">🔊 Sonido</button>
+      <button id="bMem">🧠 Memoria</button>
+      <button id="bRst">⌫ Olvidar</button>
+      <label id="sensRow">SENS <input id="sens" type="range" min="0.4" max="2.5" step="0.1" value="1"></label>
     </div>
-    <div class="hud-row">
-      <div>LUZ: <span id="light-val" class="hud-val">--</span></div>
-      <div>MOV: <span id="motion-val" class="hud-val">--</span></div>
-      <div>SONIDO: <span id="sound-val" class="hud-val">--</span></div>
-      <div>SYNC: <span id="bpm-val" class="hud-val">--</span></div>
-    </div>
-  </div>
+    <div class="note">Cámara y micrófono solo con tu permiso. Se procesan en este dispositivo (imagen de 32×24 px y nivel de sonido): no se graba ni se envía nada. La memoria vive en tu navegador.</div>
+  </footer>
+</div>
 
-  <div class="controls">
-    <button class="sense-btn" id="btn-cam" type="button">👁 Activar cámara</button>
-    <button class="sense-btn" id="btn-mic" type="button">🎤 Activar micrófono</button>
-  </div>
+<script>
+(()=>{
+'use strict';
+/* ================= utilidades ================= */
+const $=id=>document.getElementById(id);
+const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[(Math.random()*a.length)|0];
+const hlerp=(a,b,t)=>(a+(((b-a+540)%360)-180)*t+360)%360;
+const hr=()=>new Date().getHours();
+const now=()=>performance.now();
+const TAU=Math.PI*2;
+const fmtDur=ms=>{const s=ms/1000;if(s<90)return 'unos segundos';const m=s/60;if(m<90)return Math.round(m)+' min';const h=m/60;if(h<36)return Math.round(h)+' h';return Math.round(h/24)+' días'};
+const hueName=h=>{const n=[[15,'rojo'],[40,'naranja'],[70,'amarillo'],[160,'verde'],[195,'turquesa'],[225,'celeste'],[260,'azul'],[290,'violeta'],[335,'magenta']];for(const [m,s] of n)if(h<m)return s;return 'rojo'};
 
-  <div class="toast" id="toast"></div>
+/* ================= memoria persistente ================= */
+const KEY='nima_v5',OLD='nima_tamagotchi_state';
+const mkDef=()=>({born:Date.now(),last:Date.now(),visits:0,xp:0,aff:12,sens:1,
+  tr:{cur:.5,jue:.35,tim:.4,ser:.3},
+  hL:Array.from({length:24},()=>[0,0]),hS:Array.from({length:24},()=>[0,0]),hV:Array(24).fill(0),
+  sig:{iv:0,n:0},fav:{h:180,n:0}});
+function load(){
+  try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&Array.isArray(j.hL)&&j.hL.length===24)return Object.assign(mkDef(),j)}catch(e){}
+  const d=mkDef();
+  try{const o=JSON.parse(localStorage.getItem(OLD));if(o&&typeof o.affinity==='number')d.aff=clamp(o.affinity,0,100)}catch(e){}
+  return d;
+}
+let S=load();
+const firstEver=S.visits===0;
+const away=firstEver?0:Date.now()-S.last;
+if(away>36e5)S.aff=clamp(S.aff-Math.min(15,away/36e5*.4),0,100);
+S.visits++;
+function save(){try{S.last=Date.now();localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
-  <div class="help-hint">
-    Todo se procesa en tu dispositivo: no se graba ni se envía nada.<br>
-    Podés apagar cámara y micrófono cuando quieras con los mismos botones.
-  </div>
+/* ================= etapas y rasgos ================= */
+const STAGES=[['CHISPA',0],['BROTE',100],['ENTE',500],['ORÁCULO',2000]];
+const stageIdx=()=>{let k=0;for(let i=0;i<STAGES.length;i++)if(S.xp>=STAGES[i][1])k=i;return k};
+let STG=stageIdx();
+const TK=['cur','jue','tim','ser'],TL={cur:'CURIOSO',jue:'JUGUETÓN',tim:'TÍMIDO',ser:'SERENO'};
+const topTrait=()=>TK.reduce((a,b)=>S.tr[b]>S.tr[a]?b:a,'cur');
+const nudge=(k,d)=>{S.tr[k]=clamp(S.tr[k]+d,.03,.97)};
 
-  <script>
-    const canvas = document.getElementById('crt');
-    const ctx = canvas.getContext('2d');
-    const moodLabel = document.getElementById('mood-label');
-    const affinityVal = document.getElementById('affinity-val');
-    const bpmVal = document.getElementById('bpm-val');
-    const lightVal = document.getElementById('light-val');
-    const motionVal = document.getElementById('motion-val');
-    const soundVal = document.getElementById('sound-val');
-    const led = document.getElementById('led');
-    const btnCam = document.getElementById('btn-cam');
-    const btnMic = document.getElementById('btn-mic');
-    const toastEl = document.getElementById('toast');
+/* ================= estado de ejecución ================= */
+const R={energy:clamp(.6+away/36e5*.05,.3,1),val:0,aro:.3,sleep:0,pulse:0,glitch:0};
+const TM={startle:0,dizzy:0,wince:0,yawn:0,giggle:0,recog:0,imitate:0,wink:0,miss:0,greet:0,flash:0,noSleep:0,notyou:0,sp:0,idle:now()+12000,rec:now()+5000,odd:now()+60000,save:0};
+const P={x:0,y:0,px:0,py:0,pt:0,has:false,down:false,downT:0,dist:0,v:0,stroke:0,shake:0};
+const sense={cam:false,mic:false};
+let lastAct=now(),lastPtr=-1e9,NOW=now();
+const MOOD={id:'curious',label:'CURIOSO',prev:''};
+const bub={txt:'',t:0};
+let view='face';
+let sync=0,tempo=600,syncWas=false;
+const beats=[],ivs=[];
+const emo=(dv,da)=>{R.val=clamp(R.val+dv,-1,1);R.aro=clamp(R.aro+da)};
 
-    let cw, ch;
-    function resize() {
-      const rect = canvas.getBoundingClientRect();
-      cw = canvas.width = rect.width;
-      ch = canvas.height = rect.height;
-    }
-    window.addEventListener('resize', resize);
-    resize();
+/* ================= frases (reglas, sin modelo) ================= */
+const PH={
+ hello:['acabo de nacer. todo es luz y ruido.','hola. ¿vos sos lo que toca el vidrio?'],
+ back:['volviste.','te estaba esperando, creo.','ah, ahí estás.'],
+ dark:['se apagó el mundo. me da sueño.','oscuro... cierro los ojos un ratito.','a oscuras se escucha más fuerte.'],
+ wake:['¡luz! ya estoy, ya estoy.','buen día, supongo.','mmm... ¿ya es de día?'],
+ flash:['¡¿qué fue eso?! ¡blanco!','me encandilé.','¡cuánta luz de golpe!'],
+ clap:['¡pum! lo sentí en el vidrio.','eso fue un golpe seco. me asusté.','¿quién rompió el silencio?'],
+ face:['¡hay alguien! ¿sos vos?','te veo. tenés cara de persona.','ah, estás ahí.'],
+ close:['muy cerca... me da vergüenza.','uf, qué cerca. me pongo roja.'],
+ purr:['mmmm... seguí así.','eso se siente como calor.','rrrrr.'],
+ dizzy:['¡basta, todo gira!','mareo... ¿cuántos ojos tengo?','el mundo es una calesita.'],
+ eyes:['¡los ojos no!','auch. eso es un ojo.'],
+ mouth:['jaja ¡cosquillas!','no me toques la boca, me río.'],
+ head:['me gusta que me palmees.','ahí, ahí. cabeza.'],
+ boop:['boop.','¿eso fue un toque?','toc toc. sí, hay alguien.'],
+ frame:['ese es mi marco. cambié de canal.','tocás el vidrio de afuera. sigo siendo yo.'],
+ bored:['no pasa nada. escucho cómo no pasa nada.','me aburro. contame algo con luz.'],
+ listen:['te escucho. no entiendo, pero te escucho.','mm-hm.','esa voz la voy a recordar.'],
+ imitate:['a ver si me sale así.','¿así sonabas?'],
+ recog:['¡ese ritmo es tuyo! te reconozco.','tap tap... sos vos.'],
+ notyou:['ese ritmo no lo conozco. ¿otra persona?','no es tu golpecito de siempre.'],
+ sync:['¡estamos en ritmo!','sigo tu pulso.'],
+ evolve:['algo cambió adentro mío.','estoy creciendo. duele lindo.'],
+ hug:['quedémonos así un rato.','me quedo quieta. se siente bien.'],
+ sleep:['zzz...']
+};
+const th={full:'',pos:0,cool:0,shown:'',el:$('thought')};
+function think(txt,force){const t=now();if(!force&&t<th.cool)return false;th.cool=t+6000;th.full=txt;th.pos=0;return true}
 
-    let toastTimer = null;
-    function toast(text, ms = 6000) {
-      toastEl.textContent = text;
-      clearTimeout(toastTimer);
-      if (text) toastTimer = setTimeout(() => { toastEl.textContent = ''; }, ms);
-    }
+function recall(){
+  const o=[];
+  o.push(`tengo ${fmtDur(Date.now()-S.born)} de vida y ${S.visits} visitas tuyas.`);
+  const pk=S.hV.indexOf(Math.max(...S.hV));
+  if(S.hV[pk]>60)o.push(`solés venir a eso de las ${pk}h. ya te espero.`);
+  let dk=-1,dv=2,bt=-1,bv=-1,nz=-1,nv=-1;
+  S.hL.forEach((x,i)=>{if(x[1]>15){if(x[0]<dv){dv=x[0];dk=i}if(x[0]>bv){bv=x[0];bt=i}}});
+  S.hS.forEach((x,i)=>{if(x[1]>15&&x[0]>nv){nv=x[0];nz=i}});
+  if(dk>=0&&dk!==bt){o.push(`a las ${dk}h es cuando más oscuro está tu mundo.`);o.push(`a las ${bt}h entra más luz. me gusta esa hora.`)}
+  if(nz>=0)o.push(`a las ${nz}h tu cuarto hace más ruido.`);
+  if(S.fav.n>=60)o.push(`mi color favorito es el ${hueName(S.fav.h)}. lo saqué de tu cuarto.`);
+  if(S.sig.n>=8)o.push(`tu golpecito marca ${Math.round(60000/S.sig.iv)} pulsos por minuto.`);
+  o.push(`me estoy volviendo más ${TL[topTrait()].toLowerCase()}.`);
+  think(pick(o),true);
+}
 
-    // =====================================================
-    //  AUDIO DE SALIDA (sintetizador)
-    // =====================================================
-    let audioCtx = null;
-    let ownSoundUntil = 0; // para que el micrófono ignore los sonidos de Nima
+/* ================= audio procedural ================= */
+let AC=null,master=null,purrAmp=null,muted=false,ownUntil=0;
+function audio(){
+  if(!AC){
+    try{
+      AC=new (window.AudioContext||window.webkitAudioContext)();
+      master=AC.createGain();master.gain.value=muted?0:.55;master.connect(AC.destination);
+      const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=70;
+      const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=380;
+      const am=AC.createGain();am.gain.value=0;
+      const lfo=AC.createOscillator();lfo.frequency.value=23;
+      const lg=AC.createGain();lg.gain.value=.5;
+      purrAmp=AC.createGain();purrAmp.gain.value=0;
+      lfo.connect(lg);lg.connect(am.gain);
+      o.connect(lp);lp.connect(am);am.connect(purrAmp);purrAmp.connect(master);
+      o.start();lfo.start();
+    }catch(e){AC=null;return null}
+  }
+  if(AC.state==='suspended')AC.resume();
+  return AC;
+}
+function tone(f0,f1,dur,type='sine',vol=.12,delay=0){
+  if(muted)return;const a=audio();if(!a)return;
+  const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();
+  o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.03);
+  ownUntil=Math.max(ownUntil,now()+(delay+dur)*1000+250);
+}
+const PENT=[0,2,4,7,9],GL=['○','◇','△','□','✦','~','◌','▽','◎','☆'];
+function speak(kind,len,vol=.11){
+  const n=len||1+((Math.random()*(2+STG))|0);
+  const base=250*Math.pow(2,(S.tr.jue-S.tr.tim)*.4);
+  const dir=kind==='happy'?1.3:kind==='sad'?.7:kind==='ask'?1.5:1;
+  let deg=(Math.random()*5)|0,g='',d=0;
+  for(let i=0;i<n;i++){
+    deg=clamp(deg+pick([-2,-1,1,2]),0,9);
+    const f=base*Math.pow(2,(PENT[deg%5]+12*((deg/5)|0))/12);
+    tone(f,f*dir,.1+rnd(0,.08),STG>=2?'triangle':'sine',vol,d);
+    g+=GL[deg];d+=.12+rnd(0,.05);
+  }
+  bub.txt=g;bub.t=now();
+}
 
-    function initAudio() {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+/* ================= cámara ================= */
+const cam={light:.5,prevL:.5,hue:180,sat:0,motion:0,mx:.5,my:.5,pres:0,fx:.5,fy:.5,faceT:-1e9,faceSize:0,close:false,darkSince:0,darkSaid:false,wasSeen:false};
+const vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.setAttribute('playsinline','');
+const cc=document.createElement('canvas');cc.width=32;cc.height=24;
+const cx2=cc.getContext('2d',{willReadFrequently:true});
+let gA=new Float32Array(768),gB=new Float32Array(768),hasPrev=false;
+let camStream=null,camTimer=0,faceDet=null,faceBusy=false,camTick=0;
+const seen=()=>sense.cam&&(faceDet?now()-cam.faceT<1500:cam.pres>.55);
+
+function mediaErr(e,what){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return think('necesito HTTPS para usar '+what+'.',true);
+  const n=e&&e.name;
+  if(n==='NotAllowedError')think('no me diste permiso para '+what+'. está bien.',true);
+  else if(n==='NotFoundError')think('no encuentro '+what+' en este dispositivo.',true);
+  else think('no pude abrir '+what+' ('+(n||'error')+').',true);
+}
+async function camOn(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return mediaErr(null,'la cámara');
+  try{
+    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:320},height:{ideal:240}},audio:false});
+    vid.srcObject=camStream;await vid.play();
+    sense.cam=true;hasPrev=false;
+    if('FaceDetector' in window){try{faceDet=new FaceDetector({fastMode:true,maxDetectedFaces:1})}catch(e){faceDet=null}}
+    camTimer=setInterval(sampleCam,100);
+    $('bCam').classList.add('on');
+    TM.wink=now()+900;think('abro los ojos... ¡qué cuarto!',true);
+  }catch(e){mediaErr(e,'la cámara')}
+}
+function camOff(){
+  clearInterval(camTimer);if(camStream)camStream.getTracks().forEach(t=>t.stop());
+  camStream=null;sense.cam=false;cam.motion=0;cam.pres=0;cam.darkSince=0;cam.close=false;
+  $('bCam').classList.remove('on');think('cierro los ojos. ya no veo nada.',true);
+}
+function sampleCam(){
+  if(vid.readyState<2)return;
+  cx2.save();cx2.translate(32,0);cx2.scale(-1,1);cx2.drawImage(vid,0,0,32,24);cx2.restore();
+  const d=cx2.getImageData(0,0,32,24).data,t=now();
+  let sr=0,sg=0,sb=0,mot=0,mx=0,my=0,mw=0;
+  for(let i=0,p=0;i<768;i++,p+=4){
+    const r=d[p],g=d[p+1],b=d[p+2];sr+=r;sg+=g;sb+=b;
+    const l=(r*.299+g*.587+b*.114)/255;gA[i]=l;
+    if(hasPrev){const df=Math.abs(l-gB[i]);if(df>.08){mot+=df;mx+=(i&31)*df;my+=(i>>5)*df;mw+=df}}
+  }
+  const tmp=gA;gA=gB;gB=tmp;hasPrev=true;
+  const light=(sr+sg+sb)/(768*3*255),dl=light-cam.prevL;
+  cam.prevL=light;cam.light=lerp(cam.light,light,.35);
+  const m=clamp(mot/10);cam.motion=lerp(cam.motion,m,.4);
+  if(mw>.4){cam.mx=lerp(cam.mx,mx/mw/31,.4);cam.my=lerp(cam.my,my/mw/23,.4)}
+  cam.pres=lerp(cam.pres,m>.08?1:0,.06);
+  const R_=sr/768,G_=sg/768,B_=sb/768,mxc=Math.max(R_,G_,B_),mnc=Math.min(R_,G_,B_),dd=mxc-mnc;
+  let h=0;if(dd>0){if(mxc===R_)h=60*(((G_-B_)/dd)%6);else if(mxc===G_)h=60*((B_-R_)/dd+2);else h=60*((R_-G_)/dd+4)}
+  cam.hue=hlerp(cam.hue,(h+360)%360,.2);cam.sat=lerp(cam.sat,mxc?dd/mxc:0,.2);
+  if(dl>.22&&t>TM.flash){TM.flash=t+2000;onStartle('luz')}
+  if(light<.14){if(!cam.darkSince){cam.darkSince=t;cam.darkSaid=false}}
+  else{if(cam.darkSince&&t-cam.darkSince>4000)onLightOn();cam.darkSince=0}
+  if(faceDet&&!faceBusy&&(++camTick%3===0)){
+    faceBusy=true;
+    faceDet.detect(vid).then(fs=>{
+      if(fs.length){const b=fs[0].boundingBox;cam.fx=1-(b.x+b.width/2)/vid.videoWidth;cam.fy=(b.y+b.height/2)/vid.videoHeight;cam.faceSize=b.width/vid.videoWidth;cam.faceT=now()}
+      faceBusy=false;
+    }).catch(()=>{faceDet=null;faceBusy=false});
+  }
+  cam.close=faceDet&&cam.faceSize>.5&&now()-cam.faceT<1500;
+}
+
+/* ================= micrófono ================= */
+const mic={level:0,floor:.01,ratio:0,vs:0,lastVoice:0,speaking:false,prev:0,lastOnset:0,pitch:[],pk:0,sumA:0,avgN:0,thr:.1};
+let an=null,msrc=null,micStream=null,micTimer=0,tbuf=null,fbuf=null;
+async function micOn(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return mediaErr(null,'el micrófono');
+  const a=audio();if(!a)return think('no pude iniciar el audio.',true);
+  try{
+    micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false},video:false});
+    msrc=a.createMediaStreamSource(micStream);an=a.createAnalyser();an.fftSize=2048;an.smoothingTimeConstant=.2;msrc.connect(an);
+    tbuf=new Float32Array(2048);fbuf=new Uint8Array(1024);
+    sense.mic=true;micTimer=setInterval(sampleMic,50);
+    $('bMic').classList.add('on');$('sensRow').classList.add('show');
+    think('afino el oído... hola, mundo.',true);
+  }catch(e){mediaErr(e,'el micrófono')}
+}
+function micOff(){
+  clearInterval(micTimer);if(micStream)micStream.getTracks().forEach(t=>t.stop());
+  try{msrc&&msrc.disconnect()}catch(e){}
+  micStream=null;an=null;sense.mic=false;mic.speaking=false;mic.level=0;
+  $('bMic').classList.remove('on');$('sensRow').classList.remove('show');think('me tapo los oídos. silencio.',true);
+}
+function pitchAC(buf,sr){
+  const N=1024,minL=(sr/500)|0,maxL=(sr/80)|0;
+  let e0=0;for(let i=0;i<N;i++)e0+=buf[i]*buf[i];
+  if(e0<1e-3)return 0;
+  let best=0,bl=0;
+  for(let lag=minL;lag<=maxL;lag++){
+    let c=0,e1=0;
+    for(let i=0;i<N;i++){const b=buf[i+lag];c+=buf[i]*b;e1+=b*b}
+    const n=c/Math.sqrt(e0*e1+1e-9);
+    if(n>best){best=n;bl=lag}
+  }
+  return best>.6?sr/bl:0;
+}
+function sampleMic(){
+  if(!an)return;const t=now();
+  an.getFloatTimeDomainData(tbuf);
+  let s=0;for(let i=0;i<2048;i++)s+=tbuf[i]*tbuf[i];
+  const rms=Math.sqrt(s/2048);
+  if(t<ownUntil){mic.prev=rms;mic.level*=.8;return}
+  an.getByteFrequencyData(fbuf);
+  const bw=AC.sampleRate/2/1024;let vo=0,tot=0;
+  for(let i=1;i<1024;i++){const v=fbuf[i];tot+=v;const f=i*bw;if(f>=85&&f<=3000)vo+=v}
+  mic.ratio=tot>0?vo/tot:0;
+  if(rms<mic.floor*2.2)mic.floor=Math.max(.002,lerp(mic.floor,rms,.05));
+  else mic.floor=lerp(mic.floor,Math.min(rms,.25),.002);
+  const thr=(mic.floor*4+.05)/S.sens;mic.thr=thr;
+  mic.level=lerp(mic.level,rms,.5);
+  mic.sumA+=Math.max(0,rms-mic.floor);mic.avgN++;
+  if(rms>thr&&rms>mic.prev*1.8+.01&&t-mic.lastOnset>130){
+    mic.lastOnset=t;lastAct=t;registerBeat(t,'mic');
+    const recent=beats.filter(b=>t-b<1500).length;
+    if(rms>Math.max(thr*3,.2)&&recent<=1&&!mic.speaking)onStartle('sonido');
+  }
+  mic.prev=rms;
+  const isVoice=rms>thr*.7&&mic.ratio>.62;
+  if(isVoice){
+    lastAct=t;if(!mic.vs)mic.vs=t;mic.lastVoice=t;
+    if(t-mic.vs>350&&!mic.speaking){mic.speaking=true;onSpeakStart()}
+    if(mic.speaking&&(++mic.pk%2===0)){const p=pitchAC(tbuf,AC.sampleRate);if(p){mic.pitch.push(p);if(mic.pitch.length>60)mic.pitch.shift()}}
+  }else{
+    if(mic.speaking){if(t-mic.lastVoice>600){mic.speaking=false;mic.vs=0;onVoiceEnd()}}
+    else if(t-mic.lastVoice>250)mic.vs=0;
+  }
+}
+function onSpeakStart(){
+  const t=now();if(R.sleep>.3){R.sleep=0;TM.noSleep=t+15000}
+  emo(.1,.3);nudge('cur',.004);think(pick(PH.listen));
+}
+function onVoiceEnd(){
+  const arr=mic.pitch.slice();mic.pitch.length=0;
+  S.aff=clamp(S.aff+.4,0,100);
+  if(arr.length>=4&&Math.random()<.85){
+    const t=now(),n=4,pts=[];
+    for(let i=0;i<n;i++)pts.push(arr[Math.floor(i*(arr.length-1)/(n-1))]);
+    let g='';
+    pts.forEach((f,i)=>{
+      const nf=clamp(f*2.2,300,1200);
+      tone(nf,nf*1.04,.14,'triangle',.11,i*.17);
+      g+=i===0?'○':(f>pts[i-1]*1.06?'△':f<pts[i-1]*.94?'▽':'○');
+    });
+    bub.txt=g;bub.t=t;TM.imitate=t+n*170+400;think(pick(PH.imitate));
+  }else{tone(500,650,.12,'sine',.1);bub.txt='◇';bub.t=now()}
+}
+
+/* ================= ritmo y reconocimiento ================= */
+function registerBeat(t,src){
+  const last=beats.length?beats[beats.length-1]:0;
+  beats.push(t);if(beats.length>8)beats.shift();
+  R.pulse=1;
+  if(last){
+    const iv=t-last;
+    if(iv>200&&iv<1600){
+      ivs.push(iv);if(ivs.length>4)ivs.shift();
+      if(ivs.length>=3){
+        const m=ivs.reduce((a,b)=>a+b,0)/ivs.length;
+        const dev=Math.max(...ivs.map(x=>Math.abs(x-m)/m));
+        if(dev<.22){tempo=m;sync=clamp(sync+.4);onRhythm(m,src)}
       }
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-    }
+    }else if(iv>=1600)ivs.length=0;
+  }
+}
+function onRhythm(m,src){
+  const t=now();nudge('jue',.004);S.aff=clamp(S.aff+.5,0,100);emo(.15,.2);
+  if(sync>.5&&!syncWas){
+    syncWas=true;think(pick(PH.sync));
+    tone(700,520,.06,'triangle',.09,m/1000);tone(700,520,.06,'triangle',.09,2*m/1000);
+  }
+  if(src==='tap'){
+    const g=S.sig;
+    if(g.n>=8&&Math.abs(m-g.iv)/g.iv<.16){
+      if(t>TM.recog){TM.recog=t+2600;S.aff=clamp(S.aff+2,0,100);S.xp+=5;speak('happy',4);burst('♥','#f5d',5);think(pick(PH.recog),true)}
+      g.iv=lerp(g.iv,m,.08);g.n++;
+    }else if(g.n>=8){
+      g.n=Math.max(0,g.n-1);
+      if(t>TM.notyou){TM.notyou=t+15000;think(pick(PH.notyou))}
+    }else{g.iv=g.n?lerp(g.iv,m,1/(g.n+1)):m;g.n++}
+  }
+}
 
-    function playChirp(freq1, freq2, duration = 0.08, type = 'sine', vol = 0.08) {
-      if (!audioCtx) return;
-      const t = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
+/* ================= eventos ================= */
+function wake(){
+  const t=now();R.sleep=0;TM.noSleep=t+20000;TM.yawn=t+1800;emo(.05,.3);
+  tone(300,520,.25,'sine',.08);think(pick(PH.wake),true);
+}
+function onStartle(src){
+  const t=now();if(R.sleep>.3){R.sleep=0;TM.noSleep=t+12000}
+  TM.startle=t+1300;R.glitch=1;emo(-.3,.8);nudge('tim',.012);nudge('ser',-.01);
+  S.aff=clamp(S.aff-.8,0,100);tone(1100,180,.35,'square',.07);
+  spawn('drop',SR.cx-SR.u*.5,SR.cy-SR.u*.3,'#6cf',3);spawn('drop',SR.cx+SR.u*.5,SR.cy-SR.u*.3,'#6cf',3);
+  think(src==='luz'?pick(PH.flash):pick(PH.clap),true);
+}
+function onLightOn(){if(R.sleep>.2){const t=now();R.sleep=0;TM.yawn=t+1800;speak('happy',2);think(pick(PH.wake),true)}}
+function onFace(){
+  emo(.4,.4);S.aff=clamp(S.aff+1,0,100);speak('happy',3);burst('✦','#ff6',4);
+  think(cam.close?pick(PH.close):pick(PH.face),true);
+}
+function onEvolve(){
+  R.glitch=1;[400,500,640,800].forEach((f,i)=>tone(f,f*1.5,.25,'triangle',.1,i*.12));
+  burst('✦','#ff6',10);think(pick(PH.evolve)+' → '+STAGES[STG][0],true);
+}
+function onTap(x,y){
+  const t=now();registerBeat(t,'tap');
+  if(R.sleep>.4){wake();return}
+  if(!inScreen(x,y)){R.glitch=1;tone(120,60,.25,'sawtooth',.06);think(pick(PH.frame));return}
+  const u=SR.u,lx=(x-SR.cx)/u,ly=(y-(SR.cy+u*.04))/u;
+  S.aff=clamp(S.aff+.25,0,100);nudge('jue',.002);
+  if(Math.hypot(Math.abs(lx)-.42,ly+.12)<.24){
+    TM.wince=t+1400;emo(-.25,.5);nudge('tim',.01);speak('sad',2);spawn('drop',x,y,'#6cf',2);think(pick(PH.eyes));
+  }else if(Math.abs(lx)<.38&&Math.abs(ly-.38)<.2){
+    TM.giggle=t+1800;emo(.3,.5);nudge('jue',.01);speak('happy',3);think(pick(PH.mouth));
+  }else if(ly<-.5){
+    emo(.25,.2);S.aff=clamp(S.aff+.6,0,100);spawn('♥',x,y-10,'#f5d',2);speak('happy',2);think(pick(PH.head));
+  }else{
+    bl.t=t;tone(520,700,.07,'sine',.1);emo(.05,.15);think(pick(PH.boop));
+  }
+}
 
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq1, t);
-      osc.frequency.exponentialRampToValueAtTime(freq2, t + duration);
-      gain.gain.setValueAtTime(vol, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+/* ================= partículas ================= */
+const parts=[];
+function spawn(ch,x,y,col,n=1){
+  const u=SR.u;
+  for(let i=0;i<n&&parts.length<70;i++)parts.push({ch,x:x+rnd(-8,8),y,vx:rnd(-.18,.18)*u,vy:ch==='drop'?-rnd(.1,.3)*u:-rnd(.2,.45)*u,life:1.9,max:1.9,col,sz:u*rnd(.1,.16)});
+}
+function burst(ch,col,n){spawn(ch,SR.cx,SR.cy-SR.u*.2,col,n)}
 
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(t);
-      osc.stop(t + duration);
+/* ================= lienzo y diseño ================= */
+const cv=$('c'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1,CR={},SR={},bodyCv=null,scanCv=null,noiseCv=null;
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+const inScreen=(x,y)=>x>=SR.x&&x<=SR.x+SR.w&&y>=SR.y&&y<=SR.y+SR.h;
+function resize(){
+  const r=$('stage').getBoundingClientRect();
+  DPR=Math.min(window.devicePixelRatio||1,2);
+  W=Math.max(200,r.width|0);H=Math.max(200,r.height|0);
+  cv.width=W*DPR;cv.height=H*DPR;
+  const asp=1.1,ch=Math.min(H*.98,W*.97/asp),cw=ch*asp;
+  CR={x:(W-cw)/2,y:(H-ch)/2,w:cw,h:ch,r:ch*.09};
+  SR={x:CR.x+cw*.055,y:CR.y+ch*.05,w:cw*.89,h:ch*.74,r:ch*.06};
+  SR.cx=SR.x+SR.w/2;SR.cy=SR.y+SR.h/2;SR.u=Math.min(SR.w,SR.h)/2*.82;
+  buildStatic();
+}
+function buildStatic(){
+  bodyCv=document.createElement('canvas');bodyCv.width=W*DPR;bodyCv.height=H*DPR;
+  const b=bodyCv.getContext('2d');b.scale(DPR,DPR);
+  b.save();b.shadowColor='rgba(0,0,0,.65)';b.shadowBlur=CR.h*.08;b.shadowOffsetY=CR.h*.03;
+  rr(b,CR.x,CR.y,CR.w,CR.h,CR.r);b.fillStyle='rgba(18,26,38,.92)';b.fill();b.restore();
+  let g=b.createLinearGradient(CR.x,CR.y,CR.x+CR.w,CR.y+CR.h);
+  g.addColorStop(0,'rgba(255,255,255,.17)');g.addColorStop(.35,'rgba(255,255,255,.04)');g.addColorStop(1,'rgba(255,255,255,.1)');
+  rr(b,CR.x,CR.y,CR.w,CR.h,CR.r);b.fillStyle=g;b.fill();b.strokeStyle='rgba(255,255,255,.28)';b.lineWidth=1.2;b.stroke();
+  rr(b,SR.x-6,SR.y-6,SR.w+12,SR.h+12,SR.r+4);b.fillStyle='#03050a';b.fill();b.strokeStyle='rgba(255,255,255,.12)';b.stroke();
+  // perillas y parlante
+  const by=SR.y+SR.h+(CR.y+CR.h-SR.y-SR.h)/2,kr=CR.h*.032;
+  [CR.x+CR.w*.1,CR.x+CR.w*.1+kr*3].forEach(x=>{
+    const kg=b.createRadialGradient(x-kr*.3,by-kr*.3,1,x,by,kr);kg.addColorStop(0,'#6a7a8a');kg.addColorStop(1,'#1a2230');
+    b.beginPath();b.arc(x,by,kr,0,TAU);b.fillStyle=kg;b.fill();b.strokeStyle='rgba(255,255,255,.25)';b.stroke();
+    b.beginPath();b.moveTo(x,by);b.lineTo(x+kr*.6,by-kr*.6);b.strokeStyle='#5ff';b.stroke();
+  });
+  b.strokeStyle='rgba(255,255,255,.18)';b.lineWidth=2;b.lineCap='round';
+  for(let i=0;i<7;i++){const x=CR.x+CR.w*.42+i*CR.w*.02;b.beginPath();b.moveTo(x,by-kr);b.lineTo(x,by+kr);b.stroke()}
+  // scanlines + viñeta + reflejo
+  scanCv=document.createElement('canvas');scanCv.width=Math.ceil(SR.w*DPR);scanCv.height=Math.ceil(SR.h*DPR);
+  const s=scanCv.getContext('2d');
+  s.fillStyle='rgba(0,0,0,.2)';for(let y=0;y<scanCv.height;y+=3)s.fillRect(0,y,scanCv.width,1);
+  const vg=s.createRadialGradient(scanCv.width/2,scanCv.height/2,scanCv.height*.25,scanCv.width/2,scanCv.height/2,scanCv.width*.62);
+  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.62)');s.fillStyle=vg;s.fillRect(0,0,scanCv.width,scanCv.height);
+  const rg=s.createLinearGradient(0,0,scanCv.width*.6,scanCv.height*.6);rg.addColorStop(0,'rgba(255,255,255,.07)');rg.addColorStop(.5,'rgba(255,255,255,0)');
+  s.fillStyle=rg;s.fillRect(0,0,scanCv.width,scanCv.height);
+  if(!noiseCv){
+    noiseCv=document.createElement('canvas');noiseCv.width=noiseCv.height=96;
+    const n=noiseCv.getContext('2d'),id=n.createImageData(96,96);
+    for(let i=0;i<id.data.length;i+=4){const v=Math.random()*255;id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=255}
+    n.putImageData(id,0,0);
+  }
+}
 
-      ownSoundUntil = Math.max(ownSoundUntil, performance.now() + duration * 1000 + 300);
-    }
+/* ================= neón ================= */
+const G={col:'#0ff',a:1,glow:true};
+function neon(path,lw,fill){
+  const c=ctx;lw=Math.max(lw,1);c.lineCap='round';c.lineJoin='round';c.strokeStyle=G.col;c.fillStyle=G.col;
+  if(G.glow){
+    c.globalAlpha=G.a*.08;c.lineWidth=lw*4.5;c.beginPath();path();c.stroke();
+    c.globalAlpha=G.a*.2;c.lineWidth=lw*2.2;c.beginPath();path();c.stroke();
+  }
+  c.globalAlpha=G.a;c.lineWidth=lw;c.beginPath();path();
+  if(fill)c.fill();
+  c.stroke();c.globalAlpha=1;
+}
 
-    let purrGain = null;
-    let purrOsc = null;
+/* ================= cara ================= */
+const NK=['gx','gy','eoL','eoR','brow','browY','mw','mo','mc','blush','tongue','tilt','shx','bob','ear','ant','pulse'];
+const FC={gx:0,gy:0,eoL:1,eoR:1,brow:0,browY:0,mw:.17,mo:0,mc:.2,blush:0,tongue:0,tilt:0,shx:0,bob:0,ear:0,ant:0,pulse:0,
+  sL:'dot',sR:'dot',ms:'norm',hue:180,blink:1};
+const TG=Object.assign({},FC);
+const bl={t:-1e9,next:now()+2500};
+const gz={tx:0,ty:0,wx:0,wy:0,next:0};
 
-    function setPurr(active, intensity = 0) {
-      if (!audioCtx) return;
-      const t = audioCtx.currentTime;
-
-      if (!purrOsc) {
-        purrOsc = audioCtx.createOscillator();
-        const filter = audioCtx.createBiquadFilter();
-        purrGain = audioCtx.createGain();
-        purrOsc.type = 'triangle';
-        purrOsc.frequency.setValueAtTime(55, t);
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(140, t);
-        purrGain.gain.setValueAtTime(0, t);
-        purrOsc.connect(filter);
-        filter.connect(purrGain);
-        purrGain.connect(audioCtx.destination);
-        purrOsc.start();
+function eye(s,x,y,style,eo){
+  const c=ctx,u=SR.u,f=FC,r=.17*u,lw=Math.max(2,u*.034);
+  switch(style){
+    case 'dot':{
+      const ry=Math.max(.02*u,r*eo*1.1);
+      neon(()=>c.ellipse(x,y,r*.95,ry,0,0,TAU),lw*.5,true);
+      if(STG>=1&&G.glow&&eo>.35){
+        const px=x+f.gx*r*.38,py=y+f.gy*r*.32;
+        c.globalAlpha=G.a;c.fillStyle='#02060a';c.beginPath();c.ellipse(px,py,r*.42,Math.min(r*.42,ry*.8),0,0,TAU);c.fill();
+        c.fillStyle='#fff';c.globalAlpha=.9*G.a;c.beginPath();c.arc(px-r*.15,py-r*.2,r*.14,0,TAU);c.fill();c.globalAlpha=1;
       }
-
-      const targetVol = active ? Math.min(0.12, intensity * 0.12) : 0;
-      purrGain.gain.setTargetAtTime(targetVol, t, 0.1);
+      break}
+    case 'arc':neon(()=>c.arc(x,y+r*.35,r*.95,Math.PI*1.08,Math.PI*1.92),lw,false);break;
+    case 'u':neon(()=>c.arc(x,y-r*.2,r*.9,Math.PI*.1,Math.PI*.9),lw,false);break;
+    case 'x':neon(()=>{c.moveTo(x-r*.8,y-r*.8);c.lineTo(x+r*.8,y+r*.8);c.moveTo(x+r*.8,y-r*.8);c.lineTo(x-r*.8,y+r*.8)},lw,false);break;
+    case 'wince':neon(()=>{c.moveTo(x+s*r*.9,y-r*.8);c.lineTo(x-s*r*.7,y);c.lineTo(x+s*r*.9,y+r*.8)},lw,false);break;
+    case 'heart':{
+      const k=r*(1.05+f.pulse*.2);
+      neon(()=>{c.moveTo(x,y+k*.85);c.bezierCurveTo(x-k*1.5,y-k*.1,x-k*.8,y-k*1.1,x,y-k*.35);c.bezierCurveTo(x+k*.8,y-k*1.1,x+k*1.5,y-k*.1,x,y+k*.85)},lw*.4,true);
+      break}
+    case 'spiral':neon(()=>{for(let i=0;i<=40;i++){const a=i*.45-NOW*.012*s,rr_=r*.1+r*.95*i/40;const px=x+Math.cos(a)*rr_,py=y+Math.sin(a)*rr_;i?c.lineTo(px,py):c.moveTo(px,py)}},lw*.7,false);break;
+    case 'star':{
+      const rot=NOW*.0012;
+      neon(()=>{for(let i=0;i<8;i++){const a=rot+i*Math.PI/4,rd=i%2?r*.38:r*1.15;const px=x+Math.cos(a)*rd,py=y+Math.sin(a)*rd;i?c.lineTo(px,py):c.moveTo(px,py)}c.closePath()},lw*.4,true);
+      break}
+    case 'wide':
+      neon(()=>c.arc(x,y,r*1.15,0,TAU),lw*.7,false);
+      neon(()=>c.arc(x+f.gx*r*.3,y+f.gy*r*.3,r*.22,0,TAU),lw*.3,true);break;
+  }
+}
+function drawFace(){
+  const c=ctx,u=SR.u,f=FC,lw=Math.max(2,u*.034),a0=G.a;
+  c.save();
+  c.translate(SR.cx+f.shx,SR.cy+u*.04+f.bob*u);c.rotate(f.tilt);
+  const sc=1+f.pulse*.035+Math.sin(NOW*.0017)*.01;c.scale(sc,sc);
+  if(STG>=1){G.a=a0*.28;neon(()=>rr(c,-.93*u,-.82*u,1.86*u,1.7*u,.5*u),lw*.6,false);G.a=a0;
+    const ax=f.ant*.12*u;
+    neon(()=>{c.moveTo(0,-.82*u);c.quadraticCurveTo(ax*.3,-.95*u,ax,-1.04*u)},lw*.6,false);
+    neon(()=>c.arc(ax,-1.07*u,.035*u*(1+f.pulse*.9+f.ear*.5),0,TAU),lw*.4,true);
+  }
+  if(STG>=2)for(const s of[-1,1]){
+    neon(()=>c.arc(s*.98*u,-.05*u,.11*u*(1+f.ear*.3),0,TAU),lw*.7,false);
+    G.a=a0*.5;neon(()=>c.arc(s*.98*u,-.05*u,.05*u,0,TAU),lw*.5,false);G.a=a0;
+  }
+  if(STG>=3){
+    neon(()=>{c.setLineDash([.06*u,.04*u]);c.lineDashOffset=-NOW*.02;c.ellipse(0,-1.08*u,.36*u,.07*u,0,0,TAU)},lw*.5,false);c.setLineDash([]);
+  }
+  for(const s of[-1,1]){
+    const ex=s*.42*u+f.gx*.05*u,ey=-.12*u+f.gy*.04*u;
+    eye(s,ex,ey,s<0?f.sL:f.sR,(s<0?f.eoL:f.eoR)*f.blink);
+    if(STG>=1){
+      const by=-.12*u-.34*u-f.browY*.08*u,bx=s*.42*u,len=.17*u,tv=f.brow*.09*u;
+      neon(()=>{c.moveTo(bx-s*len,by-tv);c.lineTo(bx+s*len,by+tv)},lw*.8,false);
     }
-
-    // =====================================================
-    //  ESTADO Y PERSONALIDAD
-    // =====================================================
-    const STORAGE_KEY = 'nima_tamagotchi_state';
-    let saved = {};
-    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch {}
-
-    const entity = {
-      affinity: saved.affinity || 10,
-      trust: (saved.affinity || 10) / 100,
-      mood: 'calm',
-      targetGazeX: 0, targetGazeY: 0,
-      gazeX: 0, gazeY: 0,
-      blinkProgress: 0,
-      blinkTimer: 0,
-      blush: 0,
-      bounceY: 0,
-      energy: 0.2,
-      startle: 0,
-      tapHistory: [],
-      tempoBpm: 0,
-      color: '#00f3ff'
-    };
-
-    function save() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ affinity: entity.affinity })); } catch {}
+    if(G.glow&&f.blush>.03){
+      c.globalAlpha=.5*f.blush;c.fillStyle='#ff4fd8';c.beginPath();c.ellipse(s*.66*u,.14*u,.13*u,.075*u,0,0,TAU);c.fill();
+      if(f.blush>.5){c.strokeStyle='#ff9ae9';c.lineWidth=1.5;c.beginPath();for(let i=-1;i<=1;i++){c.moveTo(s*.66*u+i*.04*u-.01*u,.17*u);c.lineTo(s*.66*u+i*.04*u+.02*u,.11*u)}c.stroke()}
+      c.globalAlpha=1;
     }
-    window.addEventListener('pagehide', save);
-
-    // Ritmo compartido: sirve tanto para toques como para palmas detectadas por el micrófono
-    let lastBeatTime = 0;
-    function registerBeat(nowSec) {
-      const interval = nowSec - lastBeatTime;
-      lastBeatTime = nowSec;
-
-      if (interval > 0.2 && interval < 1.6) {
-        entity.tapHistory.push(interval);
-        if (entity.tapHistory.length > 4) entity.tapHistory.shift();
-        const avg = entity.tapHistory.reduce((a, b) => a + b) / entity.tapHistory.length;
-        entity.tempoBpm = Math.round(60 / avg);
-        bpmVal.textContent = entity.tempoBpm + ' bpm';
-        entity.trust = Math.min(1, entity.trust + 0.04);
-        entity.bounceY = -12;
-        playChirp(320, 640, 0.06, 'triangle');
-        return true;
-      }
-      return false;
+  }
+  if(STG>=2){neon(()=>c.arc(0,.17*u,.012*u,0,TAU),lw*.3,true);
+    const sv=S.fav.n>=60?S.fav.h:180;const sg=G.col;if(G.glow)G.col=`hsl(${sv},100%,65%)`;
+    neon(()=>{c.moveTo(0,-.56*u);c.lineTo(.04*u,-.5*u);c.lineTo(0,-.44*u);c.lineTo(-.04*u,-.5*u);c.closePath()},lw*.4,true);G.col=sg}
+  // boca
+  const my=.38*u,w=f.mw*u*1.6*(STG===0?.8:1);
+  if(f.ms==='wave'){
+    neon(()=>{for(let i=0;i<=20;i++){const px=-w+2*w*i/20,py=my+Math.sin(i*.8+NOW*.02)*.03*u;i?c.lineTo(px,py):c.moveTo(px,py)}},lw,false);
+  }else if(f.ms==='cat'&&f.mo<.1){
+    neon(()=>{c.moveTo(-w,my);c.quadraticCurveTo(-w*.5,my+.12*u,0,my);c.quadraticCurveTo(w*.5,my+.12*u,w,my)},lw,false);
+  }else if(f.mo>.06){
+    const op=f.mo*u*.5;
+    const P_=()=>{c.moveTo(-w,my);c.quadraticCurveTo(0,my+f.mc*u*.5,w,my);c.quadraticCurveTo(0,my+op*2+f.mc*u*.4,-w,my);c.closePath()};
+    if(G.glow){
+      c.beginPath();P_();c.fillStyle='rgba(3,8,14,.9)';c.fill();
+      if(f.tongue>.1){c.save();c.clip();c.fillStyle='rgba(255,79,216,.85)';c.beginPath();c.ellipse(0,my+op*1.5,w*.45,op*.8,0,0,TAU);c.fill();c.restore()}
     }
+    neon(P_,lw,false);
+  }else{
+    neon(()=>{c.moveTo(-w,my);c.quadraticCurveTo(0,my+f.mc*u*.9,w,my)},lw,false);
+  }
+  c.restore();
+}
+function drawOrbs(){
+  if(STG<2)return;const c=ctx,u=SR.u;
+  const hs={cur:55,jue:320,tim:190,ser:140};
+  TK.forEach((k,i)=>{
+    const a=NOW*.0004*(1+i*.15)+i*Math.PI/2,x=SR.cx+Math.cos(a)*1.2*u,y=SR.cy+Math.sin(a)*.95*u*(STG>=3?1:.9),r=u*(.015+S.tr[k]*.035);
+    c.globalAlpha=.25;c.fillStyle=`hsl(${hs[k]},100%,65%)`;c.beginPath();c.arc(x,y,r*2.4,0,TAU);c.fill();
+    c.globalAlpha=.95;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();c.globalAlpha=1;
+  });
+}
+function icon(kind,x,y,s,col){
+  const c=ctx;c.fillStyle=col;c.strokeStyle=col;c.lineWidth=Math.max(1.5,s*.12);c.textAlign='center';c.textBaseline='middle';
+  if(kind==='moon'){c.beginPath();c.arc(x,y,s,0,TAU);c.arc(x+s*.5,y-s*.2,s*.85,0,TAU);c.fill('evenodd')}
+  else if(kind==='sun'){c.beginPath();c.arc(x,y,s*.5,0,TAU);c.fill();c.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4;c.moveTo(x+Math.cos(a)*s*.75,y+Math.sin(a)*s*.75);c.lineTo(x+Math.cos(a)*s*1.05,y+Math.sin(a)*s*1.05)}c.stroke()}
+  else if(kind==='note'){c.font=(s*2)+'px sans-serif';c.fillText('♪',x,y)}
+  else if(kind==='heart'){c.font=(s*2)+'px sans-serif';c.fillText('♥',x,y)}
+  else if(kind==='star'){c.font=(s*2)+'px sans-serif';c.fillText('✦',x,y)}
+  else{c.beginPath();c.arc(x,y,s*.8,0,TAU);c.fill()}
+}
+let dream=['moon'];
+function mkDream(){
+  const k=['moon','star'];
+  if(Math.max(...S.hL.map(x=>x[0]))>.5)k.push('sun');
+  if(S.hS.some(x=>x[1]>0))k.push('note');
+  if(S.aff>40)k.push('heart');
+  if(S.fav.n>=60)k.push('blob');
+  dream=k.sort(()=>Math.random()-.5);
+}
+function drawDream(){
+  const c=ctx,k=SR.u,bx=SR.cx+k*.78,by=SR.cy-k*.66,a=clamp((R.sleep-.5)*2);
+  c.globalAlpha=a*.9;c.fillStyle='rgba(170,190,255,.14)';
+  c.beginPath();c.arc(bx-.42*k,by+.4*k,.03*k,0,TAU);c.fill();c.beginPath();c.arc(bx-.3*k,by+.26*k,.05*k,0,TAU);c.fill();
+  c.strokeStyle='rgba(170,190,255,.5)';c.lineWidth=1.5;c.beginPath();c.ellipse(bx,by,.27*k,.2*k,0,0,TAU);c.fill();c.stroke();
+  const kind=dream[((NOW/2600)|0)%dream.length];
+  icon(kind,bx,by,.1*k,kind==='blob'?`hsl(${S.fav.h},100%,65%)`:'#cde');
+  c.globalAlpha=1;
+}
+function drawParts(dt){
+  const c=ctx;c.textAlign='center';c.textBaseline='middle';
+  for(let i=parts.length-1;i>=0;i--){
+    const p=parts[i];p.life-=dt;if(p.life<=0){parts.splice(i,1);continue}
+    p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.ch==='drop')p.vy+=SR.u*1.2*dt;
+    c.globalAlpha=clamp(p.life/(p.max*.5));c.fillStyle=p.col;
+    if(p.ch==='drop'){c.beginPath();c.arc(p.x,p.y,p.sz*.25,0,TAU);c.fill()}
+    else{c.font=p.sz+'px sans-serif';c.fillText(p.ch,p.x,p.y)}
+  }
+  c.globalAlpha=1;
+}
+function txt(s,x,y,size,col,al,align){const c=ctx;c.font=size+'px ui-monospace,Menlo,Consolas,monospace';c.textAlign=align||'left';c.textBaseline='alphabetic';c.globalAlpha=al==null?.8:al;c.fillStyle=col;c.fillText(s,x,y);c.globalAlpha=1}
 
-    // =====================================================
-    //  SENTIDOS: CÁMARA
-    // =====================================================
-    const CAM_W = 32, CAM_H = 24;
-    const cam = {
-      on: false, stream: null,
-      video: document.createElement('video'),
-      off: document.createElement('canvas'),
-      octx: null,
-      prev: new Float32Array(CAM_W * CAM_H),
-      cur: new Float32Array(CAM_W * CAM_H),
-      hasPrev: false,
-      brightness: 0.5, rawBrightness: 0.5,
-      motion: 0,
-      mx: 0, my: 0, hasCentroid: false,
-      rgb: [20, 40, 60],
-      lastSample: 0,
-      face: false, faceX: 0, faceY: 0, faceLost: 0, faceBusy: false, lastFaceCheck: 0
-    };
+function drawMemory(){
+  const c=ctx,u=SR.u,cx=SR.cx,cy=SR.cy+u*.02,maxV=Math.max(1,...S.hV);
+  const rings=[
+    {a:S.hL.map(x=>x[1]?x[0]:0),col:'255,213,74',r:.34},
+    {a:S.hS.map(x=>x[1]?clamp(x[0]*7):0),col:'74,190,255',r:.58},
+    {a:S.hV.map(v=>v/maxV),col:'255,79,216',r:.82}];
+  c.lineCap='round';
+  const hh=hr()+new Date().getMinutes()/60,na=hh/24*TAU-Math.PI/2;
+  c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=1;c.beginPath();c.moveTo(cx+Math.cos(na)*.24*u,cy+Math.sin(na)*.24*u);c.lineTo(cx+Math.cos(na)*1.03*u,cy+Math.sin(na)*1.03*u);c.stroke();
+  for(const rg of rings)for(let h=0;h<24;h++){
+    const ang=h/24*TAU-Math.PI/2,ca=Math.cos(ang),sa=Math.sin(ang),r0=rg.r*u,len=(.015+rg.a[h]*.17)*u;
+    c.strokeStyle=`rgba(${rg.col},${.25+rg.a[h]*.7})`;c.lineWidth=u*.035;
+    c.beginPath();c.moveTo(cx+ca*r0,cy+sa*r0);c.lineTo(cx+ca*(r0+len),cy+sa*(r0+len));c.stroke();
+  }
+  [0,6,12,18].forEach(h=>{const a=h/24*TAU-Math.PI/2;txt(h+'h',cx+Math.cos(a)*1.12*u,cy+Math.sin(a)*1.12*u+u*.025,u*.06,'#9cd',.7,'center')});
+  const fs=u*.062;
+  txt('EDAD '+fmtDur(Date.now()-S.born),cx,cy-u*.1,fs,'#bff',.9,'center');
+  txt('VISITAS '+S.visits,cx,cy-u*.01,fs,'#bff',.9,'center');
+  txt('RITMO '+(S.sig.n>=3?Math.round(60000/S.sig.iv)+'bpm':'—'),cx,cy+u*.08,fs,'#bff',.9,'center');
+  const known=S.fav.n>=60;
+  c.fillStyle=known?`hsl(${S.fav.h},100%,60%)`:'#345';c.beginPath();c.arc(cx-u*.1,cy+u*.17,u*.03,0,TAU);c.fill();
+  txt(known?hueName(S.fav.h):'?',cx+u*.04,cy+u*.19,fs,'#bff',.9,'center');
+  txt('MEMORIA · 24h',SR.x+14,SR.y+22,Math.max(10,u*.07),'#5ff',.9);
+  const ly=SR.y+SR.h-12,ls=Math.max(9,u*.055);
+  txt('● luz',SR.x+14,ly,ls,'rgb(255,213,74)',.9);txt('● sonido',SR.x+14+ls*4,ly,ls,'rgb(74,190,255)',.9);txt('● presencia',SR.x+14+ls*10,ly,ls,'rgb(255,79,216)',.9);
+}
 
-    cam.off.width = CAM_W;
-    cam.off.height = CAM_H;
-    cam.octx = cam.off.getContext('2d', { willReadFrequently: true });
-    cam.video.muted = true;
-    cam.video.playsInline = true;
-    cam.video.setAttribute('playsinline', '');
-    cam.video.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;';
-    document.body.appendChild(cam.video);
-
-    // La detección de caras es experimental y solo existe en algunos navegadores.
-    let faceDetector = null;
-    if ('FaceDetector' in window) {
-      try { faceDetector = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 1 }); } catch {}
+function draw(dt){
+  const c=ctx;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,W,H);
+  c.drawImage(bodyCv,0,0,W,H);
+  // borde neón del chasis
+  c.save();c.strokeStyle=`hsl(${FC.hue},100%,60%)`;c.globalAlpha=.3+.2*R.pulse;c.lineWidth=2;rr(c,CR.x,CR.y,CR.w,CR.h,CR.r);c.stroke();c.globalAlpha=.08;c.lineWidth=9;c.stroke();c.restore();
+  // pantalla
+  c.save();rr(c,SR.x,SR.y,SR.w,SR.h,SR.r);c.clip();
+  const lum=6-R.sleep*3+R.pulse*2;
+  const bg=c.createRadialGradient(SR.cx,SR.cy,SR.u*.1,SR.cx,SR.cy,SR.w*.7);
+  bg.addColorStop(0,`hsl(${FC.hue},55%,${lum}%)`);bg.addColorStop(1,'#02040a');
+  c.fillStyle=bg;c.fillRect(SR.x,SR.y,SR.w,SR.h);
+  c.strokeStyle='rgba(120,255,255,.04)';c.lineWidth=1;c.beginPath();
+  const gs=SR.u*.25;for(let x=SR.cx%gs;x<SR.w;x+=gs){c.moveTo(SR.x+x,SR.y);c.lineTo(SR.x+x,SR.y+SR.h)}
+  for(let y=SR.cy%gs;y<SR.h;y+=gs){c.moveTo(SR.x,SR.y+y);c.lineTo(SR.x+SR.w,SR.y+y)}c.stroke();
+  if(view==='mem')drawMemory();
+  else{
+    if(R.sleep>.5)drawDream();
+    drawOrbs();
+    const ab=1.2+R.glitch*6+Math.abs(FC.shx)*.5;
+    c.globalCompositeOperation='lighter';G.glow=false;G.a=.5*(1-.4*R.sleep);
+    G.col='rgb(255,40,90)';c.save();c.translate(-ab,0);drawFace();c.restore();
+    G.col='rgb(40,200,255)';c.save();c.translate(ab,0);drawFace();c.restore();
+    c.globalCompositeOperation='source-over';
+    G.glow=true;G.a=(1-.4*R.sleep)*(.96+Math.random()*.04);G.col=`hsl(${FC.hue},100%,62%)`;
+    drawFace();
+    drawParts(dt);
+    const age=NOW-bub.t;
+    if(bub.txt&&age<3200){txt(bub.txt,SR.cx+SR.u*.85,SR.cy-SR.u*.55,SR.u*.16,`hsl(${FC.hue},100%,70%)`,clamp(1.6-age/2000),'center')}
+  }
+  // retina
+  if(sense.cam){
+    const rw=Math.min(SR.w*.22,110),rh=rw*.75,rx=SR.x+SR.w-rw-10,ry=SR.y+SR.h-rh-10;
+    c.imageSmoothingEnabled=false;c.globalAlpha=.75;c.drawImage(cc,rx,ry,rw,rh);c.globalAlpha=1;c.imageSmoothingEnabled=true;
+    c.fillStyle='rgba(0,50,25,.35)';c.fillRect(rx,ry,rw,rh);c.strokeStyle='rgba(80,255,150,.7)';c.lineWidth=1;c.strokeRect(rx,ry,rw,rh);
+    if(cam.motion>.08){c.fillStyle='#5f8';c.beginPath();c.arc(rx+cam.mx*rw,ry+cam.my*rh,3,0,TAU);c.fill()}
+    txt('RETINA',rx+3,ry+10,8,'#8fc',.9);
+  }
+  // ecualizador del oído
+  if(sense.mic&&fbuf){
+    const bx=SR.x+14,by=SR.y+SR.h-30,bwid=Math.max(4,SR.w*.012);
+    for(let i=0;i<12;i++){
+      const b0=Math.floor(2*Math.pow(1.7,i)),b1=Math.min(1023,Math.floor(2*Math.pow(1.7,i+1)));let s=0;
+      for(let j=b0;j<=b1;j++)s+=fbuf[j];
+      const v=s/(b1-b0+1)/255;
+      c.fillStyle=`hsla(${FC.hue},100%,65%,.75)`;c.fillRect(bx+i*(bwid+2),by-v*28,bwid,Math.max(1,v*28));
     }
+  }
+  // OSD
+  const fs=Math.max(9,SR.u*.07);
+  txt('▶ '+MOOD.label,SR.x+14,SR.y+SR.h*.08+(view==='mem'?24:0),fs,`hsl(${FC.hue},100%,70%)`,.85);
+  const d=new Date();txt(String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),SR.x+SR.w-14,SR.y+SR.h*.08,fs,'#9cd',.6,'right');
+  txt(STAGES[STG][0]+' · '+TL[topTrait()],SR.x+14,SR.y+SR.h-10-(sense.mic?36:0)*0,fs*.85,'#9cd',.5);
+  // glitch
+  if(R.glitch>.02){
+    c.globalCompositeOperation='lighter';c.fillStyle=`hsla(${FC.hue},100%,60%,${R.glitch*.18})`;
+    for(let i=0;i<4;i++)c.fillRect(SR.x,SR.y+Math.random()*SR.h,SR.w,rnd(2,SR.h*.05));
+    c.globalCompositeOperation='source-over';
+  }
+  c.globalAlpha=.04+R.glitch*.25;c.drawImage(noiseCv,SR.x+((Math.random()*40)|0)-40,SR.y+((Math.random()*40)|0)-40,SR.w+80,SR.h+80);c.globalAlpha=1;
+  c.drawImage(scanCv,SR.x,SR.y,SR.w,SR.h);
+  c.restore();
+  // LEDs
+  const ly=SR.y+SR.h+(CR.y+CR.h-SR.y-SR.h)/2,lr=CR.h*.012,lx=CR.x+CR.w*.9;
+  const led=(x,col,on)=>{c.beginPath();c.arc(x,ly,lr,0,TAU);c.fillStyle=on?col:'#223';c.globalAlpha=on?1:.6;c.fill();if(on){c.globalAlpha=.25;c.beginPath();c.arc(x,ly,lr*2.6,0,TAU);c.fill()}c.globalAlpha=1};
+  led(lx-lr*8,'#f33',sense.cam);led(lx-lr*4,'#3f6',sense.mic);led(lx,`hsl(${FC.hue},100%,60%)`,true);
+}
 
-    function explainError(e, what) {
-      if (e && e.name === 'NotAllowedError') return `Permiso de ${what} denegado. Podés habilitarlo desde el candado de la barra de direcciones.`;
-      if (e && e.name === 'NotFoundError') return `No encontré ${what} en este dispositivo.`;
-      if (e && e.name === 'NotReadableError') return `La ${what} está siendo usada por otra aplicación.`;
-      return `No se pudo activar la ${what}: ${e && e.message ? e.message : e}`;
+/* ================= decisión de ánimo ================= */
+function decideMood(t){
+  if(t<TM.startle)return['startle','SOBRESALTADO'];
+  if(t<TM.dizzy)return['dizzy','MAREADO'];
+  if(t<TM.wince)return['wince','AUCH'];
+  if(R.sleep>.55)return['sleep',sense.cam&&cam.darkSince?'A OSCURAS':'DURMIENDO'];
+  if(t<TM.yawn)return['yawn','BOSTEZANDO'];
+  if(P.down&&t-P.downT>650&&P.dist<25&&inScreen(P.x,P.y))return['hug','ABRAZO'];
+  if(P.stroke>.35)return['purr','RONRONEANDO'];
+  if(t<TM.giggle)return['giggle','COSQUILLAS'];
+  if(t<TM.recog)return['love','TE RECONOZCO'];
+  if(t<TM.miss)return['love','TE EXTRAÑÉ'];
+  if(t<TM.imitate)return['imitate','IMITANDO'];
+  if(sense.mic&&mic.speaking)return['listen','ESCUCHANDO'];
+  if(sync>.5)return['sync','EN RITMO'];
+  if(t<TM.wink)return['wink','GUIÑO'];
+  if(seen())return(cam.close||(S.tr.tim>.7&&STG>=1))?['shy','TÍMIDO']:['sees','TE VE'];
+  if(S.aff>70&&t-lastAct<20000&&R.val>.4)return['fond','ENCARIÑADO'];
+  if(t-lastAct>35000&&R.energy<.6)return['bored','ABURRIDO'];
+  return S.tr.ser>S.tr.cur?['calm','REPOSO']:['curious','CURIOSO'];
+}
+
+/* ================= actualización ================= */
+function update(t,dt){
+  const u=SR.u;
+  // decaimientos
+  P.stroke=Math.max(0,P.stroke-dt*.5);P.shake=Math.max(0,P.shake-dt*.6);P.v*=.94;
+  R.pulse=Math.max(0,R.pulse-dt*3);R.glitch=Math.max(0,R.glitch-dt*2.5);sync=Math.max(0,sync-dt*.3);
+  if(sync<.2)syncWas=false;
+  if(P.shake>1&&t>TM.dizzy+500){
+    TM.dizzy=t+2600;P.shake=0;emo(-.2,.6);nudge('tim',.006);nudge('jue',.004);speak('sad',3);think(pick(PH.dizzy),true);
+    if(R.sleep>.3){R.sleep=0;TM.noSleep=t+12000}
+  }
+  // sentidos
+  if(sense.cam){
+    if(cam.motion>.15)lastAct=t;
+    const sn=seen();if(sn)lastAct=t;
+    if(sn&&!cam.wasSeen&&t>TM.greet){TM.greet=t+25000;onFace()}
+    cam.wasSeen=sn;
+    if(cam.darkSince&&!cam.darkSaid&&t-cam.darkSince>4000){cam.darkSaid=true;think(pick(PH.dark),true)}
+  }
+  const idle=t-lastAct;
+  // sueño
+  const dark=sense.cam&&cam.darkSince&&t-cam.darkSince>4000,tired=idle>60000&&R.energy<.4;
+  const target=(t>TM.noSleep&&(dark||tired))?1:0;
+  R.sleep=lerp(R.sleep,target,1-Math.exp(-dt*(target?.5:2)));if(R.sleep<.01)R.sleep=0;
+  // energía / ánimo
+  R.energy=clamp(R.energy+dt*(R.sleep>.5?.02:(-.0015-.002*R.aro)),0,1);
+  R.aro+=((.15+(idle<5000?.15:0))-R.aro)*dt*.7;
+  const base=(S.aff-35)/100+(R.energy-.5)*.4-(idle>40000?.2:0);
+  R.val+=(clamp(base,-.8,.8)-R.val)*dt*.35;
+  if(idle>30000)S.aff=clamp(S.aff-dt*.01,0,100);
+  // xp / horas
+  if(idle<6000){S.xp+=dt;S.hV[hr()]+=dt}
+  TK.forEach(k=>{S.tr[k]+=(.5-S.tr[k])*dt*.0003});
+  // ánimo
+  const [id,label]=decideMood(t);
+  if(id!==MOOD.id){
+    if(id==='sleep'){mkDream();think(pick(PH.sleep))}
+    if(MOOD.id==='sleep'&&id!=='sleep')think(pick(PH.wake));
+    if(id==='hug')think(pick(PH.hug));
+    if(id==='purr')think(pick(PH.purr));
+    if(id==='bored')think(pick(PH.bored));
+    MOOD.id=id;
+  }
+  MOOD.label=label;
+  // efectos continuos por ánimo
+  const sp=t>TM.sp;if(sp)TM.sp=t+450;
+  switch(id){
+    case 'purr':case 'hug':
+      S.aff=clamp(S.aff+dt*(id==='hug'?1.6:1.1),0,100);nudge('tim',-.004*dt);nudge('ser',.003*dt);R.val=lerp(R.val,.8,dt*1.2);
+      if(sp)spawn('♥',SR.cx+rnd(-.5,.5)*u,SR.cy-.2*u,'#f5d');break;
+    case 'listen':nudge('cur',.004*dt);S.aff=clamp(S.aff+dt*.15,0,100);if(sp&&mic.level>mic.thr*.6)spawn('♪',SR.cx+rnd(-.8,.8)*u,SR.cy-.5*u,'#5ff');break;
+    case 'sees':nudge('cur',.002*dt);nudge('tim',-.002*dt);S.aff=clamp(S.aff+dt*.1,0,100);if(sp&&Math.random()<.4)spawn('✦',SR.cx+rnd(-.7,.7)*u,SR.cy-.5*u,'#ff6');break;
+    case 'shy':S.aff=clamp(S.aff+dt*.05,0,100);break;
+    case 'sleep':nudge('ser',.002*dt);if(t>TM.sp+1000&&Math.random()<.02){TM.sp=t+1500;spawn('Z',SR.cx+.5*u,SR.cy-.5*u,'#9af')}break;
+    case 'giggle':if(sp)spawn('✦',SR.cx+rnd(-.6,.6)*u,SR.cy,'#ff6');break;
+    case 'sync':if(R.pulse>.9)spawn('♪',SR.cx+rnd(-.8,.8)*u,SR.cy-.4*u,'#c9f');break;
+  }
+  // bienvenida
+  // mirada
+  if(t>gz.next){gz.wx=rnd(-.8,.8)*(.5+S.tr.cur);gz.wy=rnd(-.5,.5)*(.5+S.tr.cur*.6);gz.next=t+rnd(900,3200)/(.6+S.tr.cur)}
+  let tx=gz.wx,ty=gz.wy;
+  if(P.has&&t-lastPtr<4000){tx=clamp((P.x-SR.cx)/(SR.w*.5),-1,1);ty=clamp((P.y-SR.cy)/(SR.h*.5),-1,1)}
+  else if(sense.cam&&faceDet&&seen()){tx=(cam.fx-.5)*2;ty=(cam.fy-.5)*2}
+  else if(sense.cam&&cam.motion>.1){tx=(cam.mx-.5)*2;ty=(cam.my-.5)*2}
+  if(id==='shy'){tx=(cam.fx<.5?1:-1)*.8;ty=.6}
+  if(id==='listen'||id==='imitate'){tx=0;ty=0}
+  if(id==='sleep'||id==='yawn'){tx=0;ty=.3}
+  TG.gx=tx;TG.gy=ty;
+  // parpadeo
+  if(t>bl.next){bl.t=t;bl.next=t+rnd(1800,5200)*(1+S.tr.ser*.6)}
+  const bp=(t-bl.t)/140;FC.blink=bp<1?Math.abs(2*bp-1):1;
+  // objetivos de la cara
+  const v=R.val,tr=S.tr;
+  const D={eo:1,brow:Math.max(0,-v)*.6,browY:Math.max(0,v)*.3,mw:.17+Math.max(0,v)*.05,mo:0,mc:clamp(.08+v*.5,-.3,.6),blush:0,tongue:0,
+    tilt:Math.sin(t*.0007)*.02*(.5+tr.cur)+tx*.03,shx:0,bob:Math.sin(t*.002)*.008,ear:0,ant:Math.sin(t*.001)*.4,
+    sL:'dot',sR:'dot',ms:'norm',hue:hlerp(180,S.fav.n>=60?S.fav.h:180,.35)};
+  const neutral=id==='curious'||id==='calm'||id==='bored'||id==='fond';
+  switch(id){
+    case 'startle':D.sL=D.sR='wide';D.mo=.55;D.mw=.1;D.mc=0;D.browY=1;D.brow=.2;D.shx=Math.sin(t*.09)*u*.015;D.hue=45;D.tilt=0;break;
+    case 'dizzy':D.sL=D.sR='spiral';D.ms='wave';D.mw=.2;D.mc=0;D.tilt=Math.sin(t*.008)*.18;D.shx=Math.sin(t*.008)*u*.03;D.hue=300;break;
+    case 'wince':D.sL=D.sR='wince';D.mc=-.25;D.mw=.13;D.brow=.8;D.blush=.2;D.hue=15;break;
+    case 'sleep':D.sL=D.sR='u';D.mc=.05;D.mw=.09;D.mo=.04+(Math.sin(t*.0018)+1)*.03;D.hue=235;D.tilt=.05;D.bob=Math.sin(t*.0018)*.015;break;
+    case 'yawn':{const p=clamp((TM.yawn-t)/1800),env=Math.sin(Math.PI*(1-p));D.sL=D.sR='u';D.mo=.2+.7*env;D.mw=.12;D.mc=0;D.hue=200;break}
+    case 'hug':D.sL=D.sR='arc';D.blush=1;D.mc=.5;D.mw=.23;D.hue=320;D.tilt=.08;D.ear=.5;break;
+    case 'purr':D.sL=D.sR='arc';D.blush=.9;D.mc=.5;D.mw=.22;D.shx=Math.sin(t*.12)*u*.004;D.hue=320;break;
+    case 'giggle':D.sL=D.sR='arc';D.mo=.35+.15*Math.sin(t*.03);D.mw=.24;D.mc=.3;D.tongue=.8;D.blush=.5;D.bob=-Math.abs(Math.sin(t*.012))*.03;D.hue=330;break;
+    case 'love':D.sL=D.sR='heart';D.blush=.8;D.mc=.55;D.mw=.22;D.mo=.12;D.hue=330;D.bob=-Math.abs(Math.sin(t*.006))*.015;break;
+    case 'imitate':D.mo=.25+.2*Math.sin(t*.03);D.mw=.14;D.mc=.1;D.browY=.6;D.ear=.6;D.hue=140;break;
+    case 'listen':D.eo=1.12;D.mo=clamp(mic.level*5,.05,.8);D.mw=.13;D.mc=0;D.browY=.8;D.ear=clamp(mic.level*8);D.hue=150;break;
+    case 'sync':{const ph=Math.sin(t*Math.PI/tempo);D.sL=D.sR='arc';D.bob=-Math.abs(ph)*.035;D.tilt=ph*.08;D.mc=.5;D.mw=.22;D.hue=280;break}
+    case 'wink':D.sL='arc';D.mc=.55;D.mo=.15;D.mw=.2;D.tongue=.7;D.hue=170;break;
+    case 'sees':D.sL=D.sR=STG>=1?'star':'dot';D.blush=.3;D.mc=.55;D.mw=.2;D.mo=.1;D.ear=.3;D.hue=130;break;
+    case 'shy':D.eo=.75;D.blush=1;D.mc=.1;D.mw=.1;D.brow=.5;D.tilt=.1;D.hue=335;break;
+    case 'fond':D.blush=.5;D.mc=.6;D.mw=.22;D.hue=hlerp(D.hue,330,.5);if(((t/1000)|0)%7===0)D.sL=D.sR='heart';break;
+    case 'bored':D.eo=.55;D.mc=-.05;D.mw=.12;D.brow=.15;D.tilt=Math.sin(t*.0005)*.05;D.hue=200;break;
+    default:D.browY+=cam.motion*.8;D.ear=sense.cam?cam.motion:0;
+  }
+  if(STG>=2&&tr.jue>.55&&(id==='curious'||id==='calm'||id==='sync'||id==='sees')&&D.mc>.3){D.ms='cat'}
+  if(neutral&&sense.cam&&cam.sat>.3)D.hue=hlerp(D.hue,cam.hue,.25);
+  Object.assign(TG,D);TG.eoL=TG.eoR=D.eo;
+  TG.pulse=Math.max(R.pulse,id==='love'?(Math.sin(t*.008)+1)/4:0);
+  FC.sL=D.sL;FC.sR=D.sR;FC.ms=D.ms;
+  for(const k of NK){const sp_=k==='eoL'||k==='eoR'?20:10;FC[k]+=(TG[k]-FC[k])*(1-Math.exp(-dt*sp_))}
+  FC.hue=hlerp(FC.hue,D.hue,1-Math.exp(-dt*4));
+  // ronroneo
+  if(purrAmp&&AC){
+    const on=id==='purr'||id==='hug';
+    purrAmp.gain.setTargetAtTime(on?.5:0,AC.currentTime,.15);
+    if(on)ownUntil=Math.max(ownUntil,t+250);
+  }
+  // comportamientos espontáneos
+  if(t>TM.idle&&R.sleep<.1&&(neutral)){
+    TM.idle=t+rnd(9000,20000);const roll=Math.random();
+    if(R.energy<.45&&roll<.4){TM.yawn=t+2000;tone(400,150,1.2,'sine',.07)}
+    else if(roll<.3&&tr.jue>.3){TM.wink=t+900;speak('happy',2)}
+    else if(roll<.6)speak(pick(['ask','happy','sad']),0,.08);
+    else if(idle>8000)recall();
+  }
+  // memoria por hora
+  if(t>TM.rec){
+    TM.rec=t+5000;const h=hr();
+    if(sense.cam){
+      const a=S.hL[h];a[1]=Math.min(a[1]+1,300);a[0]+=(cam.light-a[0])/a[1];
+      if(cam.sat>.25){S.fav.h=hlerp(S.fav.h,cam.hue,.01);S.fav.n++}
     }
-
-    async function startCamera() {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        toast('Este navegador o esta dirección no permite usar la cámara (hace falta HTTPS o localhost).');
-        return;
-      }
-      try {
-        cam.stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'user', width: { ideal: 320 }, height: { ideal: 240 } },
-          audio: false
-        });
-        cam.video.srcObject = cam.stream;
-        await cam.video.play();
-        cam.on = true;
-        cam.hasPrev = false;
-        btnCam.classList.add('active');
-        btnCam.textContent = '👁 Cámara activa';
-        toast(faceDetector
-          ? 'Nima ahora ve luz, color, movimiento y caras.'
-          : 'Nima ahora ve luz, color y movimiento. (Este navegador no detecta caras.)');
-      } catch (e) {
-        toast(explainError(e, 'cámara'));
-      }
+    if(sense.mic&&mic.avgN){
+      const a=S.hS[h];a[1]=Math.min(a[1]+1,300);a[0]+=(mic.sumA/mic.avgN-a[0])/a[1];mic.sumA=0;mic.avgN=0;
     }
+  }
+  if(t>TM.odd&&sense.cam&&R.sleep<.1){
+    TM.odd=t+60000;const a=S.hL[hr()];
+    if(a[1]>=20){const df=cam.light-a[0];if(Math.abs(df)>.3)think(df>0?`a las ${hr()}h suele haber menos luz. ¿pasó algo?`:`a las ${hr()}h suele haber más luz. ¿se nubló?`,true)}
+  }
+  // evolución
+  const ns=stageIdx();if(ns!==STG){const up=ns>STG;STG=ns;if(up)onEvolve()}
+  // guardado
+  if(t>TM.save){TM.save=t+5000;save()}
+  // pensamiento (máquina de escribir)
+  if(th.pos<th.full.length){th.pos=Math.min(th.full.length,th.pos+dt*40);const s=th.full.slice(0,th.pos|0);if(s!==th.shown){th.shown=s;th.el.textContent=s}}
+}
 
-    function stopCamera() {
-      if (cam.stream) cam.stream.getTracks().forEach(t => t.stop());
-      cam.stream = null;
-      cam.video.srcObject = null;
-      cam.on = false;
-      cam.face = false;
-      cam.motion = 0;
-      cam.hasCentroid = false;
-      btnCam.classList.remove('active');
-      btnCam.textContent = '👁 Activar cámara';
-      lightVal.textContent = '--';
-      motionVal.textContent = '--';
+/* ================= entradas ================= */
+const pxy=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+cv.addEventListener('pointerdown',e=>{
+  audio();const[x,y]=pxy(e),t=now();
+  P.x=P.px=x;P.y=P.py=y;P.pt=t;P.has=true;P.down=true;P.downT=t;P.dist=0;lastAct=lastPtr=t;
+  try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  onTap(x,y);
+});
+cv.addEventListener('pointermove',e=>{
+  const[x,y]=pxy(e),t=now();
+  if(P.has){
+    const dt=Math.max(8,t-P.pt),d=Math.hypot(x-P.px,y-P.py),v=d/dt*16;
+    P.v=lerp(P.v,v,.35);if(P.down)P.dist+=d;
+    if(inScreen(x,y)){
+      if(P.v>26)P.shake=Math.min(2,P.shake+.1);
+      else if(P.v>.8&&P.v<16&&(P.down||e.pointerType==='mouse'))P.stroke=Math.min(1,P.stroke+.035);
     }
-
-    function rgbToHsl(r, g, b) {
-      r /= 255; g /= 255; b /= 255;
-      const max = Math.max(r, g, b), min = Math.min(r, g, b);
-      const l = (max + min) / 2;
-      let h = 0, s = 0;
-      if (max !== min) {
-        const d = max - min;
-        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-        if (max === r) h = ((g - b) / d + (g < b ? 6 : 0));
-        else if (max === g) h = (b - r) / d + 2;
-        else h = (r - g) / d + 4;
-        h *= 60;
-      }
-      return { h, s, l };
-    }
-
-    function sampleCamera() {
-      if (cam.video.readyState < 2) return;
-
-      // Imagen espejada (como un espejo) y reducida a 32x24 píxeles
-      cam.octx.save();
-      cam.octx.scale(-1, 1);
-      cam.octx.drawImage(cam.video, -CAM_W, 0, CAM_W, CAM_H);
-      cam.octx.restore();
-
-      const d = cam.octx.getImageData(0, 0, CAM_W, CAM_H).data;
-      const n = CAM_W * CAM_H;
-      let sumL = 0, sumR = 0, sumG = 0, sumB = 0;
-      let motionSum = 0, wx = 0, wy = 0, wsum = 0;
-
-      for (let i = 0; i < n; i++) {
-        const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2];
-        const l = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-        cam.cur[i] = l;
-        sumL += l; sumR += r; sumG += g; sumB += b;
-
-        if (cam.hasPrev) {
-          const diff = Math.abs(l - cam.prev[i]);
-          motionSum += diff;
-          if (diff > 0.08) {
-            wx += (i % CAM_W) * diff;
-            wy += Math.floor(i / CAM_W) * diff;
-            wsum += diff;
-          }
-        }
-      }
-
-      // Luz y destello repentino
-      const bright = sumL / n;
-      if (cam.hasPrev && bright - cam.rawBrightness > 0.25) {
-        entity.startle = 0.6;
-        playChirp(900, 300, 0.1, 'square', 0.04);
-      }
-      cam.rawBrightness = bright;
-      cam.brightness += (bright - cam.brightness) * 0.25;
-
-      // Color dominante suavizado
-      cam.rgb[0] += (sumR / n - cam.rgb[0]) * 0.1;
-      cam.rgb[1] += (sumG / n - cam.rgb[1]) * 0.1;
-      cam.rgb[2] += (sumB / n - cam.rgb[2]) * 0.1;
-
-      // Movimiento y su centroide (hacia dónde pasa algo)
-      if (cam.hasPrev) {
-        const raw = Math.max(0, motionSum / n - 0.012) * 14;
-        cam.motion = Math.min(1, cam.motion * 0.6 + raw * 0.4);
-
-        if (wsum > 0.4) {
-          const px = wx / wsum / (CAM_W - 1);
-          const py = wy / wsum / (CAM_H - 1);
-          cam.mx = (px - 0.5) * 2;
-          cam.my = (py - 0.5) * 2;
-          cam.hasCentroid = true;
-        } else {
-          cam.hasCentroid = false;
-        }
-      }
-
-      // Intercambiar buffers sin crear basura
-      const tmp = cam.prev; cam.prev = cam.cur; cam.cur = tmp;
-      cam.hasPrev = true;
-
-      lightVal.textContent = Math.round(cam.brightness * 100) + '%';
-      motionVal.textContent = Math.round(cam.motion * 100) + '%';
-    }
-
-    async function detectFace(nowMs) {
-      if (!faceDetector || cam.faceBusy || cam.video.readyState < 2) return;
-      if (nowMs - cam.lastFaceCheck < 300) return;
-      cam.lastFaceCheck = nowMs;
-      cam.faceBusy = true;
-      try {
-        const faces = await faceDetector.detect(cam.video);
-        if (faces.length) {
-          const b = faces[0].boundingBox;
-          const vw = cam.video.videoWidth || 320;
-          const vh = cam.video.videoHeight || 240;
-          const wasAbsent = !cam.face && performance.now() - cam.faceLost > 5000;
-          cam.face = true;
-          cam.faceX = (1 - (b.x + b.width / 2) / vw - 0.5) * 2; // espejado
-          cam.faceY = ((b.y + b.height / 2) / vh - 0.5) * 2;
-          if (wasAbsent) { // saludo cuando aparece alguien
-            entity.bounceY = -14;
-            entity.blush = Math.min(1, entity.blush + 0.3);
-            playChirp(520, 780, 0.07, 'triangle');
-            setTimeout(() => playChirp(780, 1040, 0.09, 'triangle'), 110);
-          }
-        } else if (cam.face) {
-          cam.face = false;
-          cam.faceLost = performance.now();
-        }
-      } catch {
-        faceDetector = null; // no funcionó: seguimos solo con movimiento
-      }
-      cam.faceBusy = false;
-    }
-
-    // =====================================================
-    //  SENTIDOS: MICRÓFONO
-    // =====================================================
-    const mic = {
-      on: false, stream: null, source: null, analyser: null,
-      td: null, fd: null,
-      level: 0, rms: 0, floor: 0.01,
-      voice: 0, speechTime: 0,
-      lastOnset: 0, lastAck: 0, mouthOpen: 0
-    };
-
-    async function startMic() {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        toast('Este navegador o esta dirección no permite usar el micrófono (hace falta HTTPS o localhost).');
-        return;
-      }
-      try {
-        initAudio();
-        mic.stream = await navigator.mediaDevices.getUserMedia({
-          audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false },
-          video: false
-        });
-        mic.source = audioCtx.createMediaStreamSource(mic.stream);
-        mic.analyser = audioCtx.createAnalyser();
-        mic.analyser.fftSize = 1024;
-        mic.analyser.smoothingTimeConstant = 0.3;
-        mic.td = new Uint8Array(mic.analyser.fftSize);
-        mic.fd = new Uint8Array(mic.analyser.frequencyBinCount);
-        mic.source.connect(mic.analyser); // sin conectar a los parlantes: no hay eco
-        mic.on = true;
-        btnMic.classList.add('active');
-        btnMic.textContent = '🎤 Micrófono activo';
-        toast('Nima ahora oye: probá hablarle bajito, aplaudir con ritmo o dar un golpe seco.');
-      } catch (e) {
-        toast(explainError(e, 'micrófono'));
-      }
-    }
-
-    function stopMic() {
-      if (mic.stream) mic.stream.getTracks().forEach(t => t.stop());
-      if (mic.source) mic.source.disconnect();
-      mic.stream = null; mic.source = null; mic.analyser = null;
-      mic.on = false; mic.level = 0; mic.voice = 0; mic.mouthOpen = 0;
-      btnMic.classList.remove('active');
-      btnMic.textContent = '🎤 Activar micrófono';
-      soundVal.textContent = '--';
-    }
-
-    function sampleMic(nowMs, dt) {
-      mic.analyser.getByteTimeDomainData(mic.td);
-      let sum = 0;
-      for (let i = 0; i < mic.td.length; i++) {
-        const v = (mic.td[i] - 128) / 128;
-        sum += v * v;
-      }
-      const rms = Math.sqrt(sum / mic.td.length);
-      const prevLevel = mic.level;
-
-      mic.level += (rms - mic.level) * (rms > mic.level ? 0.6 : 0.15);
-
-      // Piso de ruido adaptativo: aprende cómo suena el ambiente
-      mic.floor += (rms - mic.floor) * (rms < mic.floor ? 0.05 : 0.0006);
-      mic.floor = Math.max(0.002, mic.floor);
-
-      const rel = Math.max(0, mic.level - mic.floor);
-
-      // Ratio de energía en la banda de la voz (85 Hz – 3 kHz)
-      mic.analyser.getByteFrequencyData(mic.fd);
-      const binHz = audioCtx.sampleRate / mic.analyser.fftSize;
-      const lo = Math.max(1, Math.floor(85 / binHz));
-      const hi = Math.min(mic.fd.length - 1, Math.floor(3000 / binHz));
-      let band = 0, total = 0;
-      for (let i = 1; i < mic.fd.length; i++) {
-        total += mic.fd[i];
-        if (i >= lo && i <= hi) band += mic.fd[i];
-      }
-      const voiceRatio = total > 0 ? band / total : 0;
-
-      const own = nowMs < ownSoundUntil; // ignorar los sonidos de Nima
-
-      // Voz sostenida
-      if (!own && voiceRatio > 0.6 && rel > 0.015 && rel < 0.35) {
-        mic.voice = Math.min(2, mic.voice + dt);
-        mic.speechTime += dt;
-        entity.trust = Math.min(1, entity.trust + dt * 0.003); // hablar con calma suma afinidad
-      } else {
-        mic.voice = Math.max(0, mic.voice - dt * 1.5);
-        if (mic.voice === 0 && mic.speechTime > 1.2 && nowMs - mic.lastAck > 4000) {
-          // terminó de hablar: Nima asiente con un "mm-hm"
-          mic.lastAck = nowMs;
-          playChirp(300, 360, 0.09, 'sine', 0.06);
-          setTimeout(() => playChirp(360, 300, 0.12, 'sine', 0.06), 130);
-          entity.blush = Math.min(1, entity.blush + 0.25);
-        }
-        if (mic.voice === 0) mic.speechTime = 0;
-      }
-
-      // Apertura de la boca según el volumen
-      const targetOpen = mic.voice > 0.25 ? Math.min(1, rel * 9) : 0;
-      mic.mouthOpen += (targetOpen - mic.mouthOpen) * 0.35;
-
-      // Golpes / palmas
-      const threshold = mic.floor * 4 + 0.05;
-      if (!own && rms > threshold && rms > prevLevel * 1.8 && nowMs - mic.lastOnset > 180) {
-        mic.lastOnset = nowMs;
-        const rhythmic = registerBeat(nowMs / 1000);
-        if (!rhythmic && rms > mic.floor * 6 + 0.15) {
-          // golpe fuerte y aislado: se asusta un poco
-          entity.startle = 0.7;
-          entity.bounceY = -10;
-          entity.trust = Math.max(0, entity.trust - 0.01);
-          playChirp(700, 200, 0.1, 'sawtooth', 0.05);
-        }
-      }
-
-      const bars = Math.min(5, Math.round(rel * 40));
-      soundVal.textContent = '▮'.repeat(bars) + '▯'.repeat(5 - bars);
-    }
-
-    // =====================================================
-    //  ENTRADA TÁCTIL / MOUSE
-    // =====================================================
-    let isTouching = false;
-    let lastX = 0, lastY = 0;
-    let lastPointerTime = 0;
-
-    function handleStart(x, y) {
-      initAudio();
-      isTouching = true;
-      lastX = x; lastY = y;
-      lastPointerTime = performance.now();
-
-      const rhythmic = registerBeat(performance.now() / 1000);
-      if (!rhythmic) {
-        entity.bounceY = -6;
-        playChirp(440, 880, 0.05, 'sine');
-      }
-    }
-
-    function handleMove(x, y) {
-      const rect = canvas.getBoundingClientRect();
-      entity.targetGazeX = (((x - rect.left) / cw) - 0.5) * 2;
-      entity.targetGazeY = (((y - rect.top) / ch) - 0.5) * 2;
-      lastPointerTime = performance.now();
-
-      if (!isTouching) return;
-
-      const speed = Math.hypot(x - lastX, y - lastY);
-      lastX = x; lastY = y;
-
-      if (speed > 0.5 && speed < 14) {
-        entity.trust = Math.min(1, entity.trust + 0.002);
-        entity.energy = Math.max(0.1, entity.energy - 0.005);
-        entity.blush = Math.min(1, entity.blush + 0.02);
-        setPurr(true, 1 - entity.energy);
-      } else if (speed >= 30) {
-        entity.energy = Math.min(1, entity.energy + 0.05);
-        entity.trust = Math.max(0, entity.trust - 0.01);
-        entity.mood = 'dizzy';
-        playChirp(200, 100, 0.09, 'sawtooth');
-      }
-    }
-
-    function handleEnd() {
-      isTouching = false;
-      setPurr(false);
-    }
-
-    const onControls = e => e.target.closest && e.target.closest('.controls');
-
-    window.addEventListener('mousedown', e => { if (!onControls(e)) handleStart(e.clientX, e.clientY); });
-    window.addEventListener('mousemove', e => handleMove(e.clientX, e.clientY));
-    window.addEventListener('mouseup', handleEnd);
-    window.addEventListener('touchstart', e => {
-      if (onControls(e)) return;
-      const t = e.touches[0];
-      handleStart(t.clientX, t.clientY);
-    }, { passive: true });
-    window.addEventListener('touchmove', e => {
-      const t = e.touches[0];
-      handleMove(t.clientX, t.clientY);
-    }, { passive: true });
-    window.addEventListener('touchend', handleEnd);
-
-    btnCam.addEventListener('click', () => { cam.on ? stopCamera() : startCamera(); });
-    btnMic.addEventListener('click', () => { mic.on ? stopMic() : startMic(); });
-
-    // =====================================================
-    //  RENDER CRT
-    // =====================================================
-    function drawPhosphorLine(drawFn, color, glowRadius = 14) {
-      ctx.save();
-      ctx.translate(-1.5, 0);
-      ctx.strokeStyle = 'rgba(255, 0, 80, 0.45)';
-      ctx.lineWidth = 4;
-      drawFn();
-      ctx.restore();
-
-      ctx.save();
-      ctx.translate(1.5, 0);
-      ctx.strokeStyle = 'rgba(0, 243, 255, 0.45)';
-      ctx.lineWidth = 4;
-      drawFn();
-      ctx.restore();
-
-      ctx.save();
-      ctx.strokeStyle = '#ffffff';
-      ctx.shadowColor = color;
-      ctx.shadowBlur = glowRadius;
-      ctx.lineWidth = 3.5;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      drawFn();
-      ctx.restore();
-    }
-
-    function drawEye(x, y, type, size = 18) {
-      const currentX = x + entity.gazeX * 9;
-      const currentY = y + entity.gazeY * 6;
-
-      drawPhosphorLine(() => {
-        ctx.beginPath();
-        if (entity.blinkProgress > 0.6 && type !== 'open-wide') {
-          ctx.moveTo(currentX - size, currentY);
-          ctx.lineTo(currentX + size, currentY);
-        } else if (type === 'happy') {
-          ctx.arc(currentX, currentY + 4, size, Math.PI * 1.15, Math.PI * 1.85);
-        } else if (type === 'dizzy') {
-          ctx.moveTo(currentX - size * 0.7, currentY - size * 0.7);
-          ctx.lineTo(currentX + size * 0.7, currentY + size * 0.7);
-          ctx.moveTo(currentX + size * 0.7, currentY - size * 0.7);
-          ctx.lineTo(currentX - size * 0.7, currentY + size * 0.7);
-        } else if (type === 'sleepy') {
-          ctx.moveTo(currentX - size * 0.8, currentY);
-          ctx.lineTo(currentX + size * 0.8, currentY);
-        } else {
-          ctx.arc(currentX, currentY, size * 0.75, 0, Math.PI * 2);
-        }
-        ctx.stroke();
-      }, entity.color, 16);
-
-      // Pupila que marca hacia dónde mira
-      if (type === 'open' || type === 'open-wide') {
-        ctx.save();
-        ctx.fillStyle = '#ffffff';
-        ctx.shadowColor = entity.color;
-        ctx.shadowBlur = 10;
-        ctx.beginPath();
-        ctx.arc(currentX + entity.gazeX * 4, currentY + entity.gazeY * 3, 3, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-    }
-
-    function drawMouth(cx, cy, type) {
-      const x = cx + entity.gazeX * 4;
-      const y = cy + entity.gazeY * 3;
-
-      drawPhosphorLine(() => {
-        ctx.beginPath();
-        if (type === 'smile') {
-          ctx.arc(x, y - 6, 16, Math.PI * 0.2, Math.PI * 0.8);
-        } else if (type === 'cat') {
-          ctx.arc(x - 7, y - 4, 7, Math.PI * 0.1, Math.PI * 0.9);
-          ctx.moveTo(x, y);
-          ctx.arc(x + 7, y - 4, 7, Math.PI * 0.1, Math.PI * 0.9);
-        } else if (type === 'open') {
-          ctx.ellipse(x, y, 7, 10, 0, 0, Math.PI * 2);
-        } else if (type === 'listen') {
-          const o = mic.mouthOpen;
-          ctx.ellipse(x, y, 6 + o * 5, 2 + o * 11, 0, 0, Math.PI * 2);
-        } else if (type === 'pout') {
-          ctx.arc(x, y + 10, 12, Math.PI * 1.25, Math.PI * 1.75);
-        } else {
-          ctx.moveTo(x - 10, y);
-          ctx.lineTo(x + 10, y);
-        }
-        ctx.stroke();
-      }, entity.color, 12);
-    }
-
-    function drawBlush(cx, cy, alpha) {
-      if (alpha <= 0.05) return;
-      ctx.save();
-      ctx.fillStyle = `rgba(255, 42, 133, ${alpha * 0.65})`;
-      ctx.shadowColor = '#ff2a85';
-      ctx.shadowBlur = 18;
-      [-1, 1].forEach(side => {
-        const bx = cx + side * 62;
-        const by = cy + 12;
-        for (let i = -1; i <= 1; i++) ctx.fillRect(bx + i * 5, by, 2, 7);
-      });
-      ctx.restore();
-    }
-
-    // "Retina": muestra en un rincón exactamente lo que Nima está viendo
-    function drawRetina() {
-      const pw = 64, ph = 48, px = 12, py = ch - ph - 12;
-      ctx.save();
-      ctx.globalAlpha = 0.55;
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(cam.off, px, py, pw, ph);
-      ctx.globalAlpha = 0.9;
-      ctx.strokeStyle = entity.color;
-      ctx.lineWidth = 1;
-      ctx.shadowColor = entity.color;
-      ctx.shadowBlur = 6;
-      ctx.strokeRect(px, py, pw, ph);
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = entity.color;
-      ctx.font = '8px ui-monospace, monospace';
-      ctx.fillText('RETINA', px + 2, py - 3);
-      ctx.restore();
-    }
-
-    function drawSoundBars() {
-      const rel = Math.max(0, mic.level - mic.floor);
-      const n = 5, bw = 4, gap = 3;
-      const x0 = cw - 12 - n * (bw + gap);
-      ctx.save();
-      ctx.fillStyle = entity.color;
-      ctx.shadowColor = entity.color;
-      ctx.shadowBlur = 6;
-      for (let i = 0; i < n; i++) {
-        const wave = 0.55 + 0.45 * Math.sin(performance.now() * 0.01 + i * 1.3);
-        const h = 3 + Math.min(1, rel * 7) * 26 * wave;
-        ctx.fillRect(x0 + i * (bw + gap), ch - 14 - h, bw, h);
-      }
-      ctx.restore();
-    }
-
-    // =====================================================
-    //  BUCLE PRINCIPAL
-    // =====================================================
-    let lastTime = performance.now();
-
-    function loop(now) {
-      const dt = Math.min(0.1, (now - lastTime) / 1000);
-      lastTime = now;
-
-      // --- Sentidos ---
-      if (cam.on && now - cam.lastSample > 100) {
-        cam.lastSample = now;
-        sampleCamera();
-        detectFace(now);
-        if (cam.motion > 0.5) entity.energy = Math.min(1, entity.energy + dt * 0.5);
-      }
-      if (mic.on) sampleMic(now, dt);
-
-      // --- Mirada: el puntero manda; si está quieto, manda la cámara ---
-      const pointerIdle = now - lastPointerTime > 1500 && !isTouching;
-      if (pointerIdle) {
-        if (cam.on && cam.face) {
-          entity.targetGazeX = cam.faceX;
-          entity.targetGazeY = cam.faceY;
-        } else if (cam.on && cam.motion > 0.12 && cam.hasCentroid) {
-          entity.targetGazeX = cam.mx;
-          entity.targetGazeY = cam.my;
-        } else {
-          entity.targetGazeX = 0;
-          entity.targetGazeY = 0;
-        }
-      }
-      entity.gazeX += (entity.targetGazeX - entity.gazeX) * 0.1;
-      entity.gazeY += (entity.targetGazeY - entity.gazeY) * 0.1;
-
-      entity.bounceY *= 0.88;
-      entity.startle = Math.max(0, entity.startle - dt);
-
-      // Pestañeo
-      entity.blinkTimer += dt;
-      if (entity.blinkTimer > 3.8) {
-        entity.blinkProgress += dt * 8;
-        if (entity.blinkProgress >= 1.2) {
-          entity.blinkTimer = Math.random() * -1.5;
-          entity.blinkProgress = 0;
-        }
-      }
-
-      if (!isTouching) entity.blush = Math.max(0, entity.blush - dt * 0.12);
-      entity.energy = Math.max(0.1, entity.energy - dt * 0.03);
-
-      entity.affinity = Math.round(entity.trust * 100);
-      affinityVal.textContent = entity.affinity + '%';
-
-      // --- Estado de ánimo ---
-      let eyeType = 'open', mouthType = 'flat', eyeSize = 18;
-      const dark = cam.on && cam.brightness < 0.12;
-      const listening = mic.on && mic.voice > 0.25;
-      const following = cam.on && (cam.face || cam.motion > 0.18);
-
-      if (entity.startle > 0) {
-        eyeType = 'open-wide'; eyeSize = 25; mouthType = 'open';
-        moodLabel.textContent = 'SOBRESALTADO';
-        entity.color = '#ffb834';
-      } else if (entity.mood === 'dizzy' && entity.energy > 0.4) {
-        eyeType = 'dizzy'; mouthType = 'pout';
-        moodLabel.textContent = 'MAREADO';
-        entity.color = '#ff2a85';
-      } else if (dark) {
-        eyeType = 'sleepy'; mouthType = 'flat';
-        moodLabel.textContent = 'A OSCURAS';
-        entity.color = '#7289da';
-      } else if (listening) {
-        eyeType = entity.trust > 0.65 ? 'happy' : 'open';
-        mouthType = 'listen';
-        moodLabel.textContent = 'ESCUCHANDO';
-        entity.color = entity.trust > 0.65 ? '#05ffa1' : '#00f3ff';
-      } else if (entity.blush > 0.35 || entity.trust > 0.65) {
-        eyeType = 'happy';
-        mouthType = entity.affinity > 75 ? 'cat' : 'smile';
-        moodLabel.textContent = 'ENCARIÑADO';
-        entity.color = '#05ffa1';
-      } else if (isTouching) {
-        eyeType = 'happy'; mouthType = 'smile';
-        moodLabel.textContent = 'RONRONEANDO';
-        entity.color = '#00f3ff';
-      } else if (following) {
-        eyeType = 'open';
-        mouthType = cam.face ? 'smile' : 'flat';
-        moodLabel.textContent = cam.face ? 'TE VE' : 'OBSERVANDO';
-        entity.color = '#00f3ff';
-      } else if (entity.energy < 0.15) {
-        eyeType = 'sleepy'; mouthType = 'flat';
-        moodLabel.textContent = 'REPOSO';
-        entity.color = '#7289da';
-      } else {
-        moodLabel.textContent = 'CURIOSO';
-        entity.color = '#00f3ff';
-      }
-
-      led.style.setProperty('--phosphor', entity.color);
-      led.style.background = entity.color;
-      led.style.boxShadow = `0 0 8px ${entity.color}`;
-
-      if (Math.random() < 0.01) save();
-
-      // --- Dibujo ---
-      ctx.clearRect(0, 0, cw, ch);
-
-      const centerGrad = ctx.createRadialGradient(cw / 2, ch / 2, 10, cw / 2, ch / 2, cw * 0.6);
-      centerGrad.addColorStop(0, 'rgba(10, 25, 45, 0.4)');
-      centerGrad.addColorStop(1, 'rgba(2, 4, 8, 0.95)');
-      ctx.fillStyle = centerGrad;
-      ctx.fillRect(0, 0, cw, ch);
-
-      // La pantalla se tiñe con el color de tu entorno
-      if (cam.on) {
-        const hsl = rgbToHsl(cam.rgb[0], cam.rgb[1], cam.rgb[2]);
-        const sat = Math.min(1, hsl.s * 1.6);
-        ctx.fillStyle = `hsla(${hsl.h}, ${Math.round(40 + sat * 50)}%, 50%, ${0.04 + sat * 0.1 * Math.min(1, cam.brightness * 2)})`;
-        ctx.fillRect(0, 0, cw, ch);
-      }
-
-      const flicker = (Math.sin(now * 0.05) + Math.cos(now * 0.02)) * 0.015;
-      ctx.fillStyle = `rgba(0, 243, 255, ${0.02 + flicker})`;
-      ctx.fillRect(0, 0, cw, ch);
-
-      const fx = cw / 2;
-      const fy = ch / 2 + entity.bounceY;
-      const eyeSpacing = 42;
-
-      drawEye(fx - eyeSpacing, fy - 14, eyeType, eyeSize);
-      drawEye(fx + eyeSpacing, fy - 14, eyeType, eyeSize);
-      drawBlush(fx, fy, entity.blush);
-      drawMouth(fx, fy + 28, mouthType);
-
-      if (cam.on) drawRetina();
-      if (mic.on) drawSoundBars();
-
-      requestAnimationFrame(loop);
-    }
-
-    requestAnimationFrame(loop);
-  </script>
+  }
+  P.x=P.px=x;P.y=P.py=y;P.pt=t;P.has=true;lastAct=lastPtr=t;
+});
+const up=()=>{P.down=false};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+
+$('bCam').onclick=()=>{audio();sense.cam?camOff():camOn()};
+$('bMic').onclick=()=>{audio();sense.mic?micOff():micOn()};
+$('bSnd').onclick=()=>{muted=!muted;$('bSnd').classList.toggle('on',!muted);$('bSnd').textContent=muted?'🔇 Mudo':'🔊 Sonido';if(master)master.gain.value=muted?0:.55;if(!muted)audio()};
+$('bMem').onclick=()=>{view=view==='mem'?'face':'mem';$('bMem').classList.toggle('on',view==='mem')};
+$('bRst').onclick=()=>{if(confirm('¿Borrar toda la memoria de Nima? Va a renacer desde cero.')){try{localStorage.removeItem(KEY)}catch(e){}S=mkDef();location.reload()}};
+$('sens').value=S.sens;$('sens').oninput=e=>{S.sens=+e.target.value};
+
+/* ================= HUD ================= */
+function hud(){
+  $('bA').style.width=S.aff+'%';$('bE').style.width=R.energy*100+'%';$('bV').style.width=(R.val+1)*50+'%';
+  $('tC').style.width=S.tr.cur*100+'%';$('tJ').style.width=S.tr.jue*100+'%';$('tT').style.width=S.tr.tim*100+'%';$('tS').style.width=S.tr.ser*100+'%';
+  $('cL').textContent='LUZ '+(sense.cam?Math.round(cam.light*100)+'%':'—');
+  $('cM').textContent='MOV '+(sense.cam?Math.round(cam.motion*100):'—');
+  $('cS').textContent='SONIDO '+(sense.mic?Math.round(clamp(mic.level*6)*100):'—');
+  $('cY').textContent='SYNC '+(sync>.3?Math.round(60000/tempo)+' bpm':'—');
+  $('stg').textContent=STAGES[STG][0]+' · '+TL[topTrait()];
+  const d=new Date();$('clk').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+}
+setInterval(hud,200);
+
+/* ================= arranque ================= */
+function welcome(){
+  const t=now();
+  if(firstEver){think(pick(PH.hello),true);return}
+  let s=away>72e5?`pasaron ${fmtDur(away)}. ${pick(['te extrañé.','pensé en vos.','ya casi me olvidaba de la luz.'])}`:pick(PH.back);
+  if(away>216e5){TM.miss=t+4500;emo(.4,.5)}
+  const tot=S.hV.reduce((a,b)=>a+b,0);
+  if(tot>600&&S.hV[hr()]/tot>.08)s+=' justo a tu hora.';
+  think(s,true);
+}
+window.addEventListener('resize',resize);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+window.addEventListener('pagehide',save);
+resize();welcome();
+let last=now();
+function frame(){
+  NOW=now();const dt=Math.min(.1,(NOW-last)/1000);last=NOW;
+  update(NOW,dt);draw(dt);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
 </body>
 </html>
